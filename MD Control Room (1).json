@@ -1,0 +1,1840 @@
+{
+  "name": "MD Control Room",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "aster-md-control-room",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5b904c13-aaf1-4822-82b6-5e7833209d08",
+      "name": "Open Dashboard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3e984637-c150-4069-912d-b3a4c4a309df",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "limit": 400,
+        "orderBy": true
+      },
+      "id": "34fa3244-56c3-4e88-98dc-42108f9d2405",
+      "name": "Read Listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "d24c6072-d66b-4c55-ae01-2eebebeebff6",
+      "name": "Read Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "1aa1cd10-9a55-48d8-93a5-dee3417dff8e",
+      "name": "Read Digital Products",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "a8314098-0a5a-4a3e-a2de-fd72d6d03431",
+      "name": "Read Digital Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "45a026a9-238a-4689-8db9-1637d1036b15",
+      "name": "Read Content Packs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JtiXji2fU1fq7Oih",
+          "cachedResultName": "xs_affiliates"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "9a9e27f2-82dd-47ed-be47-ea6323bfb138",
+      "name": "Read Affiliates",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "rr3gyOppoCkSoqGD",
+          "cachedResultName": "xs_demand"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "10cab321-ea59-47ce-8519-d43f79f7621b",
+      "name": "Read Buyer Demand",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "xKtOszhxxw8za5NP",
+          "cachedResultName": "xs_tickets"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "25b396de-2016-4c38-973a-281a47edc4fa",
+      "name": "Read Tickets",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "7qzhEpZbVsU6HXhe",
+          "cachedResultName": "xs_world_deals"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "ad5dc5bc-ad28-4675-a9c6-8746b055f0e0",
+      "name": "Read World Deals",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "iKXkz4wfYJC3ArD4",
+          "cachedResultName": "xs_deals"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "fd5183f6-2e4f-4914-ba99-2e204bc1b88a",
+      "name": "Read Hunter Deals",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2240,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yrkOAmhTsvj8hJRP",
+          "cachedResultName": "xs_products"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "70d75446-57b3-4ce7-990e-1cb059145ae2",
+      "name": "Read Scouted Products",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2464,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "d27d697c-a1df-4c83-90ae-399fc1feaf85",
+      "name": "Read Stores",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2688,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "A6cwcin5wPGC3okd",
+          "cachedResultName": "xs_diaspora"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "57adf6eb-dd2e-4013-8e4c-16b657aa1c06",
+      "name": "Read Diaspora Cases",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tjZINhHZAPOXb7JA",
+          "cachedResultName": "xs_messages"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "bb49811a-9fbd-447a-bf26-49c3cd3b0a9e",
+      "name": "Read Messages",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3136,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Do4RiUpfwtwc0UPK",
+          "cachedResultName": "xs_ledger"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "21d3f3d4-29ba-4662-b678-7f252cb50167",
+      "name": "Read Books",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "VjmHzmTl5AwlwAD4",
+          "cachedResultName": "xs_kpi_daily"
+        },
+        "limit": 30,
+        "orderBy": true
+      },
+      "id": "3451e841-512f-490f-ae4f-daa71f953a50",
+      "name": "Read Daily Snapshots",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3584,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vsFvoJNhk6kU6hVD",
+          "cachedResultName": "xs_learning"
+        },
+        "returnAll": true
+      },
+      "id": "cf115fb9-567e-4094-835c-17e53283a234",
+      "name": "Read Lessons",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3808,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "p5oOdT7vMV68yL6H",
+          "cachedResultName": "store_settings"
+        },
+        "limit": 5,
+        "orderBy": true
+      },
+      "id": "c27824c4-842c-4945-a01b-bffdc7b97086",
+      "name": "Read MEXC Settings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        752,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "baWjqt8XMehDKPMi",
+          "cachedResultName": "store_positions"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "e9f0410c-4308-48f9-ad89-7bab732495e5",
+      "name": "Read MEXC Positions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vOCay4ZKa3UsNc8A",
+          "cachedResultName": "store_ledger"
+        },
+        "orderBy": true
+      },
+      "id": "8df71234-add1-4eb9-8491-cf1e12efcd82",
+      "name": "Read MEXC Ledger",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Q6eYuXkjsOUBcbaA",
+          "cachedResultName": "bravos_clubs"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "b552efb4-7438-4dea-b1c6-a123b2be9e63",
+      "name": "Read Bravos Clubs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tQK7Ke28yEGjTFUq",
+          "cachedResultName": "bravos_fixtures"
+        },
+        "limit": 100,
+        "orderBy": true
+      },
+      "id": "05f258a8-f184-43ee-b600-cb6f603e3f2c",
+      "name": "Read Bravos Fixtures",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1648,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XBlNLqtbAmVl5YGF",
+          "cachedResultName": "bravos_customers"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "13efec1d-e617-4ab6-8407-326ff4c531a4",
+      "name": "Read Bravos Customers",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "cfedefd6-d3bf-429f-8439-7eab55508429",
+      "name": "Read CBS Grants",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2096,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "b0103523-f529-4cca-8aa6-281b79581a04",
+      "name": "Read CBS Campaign Targets",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2320,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "5ce97f3e-8e27-40ab-bb1a-a5fff1916dcc",
+      "name": "Read CBS Donations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2544,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tlYGGVBqLgT6bEok",
+          "cachedResultName": "sponsor_applications"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "a45ba655-d1ea-4d92-a7ea-9e8777a94772",
+      "name": "Read CBS Sponsors",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2768,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "9b8e2b04-a945-4c66-9c8e-9b02fb99da9e",
+      "name": "Read CBS Marketing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2992,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "389939a7-542f-497b-ae14-1c1baaad9d28",
+      "name": "Read CBS Activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3216,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "XdsZoOMVbUm1U8Zz",
+          "cachedResultName": "nda_agreements"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "8178df41-d146-4b85-889f-5e06c0ac1bb6",
+      "name": "Read CBS NDAs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3440,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "zCct8vgcigNRTSg8",
+          "cachedResultName": "smn_funders"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "4316def9-1f0b-4352-9670-9a4b2e710dd2",
+      "name": "Read SMN Funders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3664,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "mDPmZKHgWya8VcIJ",
+          "cachedResultName": "smn_activity"
+        },
+        "limit": 300,
+        "orderBy": true
+      },
+      "id": "26f74509-f709-4c86-a799-5838712a0dc5",
+      "name": "Read SMN Activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3888,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Kxg7Tw8v46u02s4t",
+          "cachedResultName": "smn_nda_agreements"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "0d462cac-139d-4d54-a7f2-c21b83a88017",
+      "name": "Read SMN NDAs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4112,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ymjFBox7CxDK6MZM",
+          "cachedResultName": "scanmarine_ab_enquiries"
+        },
+        "limit": 200,
+        "orderBy": true
+      },
+      "id": "2b83e41f-e89e-41b9-ac49-8c48e9950f9e",
+      "name": "Read SMAB Enquiries",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4336,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /^[A-Za-z0-9]{10,24}$/.test(String($('Open Dashboard').first().json.query.t || '')) ? $('Open Dashboard').first().json.query.t : 'NB2SZWye9t6LsvXn' }}"
+        },
+        "limit": "={{ $('Open Dashboard').first().json.query.t ? 400 : 1 }}",
+        "orderBy": true
+      },
+      "id": "352e91c2-e056-4eab-8818-3fbd5a492b60",
+      "name": "Read Chosen Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4560,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "returnAll": false,
+        "limit": 250,
+        "filters": {
+          "excludePinnedData": true
+        },
+        "requestOptions": {}
+      },
+      "id": "6366d5d3-f84f-4189-9e59-9119f3e89c57",
+      "name": "Get All Engines",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "n8nApi": {
+          "id": "CPINlxrzpDdA8s00",
+          "name": "n8n account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "execution",
+        "limit": 250,
+        "filters": {},
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "c52f8ea5-73c8-448e-9d6f-b54fbbd4e16d",
+      "name": "Get Recent Runs",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "n8nApi": {
+          "id": "CPINlxrzpDdA8s00",
+          "name": "n8n account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const SELF = 'MD Control Room';\nconst BASE = 'https://astersystem.app.n8n.cloud';\nconst W = BASE + '/webhook';\nconst q = ($('Open Dashboard').first().json.query) || {};\n// ===== ROUTING (MD Global HQ) =====\nconst R = { sys: String(q.sys || ''), v: String(q.v || ''), tab: String(q.tab || ''), t: String(q.t || ''), row: String(q.row || ''), s: String(q.s || '').slice(0, 120), id: String(q.id || ''), ask: String(q.ask || '').trim().slice(0, 800), sort: String(q.sort || ''), dir: String(q.dir || 'desc') };\nif (!R.sys && q.proj) { const p0 = String(q.proj); R.sys = p0 === 'mexc' ? 'mexc' : (p0 === 'bravos' ? 'bravos' : (p0 === 'engines' ? 'hq' : 'xs')); R.v = 'admin'; R.tab = (p0 === 'mexc' || p0 === 'bravos') ? 'overview' : (p0 === 'engines' ? 'engines' : p0); }\nif (R.sys && !R.v && R.tab) R.v = 'admin';\nlet proj = 'none';\nif (R.sys === 'xs') proj = (!R.tab || R.tab === 'overview') ? 'overview' : R.tab;\nif (R.sys === 'mexc') proj = 'mexc';\nif (R.sys === 'bravos') proj = 'bravos';\nif (R.sys === 'hq') proj = 'engines';\nconst BACKQ = '?' + Object.keys(q).filter(k => k !== 'ask' && k !== 'proj').map(k => k + '=' + encodeURIComponent(String(q[k]))).join('&');\nfunction T(how, why, cta) { return '<b>How it works:</b> ' + how + '<br><b>Why it pays:</b> ' + why + '<br><b>Do now:</b> ' + cta; }\nfunction tipA(h) { return ' data-tip=\"' + String(h == null ? '' : h).replace(/&/g, '&amp;').replace(/\"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '\"'; }\nconst TIPS = {\n  'live listings': T('Every product or ad buyers can see on the Xs marketplace right now.', 'More live stock means more search hits, more material for the video engine and more chances to sell.', 'Open Marketplace and fill any empty category market first.'),\n  'new in 24 h': T('Listings added in the last 24 hours by sellers, the sales team and the sourcing engines.', 'A steady daily flow keeps the site fresh for Google and returning buyers.', 'If this is 0, check the Catalogue Engine in Engines.'),\n  'paid orders': T('Orders where the money has actually arrived.', 'This is real revenue, not interest. Everything else feeds this number.', 'Open Sales to see who paid and follow up the unpaid checkouts.'),\n  'sales': T('Total value of paid orders.', 'Sales x margin = profit. Grow it by pushing the best-margin products in videos.', 'Open Marketing to see which products the system is pushing.'),\n  'profit': T('Sales minus product cost and fees on paid orders.', 'Profit funds the owner vault and reinvestment, so the system pays for itself.', 'Open Money to check the owner vault and rent owed.'),\n  'owner vault share': T('The part of profit set aside for you (33%) on every paid order.', 'This is your personal take-home from the marketplace.', 'Keep paid orders growing; the vault grows with them.'),\n  'content packs': T('Video skits the Growth Engine writes for the best products each morning.', 'Each pack becomes a YouTube, Instagram and Facebook post that brings free traffic.', 'Open Marketing to read the latest script.'),\n  'affiliates': T('People who signed up to promote Xs for a commission.', 'Affiliates sell for you and are only paid when a sale happens.', 'Share the affiliate form in every post.'),\n  'buyer requests': T('People asking to buy something, found by the Demand Radar or sent through the request form.', 'A buyer request is a sale waiting for stock. Matching it is the fastest money.', 'Open Marketing, then Buyer requests, and match the open ones.'),\n  'waiting approval': T('Listings sent by sellers that need a yes before going live.', 'Approved listings go live at once and can be sold the same day.', 'Approve them from the Marketplace tab.'),\n  'open tickets': T('Customer questions not yet closed by the Help Desk.', 'Fast answers turn worried buyers into paying, repeat customers.', 'Open Sales and answer the oldest ticket first.'),\n  'videos posted': T('Videos the Auto Video Studio actually posted to the socials.', 'Each video is free advertising working 24/7.', 'Check the views in Marketing; the Learning Loop doubles down on winners.'),\n  'mode': T('Whether the MEXC desk trades live, simulates or only alerts.', 'Live mode makes real money; simulation proves a rule before risking cash.', 'Read the last review note before changing anything.'),\n  'engine': T('Whether the trading engine is running or stopped by a safety rule.', 'A halted engine protects capital during bad conditions.', 'If HALTED, read the review note to see why.'),\n  'working capital': T('USDT the trading desk can use for new positions.', 'Capital at work earns; idle capital waits for strong set-ups.', 'Compare it with open positions value to see how much is deployed.'),\n  'owner vault': T('Profit moved out of trading into your vault (USDC).', 'This is what counts toward the $1,000 a day target.', 'Check the vault per day figure against the target.'),\n  'vault per day': T('Average vault money earned per day since the goal started.', 'Target is $1,000 a day ($365,000 a year).', 'If below target, look at the weekly Friday report for the plan.'),\n  'open positions': T('Coins the desk is holding now.', 'Each position has a stop price that limits loss and a take-profit ladder.', 'Open MEXC admin to see every stop and entry.'),\n  'clubs': T('Football clubs created in Bravos League.', 'Each club is a player; more clubs means more matches and more house fees.', 'Open Bravos admin to see the league table.'),\n  'customers': T('People signed up for the product.', 'Customers are the base for revenue and for selling the company later.', 'Push the public app link in the Site view.'),\n  'fixtures': T('Matches scheduled or played.', 'Matches keep players coming back every day.', 'Check the Game Server engine is on.'),\n  'grants found': T('Grant and funder opportunities the CBS Grant Engine discovered.', 'Every good-fit grant is free money for CBS projects.', 'Open CBS admin and review the ones marked as needing you.'),\n  'emails sent': T('Outreach emails already sent to funders and partners.', 'More well-aimed emails means more replies and more funding.', 'Check replies in Gmail and the pipeline status here.'),\n  'needs you': T('Items the engines could not finish alone (missing info, a form to sign, a reply to approve).', 'Clearing these unlocks money that is otherwise stuck.', 'Work through this list top to bottom.'),\n  'campaign targets': T('Companies and people the Funding Campaign Engine is contacting.', 'A full pipeline means steady sponsorship deals.', 'Open CBS admin to see who replied.'),\n  'donations': T('Gifts recorded from the website donate page.', 'Each donation funds projects and proves public support to big funders.', 'Share the donate page link from the Site view.'),\n  'sponsor applications': T('Companies that applied to sponsor a CBS programme.', 'Sponsors bring large, repeat payments plus brand credibility.', 'Reply to each one within 24 hours.'),\n  'funders tracked': T('Funders ScanMarin Nigeria is working on.', 'Each funder at NDA or proposal stage is close to money.', 'Open ScanMarin admin, sort by fit score, push the top ones.'),\n  'ndas signed': T('Investors or funders who signed the NDA and got the data pack.', 'An NDA signer is a serious prospect, the warmest lead you have.', 'Follow up each signer personally within 48 hours.'),\n  'investor enquiries': T('Messages from the ScanMarine AB investor website.', 'Each enquiry could be a funding ticket.', 'Answer new ones the same day.'),\n  'engines on': T('Automations switched on in this system.', 'Engines work without you, day and night.', 'Turn on any engine that is OFF but should be running.'),\n  'failed runs 24 h': T('Engine runs that ended in an error in the last 24 hours.', 'A failing engine is lost sales or missed funders.', 'Open Engines, click the red engine, read its latest run.'),\n  'runs ok 24 h': T('Successful engine runs in the last 24 hours.', 'Proof the system is working for you right now.', 'Nothing to do if failures are 0.'),\n  'pages live': T('Public pages and forms served by this system.', 'Every page is a door for buyers, funders or partners.', 'Open the Site view and share the best ones on your socials.'),\n  'systems': T('Separate businesses run from this one HQ.', 'One view of everything means faster decisions.', 'Click a system tile to dive in.'),\n  'awarded': T('Money funders have confirmed.', 'This is the result all outreach is aiming for.', 'Thank each funder and ask for a referral.'),\n  'stores': T('Shops opened by tenants on Xs Stores.', 'Each paid store pays monthly rent: steady income with no stock risk.', 'Open Stores to see who has not paid rent.')\n};\nfunction tipFor(l) { const k = String(l == null ? '' : l).replace(/<[^>]+>/g, '').trim().toLowerCase(); return TIPS[k] || T('This figure is read live from the system records each time you open the page.', 'Watching it move day by day tells you if the engine behind it is growing or stalling.', 'Open Admin, then Data, to see every row behind it.'); }\n\nfunction rows(n) { try { return $(n).all().map(i => i.json).filter(j => j && Object.keys(j).length > 0 && !j.error); } catch (e) { return []; } }\nconst L = rows('Read Listings'), O = rows('Read Orders'), DP = rows('Read Digital Products'), DO = rows('Read Digital Orders');\nconst C = rows('Read Content Packs'), AF = rows('Read Affiliates'), DM = rows('Read Buyer Demand'), TK = rows('Read Tickets');\nconst WD = rows('Read World Deals'), HD = rows('Read Hunter Deals'), SP = rows('Read Scouted Products'), ST = rows('Read Stores');\nconst DC = rows('Read Diaspora Cases'), MS = rows('Read Messages'), LG = rows('Read Books'), KP = rows('Read Daily Snapshots');\nconst MX = rows('Read MEXC Settings'), MP = rows('Read MEXC Positions'), ML = rows('Read MEXC Ledger');\nconst BC = rows('Read Bravos Clubs'), BF = rows('Read Bravos Fixtures'), BU = rows('Read Bravos Customers');\nconst ENG = rows('Get All Engines').filter(w => w.id && w.name && typeof w.active === 'boolean' && Array.isArray(w.nodes) && !w.isArchived);\nconst RUNS = rows('Get Recent Runs').filter(r => r.workflowId && r.startedAt);\nconst apiOn = ENG.length > 0;\nconst DAY = 86400000, now = Date.now();\nconst since = (r, d) => r && r.createdAt && now - new Date(r.createdAt).getTime() < d * DAY;\n\nfunction esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;'); }\nfunction ago(ts) { if (!ts) return 'never'; const m = Math.round((now - new Date(ts).getTime()) / 60000); if (m < 60) return m + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago'; return Math.round(m / 1440) + ' days ago'; }\nfunction usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }\nfunction ngn(n) { return 'N' + Math.round(Number(n || 0)).toLocaleString('en-US'); }\nfunction card(n, l, cls) { return '<div class=\"card ' + (cls || '') + '\"' + tipA(tipFor(l)) + '><b>' + n + '</b><span>' + l + '</span></div>'; }\nfunction table(head, data, empty) { return '<table><tr>' + head.map(h => '<th' + (TIPS[String(h).toLowerCase()] ? tipA(TIPS[String(h).toLowerCase()]) : '') + '>' + h + '</th>').join('') + '</tr>' + (data.length ? data.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') : '<tr><td colspan=\"' + head.length + '\" class=\"muted\">' + (empty || 'Nothing yet') + '</td></tr>') + '</table>'; }\nfunction sec(t, inner) { return '<section><h2' + tipA(tipFor(t)) + '>' + t + '</h2>' + inner + '</section>'; }\nfunction flag(t, cls) { return '<div class=\"flag ' + (cls || '') + '\">' + t + '</div>'; }\nfunction form(ids, action, label, cls, confirmText) { return '<form method=\"POST\" action=\"/webhook/aster-md-control-room-action\" onsubmit=\"return confirm(&quot;' + esc(confirmText) + '&quot;)\"><input type=\"hidden\" name=\"ids\" value=\"' + esc(ids.join(',')) + '\"><input type=\"hidden\" name=\"do\" value=\"' + action + '\"><input type=\"hidden\" name=\"back\" value=\"' + esc(BACKQ) + '\"><button class=\"' + cls + '\">' + esc(label) + '</button></form>'; }\n\nconst CATS = [['Vehicles', /vehicle|car |cars|toyota|rav4|camry|dash cam|seat cover/i], ['Property & Real Estate', /property|real estate|land|apartment|house/i], ['Electronics', /electronic|phone|laptop|gadget|smart|charger|earbud|camera|speaker|plug|glasses|meter/i], ['Oil & Minerals', /oil|mineral|aluminium|diesel|copper/i], ['Mining & Lithium', /mining|lithium/i], ['Food & Agric', /food|agric|garri|rice|cashew|farm/i], ['Fashion & Luxury', /fashion|luxury|bag|watch|jewel|shoe|perfume|sunglass/i], ['Sports & Fitness', /sport|fitness|gym|dumbbell|yoga|camping|bike/i], ['Health & Beauty', /health|beauty|skin|hair|makeup|airwrap/i], ['Kids & Babies', /kid|baby|babies|toy|stroller|monitor/i], ['Home & Living', /home|kitchen|living|decor|lamp|storage|garden|dyson/i], ['Pet', /(^|[^a-z])pets?([^a-z]|$)|dog|cat bed|litter|leash/i]];\nfunction catOf(r) { const c0 = String(r.category || '').split(' / ')[0].trim().toLowerCase(); for (const c of CATS) if (c0 === c[0].toLowerCase()) return c[0]; if (r.listing_type === 'realestate') return 'Property & Real Estate'; const t = c0 + ' ' + String(r.title || ''); for (const c of CATS) if (c[1].test(t)) return c[0]; return 'Other'; }\nconst LIVE = L.filter(r => r.status === 'live');\nconst PEND = L.filter(r => r.status === 'pending');\n\n// Engines per project, by workflow name\nconst PROJ_ENG = {\n  marketplace: /Platform|Help Desk|Item Check|Stores|Sales Closer/i,\n  sourcing: /Catalogue|World Arbitrage|Deal Hunter|Product Scout|Deal Valuator|Buyer Matcher/i,\n  marketing: /Growth Engine|Auto Video|Learning Loop|Buyer Matcher|Sales Closer|MD Brain/i,\n  sales: /Platform|Sales Closer|Help Desk|Buyer Matcher/i,\n  stores: /Stores/i, digitalhub: /DigitalHub/i, diaspora: /Diaspora/i,\n  g2god: /Platform|Product Scout/i, bugatti: /Platform/i, derbyshire: /Platform/i,\n  mexc: /MEXC|Store Stop|Store Watchdog|Digital Store/i, bravos: /Bravos/i, other: /CBS|ScanMarin|Sentinel|grant|SMN|campaign/i\n};\nfunction engRows(rx) {\n  if (!apiOn) return '<p class=\"muted\">Live engine status needs the n8n API key. Say <b>connect n8n API</b> in chat and this table fills with on/off, last run and failures.</p>';\n  const list = ENG.filter(w => rx.test(w.name));\n  return table(['Engine', 'Status', 'Last run', 'Last 24 h', 'Control'], list.map(w => { const mine = RUNS.filter(r => String(r.workflowId) === String(w.id)); const last = mine[0]; const ok = mine.filter(r => r.status === 'success' && now - new Date(r.startedAt).getTime() < DAY).length; const bad = mine.filter(r => r.status === 'error' && now - new Date(r.startedAt).getTime() < DAY).length; const self = w.name === SELF; return ['<a href=\"' + BASE + '/workflow/' + esc(w.id) + '\" target=\"_blank\">' + esc(w.name) + '</a>', w.active ? '<span class=\"on\">ON</span>' : '<span class=\"off\">OFF</span>', last ? ago(last.startedAt) + ' ' + esc(last.status) : 'no recent run', ok + ' ok / ' + (bad ? '<span class=\"bad\">' + bad + ' failed</span>' : '<span class=\"good\">0 failed</span>'), self ? '<em>this page</em>' : (w.active ? form([w.id], 'off', 'Turn off', 'b-off', 'Turn off ' + w.name + '?') : form([w.id], 'on', 'Turn on', 'b-on', 'Turn on ' + w.name + '?'))]; }), 'No engines in this project');\n}\n\nconst PAID = O.filter(o => /paid|ordered|shipped|delivered/i.test(String(o.status || '')));\nconst salesNgn = PAID.reduce((s, o) => s + Number(o.amount_ngn || 0), 0);\nconst profitNgn = PAID.reduce((s, o) => s + Number(o.profit_ngn || 0), 0);\nconst vaultNgn = PAID.reduce((s, o) => s + Number(o.vault_ngn || 0), 0);\nconst owed = LG.filter(e => e.status === 'owed_to_owner').reduce((s, e) => s + Number(e.amount_usd || 0), 0);\nconst mx = MX[0] || {};\n\nconst PROJECTS = [\n  ['overview', 'All projects (overview)'], ['marketplace', 'Xs Marketplace (12 category markets)'], ['sourcing', 'Sourcing arm (finds products and deals)'], ['marketing', 'Marketing arm (YouTube, Instagram, viral content, affiliates)'], ['sales', 'Sales, orders and customer help'], ['stores', 'Xs Stores (tenants)'], ['digitalhub', 'DigitalHub (digital products)'], ['diaspora', 'Diaspora Connect'], ['g2god', '2God (fashion, luxury, gifts)'], ['bugatti', 'Bugatti Garri'], ['derbyshire', 'Derbyshire'], ['money', 'Owner vault and books'], ['mexc', 'MEXC Trading'], ['bravos', 'Bravos League'], ['engines', 'All engines (on/off and emergency stop)']\n];\nconst drop = '<form method=\"GET\" action=\"' + W + '/aster-md-control-room\" class=\"pick\"><label>Project</label><select name=\"proj\" onchange=\"this.form.submit()\">' + PROJECTS.map(p => '<option value=\"' + p[0] + '\"' + (p[0] === proj ? ' selected' : '') + '>' + esc(p[1]) + '</option>').join('') + '</select><noscript><button>Open</button></noscript></form>';\n\nlet body = '';\nif (proj === 'overview') {\n  const catCounts = {}; for (const r of LIVE) { const c = catOf(r); catCounts[c] = (catCounts[c] || 0) + 1; }\n  const emptyCats = CATS.map(c => c[0]).filter(c => !catCounts[c]);\n  const wins = [];\n  if (emptyCats.length) wins.push(flag(emptyCats.length + ' category markets are empty: ' + esc(emptyCats.join(', ')), 'warn'));\n  if (!C.length) wins.push(flag('No real content packs saved yet. The Growth Engine has not finished a real run.', 'warn'));\n  if (PEND.length) wins.push(flag(PEND.length + ' listings waiting for your approval', 'warn'));\n  if (TK.filter(t => t.status !== 'closed').length) wins.push(flag(TK.filter(t => t.status !== 'closed').length + ' open customer tickets', 'warn'));\n  if (!PAID.length) wins.push(flag('No paid orders yet. Card payments need Paystack connected.', 'bad'));\n  body = '<div class=\"cards\">' + card(LIVE.length, 'live listings') + card(LIVE.filter(r => since(r, 1)).length, 'new in 24 h') + card(PAID.length, 'paid orders') + card(ngn(salesNgn), 'sales') + card(ngn(profitNgn), 'profit') + card(ngn(vaultNgn), 'owner vault share') + card(C.length, 'content packs') + card(AF.length, 'affiliates') + card(DM.length, 'buyer requests') + card(ST.length, 'stores opened') + card(DC.length, 'diaspora cases') + card(usd(owed), 'owed to owner') + '</div>' +\n    sec('What needs attention', wins.join('') || flag('All clear', 'ok')) +\n    sec('Projects at a glance', table(['Project', 'Key number', 'Latest activity'], [\n      ['<a href=\"?proj=marketplace\">Xs Marketplace</a>', LIVE.length + ' live, ' + (12 - emptyCats.length) + ' of 12 markets stocked', ago((L[0] || {}).createdAt)],\n      ['<a href=\"?proj=sourcing\">Sourcing arm</a>', L.filter(r => r.source === 'catalogue').length + ' catalogue products, ' + WD.length + ' world deals, ' + HD.length + ' hunter deals', ago(((L.find(r => r.source === 'catalogue')) || {}).createdAt)],\n      ['<a href=\"?proj=marketing\">Marketing arm</a>', C.length + ' content packs, ' + C.filter(c => c.status === 'posted').length + ' videos posted, ' + C.filter(c => c.status === 'posted').reduce((s2, c) => s2 + Number(c.views_total || 0), 0) + ' real views', ago((C[0] || {}).createdAt)],\n      ['<a href=\"?proj=sales\">Sales</a>', O.length + ' orders (' + PAID.length + ' paid), ' + TK.length + ' tickets', ago((O[0] || {}).createdAt)],\n      ['<a href=\"?proj=stores\">Xs Stores</a>', ST.length + ' stores', ago((ST[0] || {}).createdAt)],\n      ['<a href=\"?proj=digitalhub\">DigitalHub</a>', DP.filter(p => p.status === 'live').length + ' live products, ' + DO.length + ' orders', ago((DP[0] || {}).createdAt)],\n      ['<a href=\"?proj=diaspora\">Diaspora Connect</a>', DC.length + ' cases', ago((DC[0] || {}).createdAt)],\n      ['<a href=\"?proj=g2god\">2God</a>', LIVE.filter(r => String(r.brand || '').indexOf('g2_luxury') >= 0).length + ' live, ' + MS.filter(m => m.listing_code === 'LUX-REQUEST').length + ' requests', ''],\n      ['<a href=\"?proj=mexc\">MEXC Trading</a>', 'mode ' + esc(mx.mode || '?') + (mx.halted ? ', HALTED' : '') + ', ' + MP.filter(p => Number(p.quantity || 0) > 0).length + ' open positions', ago((ML[0] || {}).createdAt)],\n      ['<a href=\"?proj=bravos\">Bravos League</a>', BC.length + ' clubs, ' + BU.length + ' customers', ago((BF[0] || {}).createdAt)]\n    ])) +\n    sec('Daily snapshots (MD Brain, 7am)', table(['Date', 'Live', 'New 24 h', 'Paid orders', 'Summary'], KP.slice(0, 7).map(k => [esc(k.snapshot_date), k.live_listings || 0, k.new_listings_24h || 0, k.paid_orders || 0, esc(String(k.summary || '').slice(0, 160))])));\n} else if (proj === 'marketplace') {\n  const rowsC = CATS.map(c => { const list = LIVE.filter(r => catOf(r) === c[0]); const ph = list.filter(r => r.image_url || r.photo_data).length; return [esc(c[0]), list.length ? list.length : '<span class=\"bad\">0 empty</span>', ph + ' / ' + list.length, list.filter(r => r.source === 'catalogue' || r.source === 'arbitrage' || r.source === 'scout').length, list.filter(r => r.sold_by !== 'inhouse').length, list.filter(r => since(r, 1)).length, '<a target=\"_blank\" href=\"' + W + '/xscrowsure?p=cat-' + c[0].toLowerCase().split(' ')[0].replace('&', '') + '\">open</a>']; });\n  body = '<div class=\"cards\">' + card(LIVE.length, 'live listings') + card(PEND.length, 'waiting approval') + card(LIVE.filter(r => !(r.image_url || r.photo_data)).length, 'without picture') + card(LIVE.filter(r => r.verify_status === 'verified').length, 'photo verified') + card(MS.filter(m => !/^(LUX-REQUEST|HELPDESK|DASH-LINK)$/.test(m.listing_code)).length, 'buyer messages') + '</div>' +\n    sec('Every category market', table(['Market', 'Live', 'With picture', 'Sourced', 'Local sellers', 'New 24 h', 'Page'], rowsC)) +\n    sec('Waiting for your approval', table(['Listing', 'Type', 'Seller', 'Price', 'Approve'], PEND.slice(0, 20).map(r => [esc(r.title), esc(r.listing_type), esc(r.seller_name), esc(r.currency) + ' ' + esc(r.price), '<a target=\"_blank\" href=\"' + W + '/xscrowsure-approve?code=' + encodeURIComponent(r.listing_code) + '&token=' + encodeURIComponent(r.approve_token || '') + '\">Approve</a>']))) +\n    sec('Newest listings', table(['When', 'Listing', 'Market', 'Price', 'Source', 'Picture'], LIVE.slice(0, 25).map(r => [ago(r.createdAt), '<a target=\"_blank\" href=\"' + W + '/xscrowsure?p=listing&code=' + encodeURIComponent(r.listing_code) + '\">' + esc(r.title) + '</a>', esc(catOf(r)), esc(r.currency) + ' ' + esc(r.price), esc(r.source || r.sold_by || 'seller'), r.image_url || r.photo_data ? 'yes' : '<span class=\"bad\">no</span>']))) +\n    sec('Engines', engRows(PROJ_ENG.marketplace));\n} else if (proj === 'sourcing') {\n  const cat = L.filter(r => r.source === 'catalogue');\n  body = '<div class=\"cards\">' + card(cat.length, 'catalogue products') + card(cat.filter(r => since(r, 1)).length, 'added 24 h') + card(WD.length, 'world deals checked') + card(WD.filter(d => /GO|TEST/.test(d.verdict)).length, 'world deals worth selling') + card(HD.length, 'local deals checked') + card(SP.length, 'products researched') + card(DM.filter(d => d.status === 'sourcing').length, 'buyers waiting for stock') + '</div>' +\n    flag('How it works: Catalogue Engine adds winning products to every category market. World Arbitrage compares 12 country prices. Deal Hunter looks for underpriced ads. Product Scout researches any product you send. Buyer Matcher finds people asking to buy.', 'ok') +\n    sec('Catalogue Engine: latest products added', table(['When', 'Product', 'Market', 'Sell', 'Cost', 'Margin', 'Supplier'], cat.slice(0, 25).map(r => { const m = Number(r.price) > 0 && Number(r.cost_usd) > 0 ? Math.round((1 - Number(r.cost_usd) / Number(r.price)) * 100) + '%' : '?'; return [ago(r.createdAt), esc(r.title), esc(catOf(r)), usd(r.price), usd(r.cost_usd), m, r.supplier_link ? '<a target=\"_blank\" href=\"' + esc(r.supplier_link) + '\">link</a>' : '-']; }))) +\n    sec('World Arbitrage: routes checked', table(['When', 'Product', 'Buy in', 'Sell in', 'Profit', 'Margin', 'Verdict'], WD.slice(0, 20).map(d => [ago(d.createdAt), esc(d.product), esc(d.buy_market), esc(d.sell_market), usd(d.profit_usd), (Number(d.margin_pct) || 0) + '%', esc(d.verdict)]))) +\n    sec('Deal Hunter and Deal Valuator', table(['When', 'Item', 'Buy', 'Net profit', 'Margin', 'Verdict'], HD.slice(0, 15).map(d => [ago(d.createdAt), esc(d.item), ngn(d.buy_price_ngn), ngn(d.net_profit_ngn), (Number(d.margin_pct) || 0) + '%', esc(d.verdict)]))) +\n    sec('Product Scout', table(['When', 'Product', 'Best market', 'Profit', 'Verdict'], SP.slice(0, 15).map(p => [ago(p.createdAt), esc(p.product_name), esc(p.best_market), usd(p.profit_usd), esc(p.verdict)]))) +\n    sec('Engines', engRows(PROJ_ENG.sourcing));\n} else if (proj === 'marketing') {\n  const src = {}; for (const o of O) { const k = o.traffic_source || 'direct'; src[k] = (src[k] || 0) + 1; }\n  const POSTED = C.filter(c => c.status === 'posted');\n  const tv = POSTED.reduce((s, c) => s + Number(c.views_total || 0), 0), tl = POSTED.reduce((s, c) => s + Number(c.likes_total || 0), 0);\n  const det = c => { try { return JSON.parse(c.views_detail || '{}'); } catch (e) { return {}; } };\n  const pv = (c, p) => { const d = det(c)[p]; return d ? '<br><span class=\"muted\">' + d.views + ' views, ' + d.likes + ' likes</span>' : ''; };\n  const lnk = (u, t) => u ? '<a target=\"_blank\" href=\"' + esc(u) + '\">' + t + '</a>' : '<span class=\"muted\">not on this platform</span>';\n  const ytOf = c => c.youtube_url || (c.youtube_id && String(c.youtube_id).indexOf('http') < 0 && c.youtube_id !== 'processing' ? 'https://www.youtube.com/shorts/' + c.youtube_id : (String(c.youtube_id || '').indexOf('http') === 0 ? c.youtube_id : ''));\n  const LE = rows('Read Lessons');\n  const top = (dim, n) => LE.filter(r => r.dimension === dim).sort((a, b) => Number(b.score || 0) - Number(a.score || 0)).slice(0, n);\n  const learnedAt = LE.length ? ago(LE.reduce((m, r) => (String(r.learned_at || '') > m ? String(r.learned_at) : m), '')) : 'never';\n  const lessonRows = list => list.map(r => [esc(r.dim_key), '<b>' + (r.score || 0) + '</b>', esc(r.lesson)]);\n  body = '<div class=\"cards\">' + card(C.length, 'skit packs written') + card(POSTED.length, 'videos posted') + card(tv.toLocaleString('en-US'), 'real views (all platforms)') + card(tl, 'real likes') + card(POSTED.filter(c => c.instagram_url).length, 'on Instagram') + card(POSTED.filter(c => c.facebook_url).length, 'on Facebook') + card(AF.length, 'affiliates') + card(DM.length, 'buyer requests') + '</div>' +\n    flag('<b>The loop:</b> 1) 6am Growth Engine scores every live product (margin, what sold, buyer requests, trend searches, photo, how often promoted) and writes 4 skits. 2) Video Studio makes an AI clip, edits it to vertical with hook text and price, and posts to YouTube, Instagram and Facebook at 8:25am, 1:25pm and 7:25pm (Los Angeles time). 3) Learning Loop at 5:10am and 5:10pm reads the real views and likes of every post plus all sales and buyer requests, and scores what works. 4) The next morning picks use those scores. Numbers below are real, read from the platforms. Lessons last updated ' + learnedAt + '.', 'ok') +\n    '<p><a class=\"chip\" target=\"_blank\" href=\"https://www.youtube.com/@astermarketing7112/shorts\">Our YouTube Shorts</a><a class=\"chip\" target=\"_blank\" href=\"https://www.instagram.com/astermarketingmedia/reels/\">Our Instagram Reels</a><a class=\"chip\" target=\"_blank\" href=\"https://www.facebook.com/106659120819297\">Our Facebook page</a><a class=\"chip\" target=\"_blank\" href=\"' + BASE + '/form/xs-affiliate-join\">Affiliate sign-up</a></p>' +\n    sec('Posted videos: real links and real results', table(['Posted', 'Product', 'YouTube', 'Instagram', 'Facebook', 'Total', 'Checked'], POSTED.slice(0, 25).map(c => [ago(c.posted_at || c.updatedAt), esc(c.product), lnk(ytOf(c), 'watch') + pv(c, 'youtube'), lnk(c.instagram_url, 'watch') + pv(c, 'instagram'), lnk(c.facebook_url, 'watch') + pv(c, 'facebook'), (Number(c.views_total || 0)).toLocaleString('en-US') + ' views<br>' + (c.likes_total || 0) + ' likes', c.metrics_at ? ago(c.metrics_at) : '<span class=\"muted\">not yet</span>']), 'No videos posted yet.')) +\n    sec('How products were picked (newest first)', table(['When', 'Product', 'Score', 'Why the system picked it', 'Status'], C.slice(0, 12).map(c => [ago(c.createdAt), esc(c.product), c.pick_reason ? '<b>' + (c.pick_score || 0) + '</b>' : '-', c.pick_reason ? esc(c.pick_reason) : '<span class=\"muted\">Picked before the scoring system: least promoted product first.</span>', esc(c.status)]))) +\n    sec('What the system has learned', '<h3>Categories</h3>' + table(['Category', 'Score', 'Evidence'], lessonRows(top('category', 12)), 'No lessons yet. The Learning Loop runs at 5:10am and 5:10pm.') +\n      '<h3>Products to push next</h3>' + table(['Listing', 'Score', 'Evidence'], lessonRows(top('listing', 10))) +\n      '<h3>Video formats</h3>' + table(['Format', 'Score', 'Evidence'], lessonRows(top('format', 6)), 'Needs posted videos with views.') +\n      '<h3>Audiences</h3>' + table(['Audience', 'Score', 'Evidence'], lessonRows(top('audience', 6)), 'Needs posted videos with views.') +\n      '<h3>Sales channels</h3>' + table(['Channel', 'Score', 'Evidence'], lessonRows(top('channel', 6)), 'Needs paid orders.') +\n      '<p class=\"muted\">Score = paid orders x50 + profit in $ + buyer requests x8 + enquiries x3 + views per video / 20 + likes x2 + margin x0.3.</p>') +\n    sec('All skit packs', table(['When', 'Code', 'Product', 'Format idea', 'Hook', 'Status'], C.slice(0, 25).map(c => [ago(c.createdAt), esc(c.content_code), esc(c.product), (c.viral_ref ? '<a target=\"_blank\" href=\"' + esc(String(c.viral_ref).indexOf('http') === 0 ? c.viral_ref : 'https://youtube.com/shorts/' + c.viral_ref) + '\">' + esc(c.format || 'video') + '</a>' : esc(c.format || '')) + (c.viral_views ? ' (' + Number(c.viral_views).toLocaleString('en-US') + ' views' + (c.views_verified ? ', checked' : ', from search') + ')' : ' <span class=\"muted\">(views not checked)</span>'), esc(String(c.hook || '').slice(0, 120)), esc(c.status)]), 'No real packs yet.')) +\n    sec('Latest skit script', C[0] ? '<pre>' + esc(String(C[0].script || '').slice(0, 2500)) + '</pre><h3>Instagram caption</h3><pre>' + esc(String(C[0].instagram_caption || '').slice(0, 1200)) + '</pre>' : '<p class=\"muted\">Nothing yet</p>') +\n    sec('Where buyers come from', table(['Channel', 'Orders'], Object.keys(src).map(k => [esc(k), src[k]]), 'No orders yet')) +\n    sec('Buyer requests (radar and Request-an-item form)', table(['When', 'Wants', 'Channel', 'Match', 'Status'], DM.slice(0, 20).map(d => [ago(d.createdAt), esc(String(d.wants || d.buyer_text || '').slice(0, 100)), esc(d.channel || d.platform), esc(d.match_title || '-'), esc(d.status)]))) +\n    sec('Affiliates', table(['Joined', 'Name', 'Code', 'Channels', 'Country'], AF.slice(0, 20).map(a => [ago(a.createdAt), esc(a.full_name), esc(a.ref_code), esc(a.channels), esc(a.country)]))) +\n    sec('Engines', engRows(PROJ_ENG.marketing));\n} else if (proj === 'sales') {\n  const byS = {}; for (const o of O) byS[o.status || '?'] = (byS[o.status || '?'] || 0) + 1;\n  body = '<div class=\"cards\">' + card(O.length, 'checkouts started') + card(PAID.length, 'paid') + card(ngn(salesNgn), 'sales') + card(ngn(profitNgn), 'profit') + card(ngn(vaultNgn), 'vault 33%') + card(TK.filter(t => t.status !== 'closed').length, 'open tickets') + '</div>' +\n    sec('Orders by status', table(['Status', 'Count'], Object.keys(byS).map(k => [esc(k), byS[k]]))) +\n    sec('Latest orders', table(['When', 'Ref', 'Item', 'Amount', 'Profit', 'Pay', 'Source', 'Status', 'Follow-up'], O.slice(0, 25).map(o => [ago(o.createdAt), esc(o.reference), esc(o.title), o.amount_usd ? usd(o.amount_usd) : ngn(o.amount_ngn), ngn(o.profit_ngn), esc(o.pay_method || 'card'), esc(o.traffic_source || ''), esc(o.status), esc(o.followup || '')]))) +\n    sec('Customer tickets', table(['When', 'Ticket', 'Priority', 'Issue', 'Order', 'Status'], TK.slice(0, 20).map(t => [ago(t.createdAt), esc(t.ticket_code), esc(t.priority), esc(String(t.customer_message || '').slice(0, 90)), esc(t.order_ref || '-'), esc(t.status)])) + '<p><a class=\"chip\" target=\"_blank\" href=\"' + W + '/xscrowsure-hq?p=tickets\">Answer tickets</a></p>') +\n    sec('Engines', engRows(PROJ_ENG.sales));\n} else if (proj === 'stores') {\n  body = '<div class=\"cards\">' + card(ST.length, 'stores') + card(ST.filter(s => s.plan && s.plan !== 'starter').length, 'paid plans') + card(usd(ST.reduce((s, x) => s + Number(x.rent_usd || 0), 0)), 'monthly rent booked') + card(O.filter(o => String(o.section || '').indexOf('store:') === 0).length, 'store orders') + '</div>' +\n    sec('Stores', table(['Opened', 'Store', 'Owner', 'Plan', 'Rent', 'Products', 'Visits', 'Page'], ST.map(s => [ago(s.createdAt), esc(s.store_name), esc(s.owner_email), esc(s.plan), usd(s.rent_usd) + ' ' + esc(s.rent_status), String(s.item_codes || '').split(',').filter(Boolean).length, s.visits || 0, '<a target=\"_blank\" href=\"' + W + '/xs-store?s=' + encodeURIComponent(s.slug) + '\">open</a>']), 'No stores yet. Share ' + BASE + '/form/xs-open-store')) + sec('Engines', engRows(PROJ_ENG.stores));\n} else if (proj === 'digitalhub') {\n  body = '<div class=\"cards\">' + card(DP.filter(p => p.status === 'live').length, 'live products') + card(DP.filter(p => p.status === 'pending').length, 'waiting approval') + card(DO.length, 'orders') + card(ngn(DO.reduce((s, o) => s + Number(o.platform_fee_ngn || 0), 0)), 'our 10% fees') + '</div>' +\n    sec('Products', table(['When', 'Title', 'Category', 'Price', 'Seller', 'Status', 'Sales'], DP.slice(0, 30).map(p => [ago(p.createdAt), esc(p.title), esc(p.category), ngn(p.price_ngn), esc(p.seller_email), esc(p.status), p.sales_count || 0]), 'No digital products yet')) + sec('Orders', table(['When', 'Ref', 'Product', 'Amount', 'Status'], DO.slice(0, 20).map(o => [ago(o.createdAt), esc(o.reference), esc(o.product_code), ngn(o.amount_ngn), esc(o.status)]))) + sec('Engines', engRows(PROJ_ENG.digitalhub));\n} else if (proj === 'diaspora') {\n  body = '<div class=\"cards\">' + card(DC.length, 'cases') + card(DC.filter(c => !/closed/i.test(c.status)).length, 'open') + card(DC.filter(c => /closed/i.test(c.status)).length, 'closed') + '</div>' + sec('Cases', table(['When', 'Case', 'Service', 'Name', 'Country', 'Budget', 'Status'], DC.slice(0, 30).map(c => [ago(c.createdAt), esc(c.case_code), esc(c.service), esc(c.full_name), esc(c.country), esc(c.budget), esc(c.status)]), 'No cases yet. Share ' + BASE + '/form/xscrowsure-diaspora')) + sec('Engines', engRows(PROJ_ENG.diaspora));\n} else if (proj === 'g2god' || proj === 'bugatti' || proj === 'derbyshire') {\n  const key = { g2god: 'g2_luxury', bugatti: 'bugatti_garri', derbyshire: 'derbyshire' }[proj];\n  const list = L.filter(r => r.brand === 'all' || String(r.brand || '').split(',').indexOf(key) >= 0);\n  const pub = { g2god: W + '/xscrowsure?p=luxury', bugatti: W + '/xscrowsure?p=brand-bugatti', derbyshire: W + '/xscrowsure?p=brand-derbyshire' }[proj];\n  body = '<div class=\"cards\">' + card(list.filter(r => r.status === 'live').length, 'live products') + card(list.filter(r => r.status === 'pending').length, 'waiting') + card(O.filter(o => list.some(r => r.listing_code === o.listing_code)).length, 'orders') + (proj === 'g2god' ? card(MS.filter(m => m.listing_code === 'LUX-REQUEST').length, 'custom requests') : '') + '</div>' +\n    '<p><a class=\"chip\" target=\"_blank\" href=\"' + pub + '\">Open the public store</a><a class=\"chip\" target=\"_blank\" href=\"' + BASE + '/form/xscrowsure-staff\">Add products (sales team form)</a></p>' +\n    (list.length ? '' : flag('This brand store has no products yet. Add the real products with prices through the sales team form; each one goes live at once with the gold Sold by Xs badge.', 'warn')) +\n    sec('Products', table(['When', 'Product', 'Price', 'Status', 'Picture'], list.slice(0, 30).map(r => [ago(r.createdAt), esc(r.title), esc(r.currency) + ' ' + esc(r.price), esc(r.status), r.image_url || r.photo_data ? 'yes' : 'no']))) +\n    (proj === 'g2god' ? sec('Custom requests', table(['When', 'Customer', 'Request'], MS.filter(m => m.listing_code === 'LUX-REQUEST').slice(0, 20).map(m => [ago(m.createdAt), esc(m.buyer_name), esc(String(m.message || '').slice(0, 200))]))) : '') + sec('Engines', engRows(PROJ_ENG[proj]));\n} else if (proj === 'money') {\n  body = '<div class=\"cards\">' + card(usd(owed), 'owed to owner (rent you paid)') + card(ngn(vaultNgn), 'owner vault share from sales') + card(ngn(profitNgn), 'profit') + card(owed > 0 ? 'Not yet' : 'Yes', 'system pays its own rent') + '</div>' + sec('Books', table(['Date', 'Entry', 'Type', 'Amount', 'Paid by', 'Status'], LG.map(e => [esc(String(e.entry_date || '').slice(0, 10)), esc(e.description), esc(e.entry_type), usd(e.amount_usd), esc(e.paid_by), esc(e.status)]))) + '<p><a class=\"chip\" target=\"_blank\" href=\"' + W + '/xscrowsure-hq?p=vault\">Full vault page</a><a class=\"chip\" target=\"_blank\" href=\"' + W + '/xscrowsure-dataroom\">Data room</a></p>';\n} else if (proj === 'mexc') {\n  const open = MP.filter(p => Number(p.quantity || 0) > 0);\n  body = '<div class=\"cards\">' + card(esc(mx.mode || '?'), 'mode') + card(mx.halted ? 'HALTED' : 'running', 'engine', mx.halted ? 'badc' : '') + card(usd(mx.working_capital_usdt), 'working capital') + card(usd(mx.owner_vault_usdc), 'owner vault') + card(usd(open.reduce((s, p) => s + Number(p.last_value_usd || 0), 0)), 'open positions value') + card(open.length, 'open positions') + '</div>' +\n    sec('Open positions', table(['Symbol', 'Qty', 'Entry', 'Last', 'Value', 'Stop'], open.map(p => [esc(p.symbol), p.quantity, p.entry_price, p.last_price, usd(p.last_value_usd), p.stop_price]))) +\n    sec('Latest trades and actions', table(['When', 'Symbol', 'Action', 'Value', 'Profit', 'Vault'], ML.slice(0, 20).map(t => [ago(t.event_time || t.createdAt), esc(t.symbol), esc(t.action), usd(t.value_usd), usd(t.gross_profit_usd), usd(t.vault_credit_usdc)]))) +\n    (mx.last_review_note ? sec('Last review note', '<pre>' + esc(String(mx.last_review_note).slice(0, 1500)) + '</pre>') : '') + sec('Engines', engRows(PROJ_ENG.mexc));\n} else if (proj === 'bravos') {\n  body = '<div class=\"cards\">' + card(BC.length, 'clubs') + card(BU.length, 'customers') + card(BF.length, 'fixtures') + card(BC.reduce((s, c) => s + Number(c.house_fees || 0), 0), 'house fees (coins)') + '</div>' +\n    sec('League table', table(['Club', 'Manager', 'P', 'W', 'D', 'L', 'Pts'], BC.slice().sort((a, b) => Number(b.points || 0) - Number(a.points || 0)).slice(0, 20).map(c => [esc(c.club_name), esc(c.manager_name), c.played || 0, c.won || 0, c.drawn || 0, c.lost || 0, c.points || 0]))) +\n    sec('Latest fixtures', table(['Home', 'Away', 'Score', 'Status'], BF.slice(0, 15).map(f => [esc(f.home_name || f.home_team), esc(f.away_name || f.away_team), (f.score_home == null ? '-' : f.score_home) + ' : ' + (f.score_away == null ? '-' : f.score_away), esc(f.status)]))) + sec('Engines', engRows(PROJ_ENG.bravos));\n} else {\n  const allOn = ENG.filter(w => w.active && w.name !== SELF).map(w => w.id);\n  body = (apiOn ? '<p>' + form(allOn, 'off', 'EMERGENCY STOP: turn off everything', 'b-kill big', 'Turn off EVERY running engine?') + '</p>' : '') + sec('Every engine', engRows(/./));\n}\n\n// ===== MD GLOBAL HQ: new pages =====\nconst oldBody = body;\nconst CG = rows('Read CBS Grants'), CT = rows('Read CBS Campaign Targets'), CD = rows('Read CBS Donations'), CS = rows('Read CBS Sponsors'), CM = rows('Read CBS Marketing'), CA = rows('Read CBS Activity'), CN = rows('Read CBS NDAs');\nconst SF = rows('Read SMN Funders'), SA = rows('Read SMN Activity'), SN = rows('Read SMN NDAs'), SE = rows('Read SMAB Enquiries');\nconst CH = rows('Read Chosen Table');\nconst ME = W + '/aster-md-control-room';\nfunction link(p) { return ME + '?' + Object.keys(p).filter(k => p[k] !== '' && p[k] != null).map(k => k + '=' + encodeURIComponent(p[k])).join('&'); }\nfunction btn(href, label, cls, tip, blank) { return '<a class=\"btn ' + (cls || '') + '\" href=\"' + esc(href) + '\"' + (blank ? ' target=\"_blank\"' : '') + (tip ? tipA(tip) : '') + '>' + label + '</a>'; }\nfunction sum(list, k) { return list.reduce((s, r) => s + (Number(r[k]) || 0), 0); }\nfunction byStatus(list, k) { const m = {}; for (const r of list) { const s = String(r[k || 'status'] || 'blank'); m[s] = (m[s] || 0) + 1; } return Object.keys(m).sort((a, b) => m[b] - m[a]).map(s => [esc(s), m[s]]); }\nfunction cut(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '...' : s; }\n\nconst SYS = [\n  { k: 'xs', name: 'XSCROWSURE / xsshop24', sub: 'Marketplace, stores, sourcing, AI video marketing, diaspora services', tabs: [['marketplace', 'Marketplace'], ['sourcing', 'Sourcing'], ['marketing', 'Marketing'], ['sales', 'Sales & help'], ['stores', 'Stores'], ['digitalhub', 'DigitalHub'], ['diaspora', 'Diaspora'], ['g2god', '2God luxury'], ['bugatti', 'Bugatti Garri'], ['derbyshire', 'Derbyshire'], ['money', 'Money']] },\n  { k: 'mexc', name: 'MEXC Trading Desk', sub: 'Automatic crypto trading, stops, vault. Target $1,000 a day', tabs: [] },\n  { k: 'bravos', name: 'Bravos League', sub: 'Crypto prices played as football matches. App, clubs, customers', tabs: [] },\n  { k: 'smn', name: 'ScanMarin Nigeria', sub: 'Funder engine, NDA data room, command dashboard', tabs: [] },\n  { k: 'smab', name: 'ScanMarine AB', sub: 'Investor website and enquiries', tabs: [] },\n  { k: 'cbs', name: 'CBS Environmental', sub: 'Grants, funding campaign, donations, sponsors, marketing', tabs: [] },\n  { k: 'hq', name: 'HQ & Safety', sub: 'This control room, System Sentinel, emergency stop', tabs: [] }\n];\nconst SYSK = {}; for (const s of SYS) SYSK[s.k] = s;\nfunction sysOf(n) { n = String(n || ''); if (/MD Control Room|Sentinel/i.test(n)) return 'hq'; if (/CBS/i.test(n)) return 'cbs'; if (/ScanMarine AB/i.test(n)) return 'smab'; if (/ScanMarin/i.test(n)) return 'smn'; if (/Bravos/i.test(n)) return 'bravos'; if (/MEXC|\\u9f99\\u867e/i.test(n)) return 'mexc'; if (/XSCROWSURE|^Xs /i.test(n)) return 'xs'; return 'hq'; }\nconst TABLES = [\n  ['DO3gLvRw29Dk7asY', 'xs_listings'], ['fBkn4H7J72Z1xKmJ', 'xs_orders'], ['tjZINhHZAPOXb7JA', 'xs_messages'], ['r43Wxx1NuN8AiYpm', 'xs_stores'], ['IHLQyCAMAgLQJhYR', 'xs_content'], ['rr3gyOppoCkSoqGD', 'xs_demand'], ['xKtOszhxxw8za5NP', 'xs_tickets'], ['7qzhEpZbVsU6HXhe', 'xs_world_deals'], ['iKXkz4wfYJC3ArD4', 'xs_deals'], ['yrkOAmhTsvj8hJRP', 'xs_products'], ['A6cwcin5wPGC3okd', 'xs_diaspora'], ['JtiXji2fU1fq7Oih', 'xs_affiliates'], ['0miSNqHt4rLO2SCF', 'xs_accounts'], ['VjmHzmTl5AwlwAD4', 'xs_kpi_daily'], ['vsFvoJNhk6kU6hVD', 'xs_learning'], ['wEHobtg5B4EPdBqe', 'xs_trade_leads'], ['BuxFn69yEOohHKgx', 'xs_concierge'], ['8nuYn8x26CXvDBbv', 'xs_sourcing_agents'], ['vxBAVcVaF9ZmxwkA', 'xs_promo_posts'], ['DXu8Bgmvr6hg1eOm', 'xs_item_checks'], ['Do4RiUpfwtwc0UPK', 'xs_ledger'], ['JzZuyavDy9BnEHVv', 'xs_sim_runs'], ['g56fm4qmYMAzdVXw', 'dh_products'], ['bl6j2UynEE7JjmF5', 'dh_orders'],\n  ['p5oOdT7vMV68yL6H', 'store_settings'], ['baWjqt8XMehDKPMi', 'store_positions'], ['vOCay4ZKa3UsNc8A', 'store_ledger'],\n  ['Q6eYuXkjsOUBcbaA', 'bravos_clubs'], ['tQK7Ke28yEGjTFUq', 'bravos_fixtures'], ['XBlNLqtbAmVl5YGF', 'bravos_customers'], ['346pd590vLKkqNU7', 'bravos_matches'], ['2LDL1DbN3sCrPdAx', 'bravos_players'], ['rWG7EZclAyCFGWEq', 'bravos_predictions'],\n  ['zCct8vgcigNRTSg8', 'smn_funders'], ['mDPmZKHgWya8VcIJ', 'smn_activity'], ['Kxg7Tw8v46u02s4t', 'smn_nda_agreements'], ['DPCZVrQouGS7BMKl', 'smn_settings'], ['ymjFBox7CxDK6MZM', 'scanmarine_ab_enquiries'],\n  ['vtHJxHZ7y2YkC16p', 'grant_pipeline'], ['yWSepdS7GLzghaJB', 'campaign_targets'], ['X4prllg2zuOSPJdh', 'donations'], ['tlYGGVBqLgT6bEok', 'sponsor_applications'], ['RU3XzknsBdz6wPI8', 'marketing_content'], ['DgOrXkcCbJQrwjO3', 'system_activity'], ['XdsZoOMVbUm1U8Zz', 'nda_agreements'], ['NB2SZWye9t6LsvXn', 'engine_settings']\n];\nfunction tableSys(n) { if (/^(xs_|dh_)/.test(n)) return 'xs'; if (/^store_/.test(n)) return 'mexc'; if (/^bravos_/.test(n)) return 'bravos'; if (/^scanmarine_ab/.test(n)) return 'smab'; if (/^smn_/.test(n)) return 'smn'; return 'cbs'; }\n\n// Engine health per system\nfunction engOf(k) { return ENG.filter(w => sysOf(w.name) === k); }\nfunction health(k) {\n  const list = engOf(k); const ids = list.map(w => String(w.id));\n  const mine = RUNS.filter(r => ids.indexOf(String(r.workflowId)) >= 0 && now - new Date(r.startedAt).getTime() < DAY);\n  const failed = list.filter(w => { const last = RUNS.find(r => String(r.workflowId) === String(w.id)); return last && last.status === 'error'; });\n  return { total: list.length, on: list.filter(w => w.active).length, off: list.filter(w => !w.active), ok: mine.filter(r => r.status === 'success').length, bad: mine.filter(r => r.status === 'error').length, failing: failed, last: mine[0] };\n}\n// Pages served by each system, read from the engines themselves\nfunction pagesOf(k) {\n  const out = [];\n  for (const w of engOf(k)) for (const n of (w.nodes || [])) {\n    if (n.disabled) continue; const p = n.parameters || {};\n    if (/\\.webhook$/.test(n.type) && p.path && String(p.httpMethod || 'GET') === 'GET' && String(p.path).indexOf(':') < 0) out.push({ kind: (p.authentication && p.authentication !== 'none') ? 'admin' : 'page', url: W + '/' + p.path, label: n.name, w });\n    if (/formTrigger$/.test(n.type) && p.path) out.push({ kind: 'form', url: BASE + '/form/' + p.path, label: p.formTitle || n.name, w });\n  }\n  return out;\n}\nconst EXTRA = {\n  xs: [['Xs marketplace home', W + '/xscrowsure'], ['2God luxury store', W + '/xscrowsure?p=luxury'], ['Bugatti Garri store', W + '/xscrowsure?p=brand-bugatti'], ['Derbyshire store', W + '/xscrowsure?p=brand-derbyshire']],\n  cbs: [['CBS website home', W + '/cbs'], ['Donate page (bank transfer box)', W + '/cbs?page=donate'], ['Sponsor page', W + '/cbs?page=sponsor'], ['Funders page', W + '/cbs?page=funders']]\n};\nconst PAGE_TIP = {\n  page: T('A live public web page this system serves.', 'Every visitor here is a possible buyer, donor or partner, and it costs nothing to share.', 'Copy the link into your social bios, posts and WhatsApp status.'),\n  form: T('A public form. Each submission lands straight in the system and the engines act on it.', 'Forms turn visitors into leads, sellers, sponsors or buyers automatically.', 'Put this link behind every call to action in your posts.'),\n  admin: T('A password-protected staff page.', 'Lets you or your team run the business from a phone.', 'Do not share publicly; use it for daily checks.')\n};\n\n// ===== Briefs: what each system says in one look =====\nfunction F(t, cls, href, cta) { return { t, cls, href, cta: cta || 'Open' }; }\nfunction brief(k) {\n  const h = health(k); let head = '', nums = [], flags = [];\n  if (k === 'xs') {\n    head = LIVE.length + ' live listings, ' + PAID.length + ' paid orders, ' + ngn(salesNgn) + ' sales so far.';\n    nums = [[LIVE.length, 'live listings'], [PAID.length, 'paid orders'], [ngn(profitNgn), 'profit'], [ngn(vaultNgn), 'owner vault share'], [PEND.length, 'waiting approval'], [C.filter(c => c.status === 'posted').length, 'videos posted']];\n    if (!PAID.length) flags.push(F('Xs has no paid orders yet. Card payments need Paystack connected.', 'bad', link({ sys: 'xs', v: 'admin', tab: 'sales' }), 'See sales'));\n    if (PEND.length) flags.push(F(PEND.length + ' Xs listings are waiting for your approval.', 'warn', link({ sys: 'xs', v: 'admin', tab: 'marketplace' }), 'Approve'));\n    const ot = TK.filter(t => t.status !== 'closed').length; if (ot) flags.push(F(ot + ' customer tickets are still open.', 'warn', link({ sys: 'xs', v: 'admin', tab: 'sales' }), 'Answer'));\n    const od = DM.filter(d => !/matched|closed|done/i.test(String(d.status || ''))).length; if (od) flags.push(F(od + ' buyer requests are waiting for a match. Each one is a ready sale.', 'warn', link({ sys: 'xs', v: 'admin', tab: 'marketing' }), 'Match'));\n  } else if (k === 'mexc') {\n    const open = MP.filter(p => Number(p.quantity || 0) > 0);\n    const gs = mx.goal_start_at ? Math.max(1, (now - new Date(mx.goal_start_at).getTime()) / DAY) : 0;\n    const perDay = gs ? Number(mx.owner_vault_usdc || 0) / gs : 0;\n    head = 'Mode ' + (mx.mode || '?') + (mx.halted ? ', HALTED' : ', running') + '. Vault ' + usd(mx.owner_vault_usdc) + (gs ? ', about ' + usd(perDay) + ' a day vs $1,000 target.' : '.');\n    nums = [[esc(mx.mode || '?'), 'mode'], [mx.halted ? 'HALTED' : 'running', 'engine', mx.halted ? 'badc' : ''], [usd(mx.working_capital_usdt), 'working capital'], [usd(mx.owner_vault_usdc), 'owner vault'], [gs ? usd(perDay) : '-', 'vault per day', perDay >= 1000 ? '' : 'warnc'], [open.length, 'open positions']];\n    if (mx.halted) flags.push(F('The MEXC engine is HALTED by a safety rule.', 'bad', link({ sys: 'mexc', v: 'admin' }), 'See why'));\n    if (gs && perDay < 1000) flags.push(F('MEXC vault is ' + usd(perDay) + ' a day, below the $1,000 a day target.', 'warn', link({ sys: 'mexc', v: 'admin' }), 'Review'));\n  } else if (k === 'bravos') {\n    head = BC.length + ' clubs, ' + BU.length + ' customers, ' + BF.length + ' fixtures.';\n    nums = [[BC.length, 'clubs'], [BU.length, 'customers'], [BF.length, 'fixtures']];\n    if (!BU.length) flags.push(F('Bravos has no paying customers yet. Push the customer app link.', 'warn', link({ sys: 'bravos', v: 'site' }), 'Get link'));\n  } else if (k === 'cbs') {\n    const needG = CG.filter(g => String(g.human_needed_reason || '').trim() || /human|review|manual/i.test(String(g.status || '')));\n    const needA = CA.filter(a => a.needs_human && !a.resolved);\n    const sent = CG.filter(g => g.sent_at || /sent|follow/i.test(String(g.status || ''))).length + CT.filter(t => Number(t.touch || 0) > 0).length;\n    head = CG.length + ' grants found, ' + sent + ' emails out, ' + CD.length + ' donations, ' + CS.length + ' sponsor applications.';\n    nums = [[CG.length, 'grants found'], [sent, 'emails sent'], [needG.length + needA.length, 'needs you', (needG.length + needA.length) ? 'warnc' : ''], [CT.length, 'campaign targets'], [CD.length, 'donations'], [CS.length, 'sponsor applications']];\n    if (needG.length + needA.length) flags.push(F((needG.length + needA.length) + ' CBS items need you (forms, replies or missing details).', 'warn', link({ sys: 'cbs', v: 'admin' }), 'Clear them'));\n    const mk = ENG.find(w => /CBS Environmental - Marketing Engine/.test(w.name)); if (mk && !mk.active) flags.push(F('CBS Marketing Engine is OFF until the socials (LinkedIn, X, Facebook, Instagram) are connected.', 'warn', link({ sys: 'cbs', v: 'admin', tab: 'engines' }), 'See engines'));\n    const dn = ENG.find(w => /CBS Environmental - Donations/.test(w.name)); if (dn && !dn.active) flags.push(F('CBS card donations are OFF: the Paystack secret key is missing. Bank transfer still works.', 'warn', link({ sys: 'cbs', v: 'admin', tab: 'engines' }), 'See engines'));\n  } else if (k === 'smn') {\n    const needA = SA.filter(a => a.needs_human && !a.resolved);\n    head = SF.length + ' funders tracked, ' + SN.length + ' NDAs, ' + usd(sum(SF, 'awarded_usd')) + ' awarded.';\n    nums = [[SF.length, 'funders tracked'], [SF.filter(f => Number(f.touch || 0) > 0).length, 'emails sent'], [SN.filter(n => n.signed_at).length, 'ndas signed'], [usd(sum(SF, 'awarded_usd')), 'awarded'], [needA.length, 'needs you', needA.length ? 'warnc' : '']];\n    if (needA.length) flags.push(F(needA.length + ' ScanMarin items need you.', 'warn', link({ sys: 'smn', v: 'admin' }), 'Clear them'));\n  } else if (k === 'smab') {\n    const nw = SE.filter(e => !e.status || /new/i.test(String(e.status)));\n    head = SE.length + ' investor enquiries, ' + nw.length + ' new.';\n    nums = [[SE.length, 'investor enquiries'], [nw.length, 'new']];\n    if (nw.length) flags.push(F(nw.length + ' new ScanMarine AB investor enquiries to answer.', 'warn', link({ sys: 'smab', v: 'admin' }), 'Answer'));\n  } else {\n    head = ENG.filter(w => w.active).length + ' of ' + ENG.length + ' engines on across all systems.';\n  }\n  if (h.failing.length) flags.unshift(F(h.failing.length + ' engine' + (h.failing.length > 1 ? 's' : '') + ' failed on the last run: ' + esc(h.failing.map(w => w.name).join(', ')), 'bad', link({ sys: k, v: 'admin', tab: 'engine', id: h.failing[0].id }), 'Inspect'));\n  nums.push([h.on + ' / ' + h.total, 'engines on'], [h.bad, 'failed runs 24 h', h.bad ? 'badc' : '']);\n  return { head, nums, flags, h };\n}\nconst B = {}; for (const s of SYS) B[s.k] = brief(s.k);\n\n// ===== Page parts =====\nfunction numsRow(nums) { return '<div class=\"cards\">' + nums.map(n => card(n[0], n[1], n[2])).join('') + '</div>'; }\nfunction flagList(fl) { return fl.length ? fl.map(f => '<div class=\"flag ' + f.cls + '\"><span>' + f.t + '</span>' + (f.href ? ' ' + btn(f.href, f.cta + ' &rarr;', 'sm', 'Jump straight to the place where you fix this.') : '') + '</div>').join('') : flag('All clear here. The engines are handling it.', 'ok'); }\nfunction dot(k) { const b = B[k]; return b.flags.some(f => f.cls === 'bad') ? 'red' : (b.flags.length ? 'amber' : 'green'); }\nfunction engineTable(k) { return engRows({ test: n => sysOf(n) === k }).replace(/href=\"https:\\/\\/astersystem\\.app\\.n8n\\.cloud\\/workflow\\/([A-Za-z0-9]+)\" target=\"_blank\">/g, (m, id) => 'href=\"' + link({ sys: k, v: 'admin', tab: 'engine', id }) + '\"' + tipA(T('One automation. Click to see its trigger, every step, and its latest runs.', 'Knowing exactly what each engine does lets you fix issues in minutes.', 'Click it, then open the latest run if it failed.')) + '>'); }\nfunction trigText(w) {\n  const tr = (w.nodes || []).filter(n => /trigger|webhook/i.test(n.type) && !/respondToWebhook/i.test(n.type) && !n.disabled);\n  return tr.map(n => { const p = n.parameters || {}; if (/scheduleTrigger/.test(n.type)) { const iv = (p.rule && p.rule.interval) || []; return 'Schedule: ' + (iv.map(i => i.field === 'cronExpression' ? 'cron ' + i.expression : (i.field || '') + (i.minutesInterval ? ' every ' + i.minutesInterval + ' min' : '') + (i.hoursInterval ? ' every ' + i.hoursInterval + ' h' : '') + (i.triggerAtHour != null ? ' at ' + i.triggerAtHour + ':' + String(i.triggerAtMinute || 0).padStart(2, '0') : '')).join('; ') || 'set'); } if (/\\.webhook$/.test(n.type)) return 'Web ' + (p.httpMethod || 'GET') + ' /' + (p.path || ''); if (/formTrigger/.test(n.type)) return 'Form /' + (p.path || ''); if (/gmailTrigger/i.test(n.type)) return 'New Gmail email'; if (/errorTrigger/i.test(n.type)) return 'When another engine fails'; if (/executeWorkflowTrigger/i.test(n.type)) return 'Called by another engine'; if (/manualTrigger/i.test(n.type)) return 'Manual'; return n.type.split('.').pop(); }).join(' | ') || 'No trigger';\n}\nfunction pagesTable(list, withAdmin) {\n  const L2 = list.filter(p => withAdmin || p.kind !== 'admin');\n  return table(['Page', 'Type', 'Engine', 'Status', 'Open'], L2.map(p => ['<span' + tipA(PAGE_TIP[p.kind]) + '>' + esc(p.label) + '</span><br><span class=\"muted small\">' + esc(p.url) + '</span>', p.kind === 'admin' ? 'Admin (password)' : (p.kind === 'form' ? 'Form' : 'Web page'), '<a href=\"' + link({ sys: sysOf(p.w.name), v: 'admin', tab: 'engine', id: p.w.id }) + '\">' + esc(p.w.name) + '</a>', p.w.active ? '<span class=\"on\">LIVE</span>' : '<span class=\"off\">OFF</span>', btn(p.url, 'Open', 'sm', PAGE_TIP[p.kind], true) + ' <button class=\"sm copy\" data-u=\"' + esc(p.url) + '\"' + tipA('Copies the link so you can paste it into a post, bio or message.') + '>Copy</button>']), 'No pages found for this system');\n}\nfunction extraTable(k) { const ex = EXTRA[k] || []; return ex.length ? table(['Key page', 'Open'], ex.map(e => ['<span' + tipA(PAGE_TIP.page) + '>' + esc(e[0]) + '</span><br><span class=\"muted small\">' + esc(e[1]) + '</span>', btn(e[1], 'Open', 'sm', PAGE_TIP.page, true) + ' <button class=\"sm copy\" data-u=\"' + esc(e[1]) + '\">Copy</button>'])) : ''; }\nfunction askBox(k, ph) { return '<form method=\"GET\" action=\"' + ME + '\" class=\"ask\"' + tipA(T('Type any question in plain words. The AI reads the live numbers of every system and answers in short.', 'You get answers in seconds instead of digging through tables.', 'Try: what should I fix first today?')) + '>' + (k ? '<input type=\"hidden\" name=\"sys\" value=\"' + esc(k) + '\"><input type=\"hidden\" name=\"v\" value=\"admin\"><input type=\"hidden\" name=\"tab\" value=\"ask\">' : '') + '<input name=\"ask\" placeholder=\"' + esc(ph || 'Ask the AI anything about any system...') + '\"><button class=\"b-on\">Ask AI</button></form>'; }\n\n// ===== Build the body for this route =====\nlet main = ''; let crumbs = [['MD HQ', ME]];\nconst S = SYSK[R.sys];\nif (R.ask) {\n  main = '<section class=\"aians\"><h2>AI answer</h2><p class=\"muted\">You asked: <b>' + esc(R.ask) + '</b></p><div class=\"aitext\">%%AI_ANSWER%%</div><p class=\"muted small\">Answer written by AI from the live records shown in this control room. Check key numbers in Admin, then Data, before big decisions.</p></section>' + askBox(R.sys && S ? R.sys : '', 'Ask a follow-up...');\n}\nif (!S) {\n  // LANDING\n  const all = []; for (const s of SYS) for (const f of B[s.k].flags) all.push(Object.assign({ sys: s }, f));\n  all.sort((a, b) => (a.cls === 'bad' ? 0 : 1) - (b.cls === 'bad' ? 0 : 1));\n  const engOn = ENG.filter(w => w.active).length; const runsOk = RUNS.filter(r => r.status === 'success' && now - new Date(r.startedAt).getTime() < DAY).length; const runsBad = RUNS.filter(r => r.status === 'error' && now - new Date(r.startedAt).getTime() < DAY).length;\n  let pagesN = 0; for (const s of SYS) pagesN += pagesOf(s.k).filter(p => p.kind !== 'admin' && p.w.active).length;\n  main += '<div class=\"hero\"><h1>Everything, at a glance</h1><p>' + SYS.length + ' systems, ' + ENG.length + ' engines, one link. Hover on anything for a short explanation, why it makes money, and what to do next.</p></div>' +\n    numsRow([[SYS.length, 'systems'], [engOn + ' / ' + ENG.length, 'engines on'], [runsOk, 'runs ok 24 h'], [runsBad, 'failed runs 24 h', runsBad ? 'badc' : ''], [pagesN, 'pages live'], [all.length, 'needs you', all.length ? 'warnc' : '']]) +\n    (R.ask ? '' : askBox('', 'Ask anything: what should I fix first? Which system makes the most money?')) +\n    sec('MD briefing: what to do now', flagList(all.slice(0, 12).map(f => Object.assign({}, f, { t: '<b class=\"tag\">' + esc(f.sys.name) + '</b> ' + f.t })))) +\n    '<div class=\"tiles\">' + SYS.map(s => { const b = B[s.k]; return '<div class=\"tile\"' + tipA(T(esc(s.sub) + '.', 'Each system is its own business. Green means the engines are on track, amber means something needs a decision, red means money is at risk.', 'Click Admin to run it, or Site to see what customers see.')) + '><a class=\"tmain\" href=\"' + link({ sys: s.k }) + '\"><div class=\"th\"><span class=\"dot ' + dot(s.k) + '\"></span><b>' + esc(s.name) + '</b></div><div class=\"muted small\">' + esc(s.sub) + '</div><div class=\"thead\">' + b.head + '</div></a><div class=\"tnums\">' + b.nums.slice(0, 3).map(n => '<span' + tipA(tipFor(n[1])) + '><b>' + n[0] + '</b> ' + esc(n[1]) + '</span>').join('') + '</div><div class=\"tbtn\">' + btn(link({ sys: s.k, v: 'site' }), 'Site', '', 'Every public page and form of ' + esc(s.name) + ', with live status and copy-link buttons.') + btn(link({ sys: s.k, v: 'admin' }), 'Admin', 'b-on', 'The cockpit: numbers, engines, work process, every data table and record.') + '</div></div>'; }).join('') + '</div>';\n} else {\n  crumbs.push([S.name, link({ sys: S.k })]);\n  const b = B[S.k]; const pg = pagesOf(S.k);\n  if (!R.v) {\n    main += '<div class=\"hero\"><h1>' + esc(S.name) + '</h1><p>' + esc(S.sub) + '</p><p class=\"big\">' + b.head + '</p></div>' + numsRow(b.nums) + sec('What needs you in ' + esc(S.name), flagList(b.flags)) +\n      '<div class=\"doors\"><a class=\"door\" href=\"' + link({ sys: S.k, v: 'site' }) + '\"' + tipA(PAGE_TIP.page) + '><b>Site</b><span>' + pg.filter(p => p.kind !== 'admin').length + ' public pages and forms' + (EXTRA[S.k] ? ' plus key pages' : '') + '. See exactly what customers see.</span></a><a class=\"door adm\" href=\"' + link({ sys: S.k, v: 'admin' }) + '\"' + tipA(T('The cockpit for this system.', 'Everything you need to run it from one place.', 'Open it and work the Needs you list.')) + '><b>Admin</b><span>Numbers, ' + b.h.total + ' engines, work process, ' + TABLES.filter(t => tableSys(t[1]) === S.k).length + ' data tables, every record.</span></a></div>' +\n      (R.ask ? '' : askBox(S.k, 'Ask the AI about ' + S.name + '...'));\n  } else if (R.v === 'site') {\n    crumbs.push(['Site', link({ sys: S.k, v: 'site' })]);\n    main += '<h1>' + esc(S.name) + ': site</h1>' + extraTable(S.k) + sec('Public pages and forms', pagesTable(pg, false)) + sec('Admin pages (password)', pagesTable(pg.filter(p => p.kind === 'admin'), true));\n  } else {\n    crumbs.push(['Admin', link({ sys: S.k, v: 'admin' })]);\n    const tab = R.tab || 'overview';\n    const tabs = [['overview', 'Overview']].concat(S.tabs, [['engines', 'Engines'], ['flow', 'Work process'], ['pages', 'Pages'], ['data', 'Data'], ['ask', 'Ask AI']]);\n    main += '<div class=\"tabs\">' + tabs.map(t => '<a class=\"' + (t[0] === tab || (tab === 'engine' && t[0] === 'engines') ? 'act' : '') + '\" href=\"' + link({ sys: S.k, v: 'admin', tab: t[0] }) + '\">' + esc(t[1]) + '</a>').join('') + '</div>';\n    if (tab !== 'overview') crumbs.push([(tabs.find(t => t[0] === tab) || [0, tab === 'engine' ? 'Engine' : tab])[1], link({ sys: S.k, v: 'admin', tab })]);\n    if (tab === 'overview') {\n      let ov = '';\n      if (S.k === 'xs' || S.k === 'mexc' || S.k === 'bravos' || S.k === 'hq') ov = oldBody;\n      else if (S.k === 'cbs') {\n        const needG = CG.filter(g => String(g.human_needed_reason || '').trim() || /human|review|manual/i.test(String(g.status || '')));\n        const needA = CA.filter(a => a.needs_human && !a.resolved);\n        ov = '<div class=\"paybox\"' + tipA(T('The CBS-only bank account shown on every CBS payment button.', 'Bank transfer has no card fees and works for every Nigerian donor.', 'Use it in every CBS post and email.')) + '>CBS bank transfer: <b>Asset Matrix MFB, account 5000400212</b> (CBS Environmental only)</div>' +\n          sec('Needs you', table(['When', 'What', 'Why', 'Open'], needG.slice(0, 15).map(g => [ago(g.last_action_at || g.updatedAt), esc(g.funder || g.program), esc(cut(g.human_needed_reason || g.status, 160)), g.url ? '<a target=\"_blank\" href=\"' + esc(g.url) + '\">source</a>' : '']).concat(needA.slice(0, 15).map(a => [ago(a.event_at || a.createdAt), esc(a.workflow + ': ' + a.action), esc(cut(a.detail, 160)), esc(a.ref || '')])), 'Nothing waiting for you')) +\n          sec('Grant pipeline by status', table(['Status', 'Count'], byStatus(CG))) +\n          sec('Latest grants found', table(['When', 'Funder', 'Programme', 'Amount', 'Fit', 'Deadline', 'Status'], CG.slice(0, 20).map(g => [ago(g.createdAt), esc(g.funder), esc(cut(g.program || g.programme, 60)), usd(g.amount_usd), g.fit_score || '-', esc(g.deadline), esc(g.status)]))) +\n          sec('Funding campaign by status', table(['Status', 'Count'], byStatus(CT))) +\n          sec('Latest campaign targets', table(['When', 'Organisation', 'Contact', 'Segment', 'Touch', 'Status'], CT.slice(0, 20).map(t => [ago(t.last_action_at || t.createdAt), esc(t.organisation), esc(t.contact_name), esc(t.segment), t.touch || 0, esc(t.status)]))) +\n          sec('Donations', table(['When', 'Donor', 'Amount', 'Channel', 'Programme', 'Thanked'], CD.slice(0, 20).map(d => [ago(d.paid_at || d.createdAt), esc(d.donor_name), d.amount_ngn ? ngn(d.amount_ngn) : usd(d.amount_usd), esc(d.channel), esc(d.programme), d.thank_you_sent ? 'yes' : 'no']), 'No donations recorded yet')) +\n          sec('Sponsor applications', table(['When', 'Company', 'Tier', 'Amount', 'Contact', 'Status'], CS.slice(0, 20).map(s => [ago(s.submitted_at || s.createdAt), esc(s.company_name), esc(s.tier), ngn(s.amount_ngn), esc(s.contact_name), esc(s.status)]), 'No sponsor applications yet')) +\n          sec('Marketing posts', table(['When', 'Channel', 'Title', 'Status'], CM.slice(0, 15).map(m => [ago(m.scheduled_for || m.createdAt), esc(m.channel), esc(cut(m.title, 80)), esc(m.status)]), 'No posts yet')) +\n          sec('NDA signers', table(['When', 'Name', 'Organisation', 'Access'], CN.slice(0, 15).map(n => [ago(n.signed_at || n.createdAt), esc(n.signer_name), esc(n.organisation), esc(n.access_status)]), 'No NDAs yet'));\n      } else if (S.k === 'smn') {\n        const needA = SA.filter(a => a.needs_human && !a.resolved);\n        ov = sec('Needs you', table(['When', 'Engine', 'What', 'Ref'], needA.slice(0, 20).map(a => [ago(a.event_at || a.createdAt), esc(a.workflow), esc(cut(a.action + ': ' + (a.detail || ''), 200)), esc(a.ref)]), 'Nothing waiting for you')) +\n          sec('Funders by status', table(['Status', 'Count'], byStatus(SF))) +\n          sec('Top funders by fit', table(['Organisation', 'Programme', 'Fit', 'Ask', 'Deadline', 'Touch', 'Status'], SF.slice().sort((a, c) => Number(c.fit_score || 0) - Number(a.fit_score || 0)).slice(0, 25).map(f => [esc(f.organisation), esc(cut(f.programme_name, 60)), f.fit_score || '-', esc(f.ask_amount), esc(f.deadline), f.touch || 0, esc(f.status)]))) +\n          sec('NDA signers', table(['When', 'Name', 'Organisation', 'Access'], SN.slice(0, 20).map(n => [ago(n.signed_at || n.createdAt), esc(n.signer_name), esc(n.organisation), esc(n.access_status)]), 'No NDAs yet')) +\n          sec('Latest activity', table(['When', 'Engine', 'Action', 'Severity'], SA.slice(0, 20).map(a => [ago(a.event_at || a.createdAt), esc(a.workflow), esc(cut(a.action + ': ' + (a.detail || ''), 160)), esc(a.severity)])));\n      } else if (S.k === 'smab') {\n        ov = sec('Investor enquiries', table(['When', 'Name', 'Organisation', 'Interest', 'Ticket', 'Message', 'Status'], SE.slice(0, 30).map(e => [ago(e.submitted_at || e.createdAt), esc(e.full_name), esc(e.organisation), esc(e.interest), esc(e.ticket_size), esc(cut(e.message, 160)), esc(e.status)]), 'No enquiries yet'));\n      }\n      main += numsRow(b.nums) + sec('What needs you', flagList(b.flags)) + ov;\n    } else if (S.tabs.some(t => t[0] === tab)) {\n      main += oldBody;\n    } else if (tab === 'engines') {\n      main += sec('Engines in ' + esc(S.name), engineTable(S.k)) + (S.k === 'hq' ? oldBody : '');\n    } else if (tab === 'engine') {\n      const w = ENG.find(x => String(x.id) === R.id);\n      if (!w) main += flag('Engine not found. Pick one from Engines.', 'warn');\n      else {\n        const mine = RUNS.filter(r => String(r.workflowId) === String(w.id));\n        crumbs.push([w.name, '']);\n        main += '<h1>' + esc(w.name) + '</h1><div class=\"cards\">' + card(w.active ? 'ON' : 'OFF', 'status', w.active ? '' : 'warnc') + card((w.nodes || []).length, 'steps') + card(mine.filter(r => r.status === 'success').length, 'runs ok 24 h') + card(mine.filter(r => r.status === 'error').length, 'failed runs 24 h', mine.some(r => r.status === 'error') ? 'badc' : '') + '</div>' +\n          '<p>' + (w.name === SELF ? '' : (w.active ? form([w.id], 'off', 'Turn off', 'b-off', 'Turn off ' + w.name + '?') : form([w.id], 'on', 'Turn on', 'b-on', 'Turn on ' + w.name + '?'))) + ' ' + btn(BASE + '/workflow/' + w.id, 'Open in editor', '', 'Opens this engine in n8n so you can see or change any step.', true) + ' ' + btn(BASE + '/workflow/' + w.id + '/executions', 'All runs', '', 'Every past run with full input and output for each step.', true) + '</p>' +\n          sec('How it starts', '<p>' + esc(trigText(w)) + '</p>') +\n          sec('Every step, in order', table(['#', 'Step', 'Kind', 'Note'], (w.nodes || []).filter(n => !/stickyNote/.test(n.type)).map((n, i) => [i + 1, esc(n.name) + (n.disabled ? ' <span class=\"off\">(disabled)</span>' : ''), esc(String(n.type).split('.').pop()), esc(cut(n.notes || '', 120))]))) +\n          sec('Pages it serves', pagesTable(pagesOf(sysOf(w.name)).filter(p => p.w.id === w.id), true)) +\n          sec('Latest runs', table(['When', 'Status', 'Took', 'How started', 'Detail'], mine.slice(0, 25).map(r => [ago(r.startedAt), r.status === 'error' ? '<span class=\"bad\">failed</span>' : esc(r.status), r.stoppedAt ? Math.round((new Date(r.stoppedAt) - new Date(r.startedAt)) / 1000) + ' s' : '-', esc(r.mode), '<a target=\"_blank\" href=\"' + BASE + '/workflow/' + w.id + '/executions/' + r.id + '\"' + tipA('Opens this exact run: what came in and what went out at every step.') + '>open run</a>']), 'No runs in the recent window'));\n      }\n    } else if (tab === 'flow') {\n      main += sec('Work process: how ' + esc(S.name) + ' runs itself', '<p class=\"muted\">Each engine, what starts it, and the chain of steps it follows. Click an engine for every step and its runs.</p>' + table(['Engine', 'Starts on', 'Steps (in order)', 'Status'], engOf(S.k).map(w => ['<a href=\"' + link({ sys: S.k, v: 'admin', tab: 'engine', id: w.id }) + '\">' + esc(w.name) + '</a>', esc(trigText(w)), '<span class=\"small\">' + esc(cut((w.nodes || []).filter(n => !/stickyNote/.test(n.type)).map(n => n.name).join(' > '), 600)) + '</span>', w.active ? '<span class=\"on\">ON</span>' : '<span class=\"off\">OFF</span>']), 'No engines'));\n    } else if (tab === 'pages') {\n      main += extraTable(S.k) + sec('All pages, forms and admin pages', pagesTable(pg, true));\n    } else if (tab === 'data') {\n      const mineT = TABLES.filter(t => tableSys(t[1]) === S.k);\n      const cur = TABLES.find(t => t[0] === R.t);\n      main += '<div class=\"tabs sub\">' + mineT.map(t => '<a class=\"' + (cur && cur[0] === t[0] ? 'act' : '') + '\" href=\"' + link({ sys: S.k, v: 'admin', tab: 'data', t: t[0] }) + '\"' + tipA('Open every record in ' + esc(t[1]) + '. Search, sort and click any row for all its details.') + '>' + esc(t[1]) + '</a>').join('') + '</div>';\n      if (!cur) main += flag('Pick a table above to see its records.', 'ok');\n      else {\n        let data = CH.slice();\n        if (R.s) { const s0 = R.s.toLowerCase(); data = data.filter(r => JSON.stringify(r).toLowerCase().indexOf(s0) >= 0); }\n        const heavy = c => /photo_data|cover_data|wallet_json|events_json|sessions|login_code|manage_pin|case_pin|approve_token|approval_key|upload_key|token/.test(c);\n        const cols = Object.keys(data[0] || CH[0] || {}).filter(c => !heavy(c));\n        if (R.sort && cols.indexOf(R.sort) >= 0) data.sort((a, c) => { const x = a[R.sort], y = c[R.sort]; const r0 = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y)); return R.dir === 'asc' ? r0 : -r0; });\n        crumbs.push([cur[1], '']);\n        if (R.row) {\n          const r = CH.find(x => String(x.id) === R.row);\n          main += r ? sec('Record ' + esc(R.row) + ' in ' + esc(cur[1]), table(['Field', 'Value'], Object.keys(r).map(c => [esc(c), heavy(c) ? '<span class=\"muted\">hidden (' + String(r[c] || '').length + ' characters, private or image data)</span>' : '<div class=\"cell\">' + esc(typeof r[c] === 'object' ? JSON.stringify(r[c]) : r[c]) + '</div>']))) + btn(link({ sys: S.k, v: 'admin', tab: 'data', t: cur[0], s: R.s }), '&larr; Back to all records', '', '') : flag('Record not found.', 'warn');\n        } else {\n          const show = cols.filter(c => c !== 'updatedAt').slice(0, 9);\n          main += '<form method=\"GET\" action=\"' + ME + '\" class=\"ask\"><input type=\"hidden\" name=\"sys\" value=\"' + S.k + '\"><input type=\"hidden\" name=\"v\" value=\"admin\"><input type=\"hidden\" name=\"tab\" value=\"data\"><input type=\"hidden\" name=\"t\" value=\"' + cur[0] + '\"><input name=\"s\" value=\"' + esc(R.s) + '\" placeholder=\"Search any word, name, email, code...\"><button class=\"b-on\">Search</button></form>' +\n            '<p class=\"muted\">' + data.length + ' of ' + CH.length + ' records shown (newest ' + CH.length + ' loaded). Click a column to sort, click Open for every field.</p>' +\n            '<section><table><tr>' + show.map(c => '<th><a href=\"' + link({ sys: S.k, v: 'admin', tab: 'data', t: cur[0], s: R.s, sort: c, dir: R.sort === c && R.dir === 'desc' ? 'asc' : 'desc' }) + '\">' + esc(c) + (R.sort === c ? (R.dir === 'asc' ? ' &uarr;' : ' &darr;') : '') + '</a></th>').join('') + '<th></th></tr>' +\n            data.slice(0, 200).map(r => '<tr>' + show.map(c => '<td>' + esc(cut(typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : r[c], 80)) + '</td>').join('') + '<td><a href=\"' + link({ sys: S.k, v: 'admin', tab: 'data', t: cur[0], row: r.id, s: R.s }) + '\">Open</a></td></tr>').join('') + '</table></section>';\n        }\n      }\n    } else if (tab === 'ask') {\n      main += R.ask ? '' : askBox(S.k, 'Ask the AI about ' + S.name + '...') + flag('Examples: Why is this engine failing? Who are my 5 best leads? What should I post this week? How far are we from target?', 'ok');\n    }\n  }\n}\n\n// ===== AI context (only used when you ask) =====\nlet ctx = '';\nif (R.ask) {\n  const sysCtx = SYS.map(s => ({ system: s.name, summary: B[s.k].head.replace(/<[^>]+>/g, ''), numbers: B[s.k].nums.map(n => n[1] + ': ' + String(n[0]).replace(/<[^>]+>/g, '')), needs_you: B[s.k].flags.map(f => f.t.replace(/<[^>]+>/g, '')), engines: engOf(s.k).map(w => { const last = RUNS.find(r => String(r.workflowId) === String(w.id)); return w.name + ' [' + (w.active ? 'ON' : 'OFF') + ', last run ' + (last ? last.status + ' ' + ago(last.startedAt) : 'none recent') + ', starts on ' + trigText(w) + ']'; }) }));\n  const extra = { cbs_grants_latest: CG.slice(0, 15).map(g => [g.funder, g.status, g.amount_usd, g.deadline, cut(g.human_needed_reason, 80)]), smn_top_funders: SF.slice().sort((a, c) => Number(c.fit_score || 0) - Number(a.fit_score || 0)).slice(0, 12).map(f => [f.organisation, f.status, f.fit_score, f.ask_amount]), xs_latest_orders: O.slice(0, 10).map(o => [o.title, o.status, o.amount_ngn, o.profit_ngn]), xs_top_lessons: rows('Read Lessons').slice(0, 15).map(l => [l.dimension, l.dim_key, l.score, cut(l.lesson, 100)]), mexc_settings: { mode: mx.mode, halted: mx.halted, working_capital_usdt: mx.working_capital_usdt, owner_vault_usdc: mx.owner_vault_usdc, last_review_note: cut(mx.last_review_note, 600) }, mexc_open_positions: MP.filter(p => Number(p.quantity || 0) > 0).map(p => [p.symbol, p.entry_price, p.last_price, p.last_value_usd, p.stop_price]), mexc_recent_trades: ML.slice(0, 15).map(t => [t.symbol, t.action, t.value_usd, t.gross_profit_usd, t.event_time]) };\n  const cur = TABLES.find(t => t[0] === R.t);\n  const tbl = cur ? { open_table: cur[1], rows: CH.slice(0, 25).map(r => { const o = {}; for (const c of Object.keys(r)) if (!/photo_data|cover_data|token|pin|key|code$/.test(c)) o[c] = cut(r[c], 120); return o; }) } : {};\n  ctx = JSON.stringify({ now: new Date().toISOString(), looking_at: S ? S.name + (R.tab ? ' / ' + R.tab : '') : 'HQ landing', systems: sysCtx, detail: extra, table: tbl }).slice(0, 60000);\n}\n\n// ===== Page shell =====\nconst crumbHtml = crumbs.map((c, i) => i < crumbs.length - 1 && c[1] ? '<a href=\"' + esc(c[1]) + '\">' + esc(c[0]) + '</a>' : '<span>' + esc(c[0]) + '</span>').join(' <i>&rsaquo;</i> ');\nconst nav = '<div class=\"nav\"><a class=\"brand\" href=\"' + ME + '\"' + tipA('Back to the all-systems landing page from anywhere.') + '>Aster MD HQ</a><div class=\"pills\">' + SYS.map(s => '<a class=\"pill ' + (S && S.k === s.k ? 'act' : '') + '\" href=\"' + link({ sys: s.k, v: S && R.v ? (R.v === 'site' ? 'site' : 'admin') : '' }) + '\"' + tipA(esc(s.sub) + '. One click, from any page.') + '><span class=\"dot ' + dot(s.k) + '\"></span>' + esc(s.name) + '</a>').join('') + '</div><form method=\"GET\" action=\"' + ME + '\" class=\"navask\">' + (S ? '<input type=\"hidden\" name=\"sys\" value=\"' + S.k + '\">' : '') + '<input name=\"ask\" placeholder=\"Ask AI...\"' + tipA('Ask any question about any system. The AI reads the live records and answers in short.') + '></form></div>';\nconst css = '*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0d0f14;color:#e8e8e8;margin:0;padding:0 16px 40px}a{color:#8ab4ff}h1{margin:6px 0 4px;font-size:24px}' +\n  '.nav{position:sticky;top:0;z-index:50;background:#0d0f14ee;backdrop-filter:blur(6px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #222}.brand{font-weight:800;color:#f97316;text-decoration:none;font-size:18px}.pills{display:flex;gap:6px;flex-wrap:wrap;flex:1}.pill{background:#1a1d24;padding:6px 11px;border-radius:20px;text-decoration:none;color:#ddd;font-size:13px;white-space:nowrap}.pill.act{background:#f97316;color:#111;font-weight:700}' +\n  '.navask input{background:#1a1d24;border:1px solid #333;color:#fff;border-radius:20px;padding:7px 12px;width:200px}.crumbs{font-size:13px;color:#9aa;margin:10px 0}.crumbs i{color:#555;font-style:normal;margin:0 4px}' +\n  '.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}.dot.green{background:#3ddc84}.dot.amber{background:#fbbf24}.dot.red{background:#ff5252}' +\n  '.hero{background:linear-gradient(135deg,#1e2230,#141720);border:1px solid #2a2e3a;border-radius:14px;padding:18px;margin:10px 0}.hero p{color:#bbc;margin:4px 0}.hero .big{font-size:17px;color:#fff}' +\n  '.cards{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.card{background:#1a1d24;padding:12px 16px;border-radius:10px;min-width:120px;cursor:help}.card b{font-size:22px;display:block}.card span{color:#9aa;font-size:13px}.badc b{color:#ff6b6b}.warnc b{color:#fbbf24}' +\n  '.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin:12px 0}.tile{background:#1a1d24;border:1px solid #2a2e3a;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.tile:hover{border-color:#f97316}.tmain{text-decoration:none;color:inherit}.th b{font-size:17px}.thead{margin-top:6px;font-size:14px}.tnums{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#9aa}.tnums b{color:#fff;font-size:14px}.tbtn{display:flex;gap:8px}' +\n  '.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.door{display:block;background:#1a1d24;border:2px solid #333;border-radius:14px;padding:22px;text-decoration:none;color:#ddd}.door b{display:block;font-size:24px;color:#8ab4ff;margin-bottom:6px}.door.adm b{color:#3ddc84}.door:hover{border-color:#f97316}@media(max-width:640px){.doors{grid-template-columns:1fr}.navask input{width:140px}}' +\n  '.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tabs a{background:#1a1d24;padding:7px 12px;border-radius:8px;text-decoration:none;color:#ccc;font-size:13px}.tabs a.act{background:#3ddc84;color:#111;font-weight:700}.tabs.sub a.act{background:#8ab4ff}' +\n  'section{background:#1a1d24;border-radius:10px;padding:14px;margin:12px 0;overflow-x:auto}h2{font-size:17px;margin:0 0 8px;cursor:help}h3{font-size:14px;color:#f97316}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px;border-bottom:1px solid #2a2e37;text-align:left;vertical-align:top}th a{color:#ccc}' +\n  '.on{color:#3ddc84;font-weight:700}.off{color:#888;font-weight:700}.bad{color:#ff6b6b}.good{color:#3ddc84}.muted{color:#889}.small{font-size:12px}form{display:inline;margin:0}pre{white-space:pre-wrap;background:#0f1115;padding:10px;border-radius:8px;font-size:13px}.cell{white-space:pre-wrap;word-break:break-word;max-width:900px}' +\n  '.flag{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;margin:6px 0;background:#232733}.flag.warn{border-left:4px solid #fbbf24}.flag.bad{border-left:4px solid #ff6b6b}.flag.ok{border-left:4px solid #3ddc84}.tag{background:#2f3442;padding:2px 7px;border-radius:6px;font-size:11px;margin-right:6px}' +\n  'button,.btn{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;background:#2a2e3a;color:#fff;text-decoration:none;display:inline-block;font-size:14px}.btn.sm,button.sm{padding:5px 10px;font-size:12px}.b-on{background:#2e7d32;color:#fff}.b-off{background:#444;color:#fff}.b-kill{background:#c62828;color:#fff}.big{padding:12px 20px;font-size:16px}.chip{display:inline-block;background:#232733;padding:6px 12px;border-radius:20px;margin:4px 6px 0 0;text-decoration:none}' +\n  '.ask{display:flex;gap:8px;margin:12px 0}.ask input{flex:1;background:#1a1d24;border:1px solid #f97316;color:#fff;border-radius:10px;padding:12px;font-size:15px}.aians{border:1px solid #3ddc84}.aitext{font-size:15px;line-height:1.55}.paybox{background:#3a2e10;border:1px solid #d4a017;border-radius:10px;padding:12px;margin:10px 0}' +\n  '#tip{position:fixed;z-index:999;max-width:330px;background:#fffbea;color:#1d1d1d;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px #000a;display:none;pointer-events:none}#tip b{color:#b45309}';\nconst js = '<div id=\"tip\"></div><script>(function(){var t=document.getElementById(\"tip\");function show(el,x,y){t.innerHTML=el.getAttribute(\"data-tip\");t.style.display=\"block\";var w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(6,Math.min(x+14,innerWidth-w-6))+\"px\";t.style.top=(y+h+20>innerHeight?y-h-10:y+16)+\"px\";}document.addEventListener(\"mousemove\",function(e){var el=e.target.closest&&e.target.closest(\"[data-tip]\");if(el&&el.getAttribute(\"data-tip\")){show(el,e.clientX,e.clientY);}else{t.style.display=\"none\";}});document.addEventListener(\"touchstart\",function(e){var el=e.target.closest&&e.target.closest(\"[data-tip]\");if(el){var p=e.touches[0];show(el,p.clientX,p.clientY);setTimeout(function(){t.style.display=\"none\";},4000);}},{passive:true});document.addEventListener(\"click\",function(e){var b=e.target.closest&&e.target.closest(\".copy\");if(b){navigator.clipboard.writeText(b.getAttribute(\"data-u\"));b.textContent=\"Copied\";}});})();</script>';\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Aster MD HQ</title><style>' + css + '</style></head><body>' + nav + '<div class=\"crumbs\">' + crumbHtml + ' <span class=\"muted small\">&middot; live ' + new Date().toUTCString() + '</span></div>' + main + js + '</body></html>';\nreturn [{ json: { html, ask: R.ask, ctx } }];\n"
+      },
+      "id": "e81a295e-eeed-4db0-9094-027ed1782e20",
+      "name": "Build Dashboard Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ask1",
+              "leftValue": "={{ $json.ask }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5b0741c4-87df-40ad-9966-7f4647bca9e0",
+      "name": "Asked AI?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1856,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Question from the MD: {{ $json.ask }}\n\nLive data from every system (JSON):\n{{ $json.ctx }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are the chief of staff to the MD of Aster Media, who runs several businesses from one control room: XSCROWSURE / xsshop24 marketplace, MEXC trading desk (target $1,000 a day into the owner vault), Bravos League, ScanMarin Nigeria, ScanMarine AB and CBS Environmental. Answer ONLY from the live data given. If the data does not show something, say so plainly. Use simple everyday English. Be short: a one-line answer first, then at most 6 short bullet points with real numbers, then one line starting with \"Do now:\" naming the single most profitable next action. Never invent numbers, names or links.",
+          "maxTokens": 2500,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "e6f475f5-5144-4ee1-b495-4d83090cd017",
+      "name": "Ask AI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        2032,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const page = $('Build Dashboard Page').first().json.html;\nconst j = $input.first().json || {};\nlet txt = '';\ntry { txt = (j.output || []).filter(o => o.type === 'message').map(o => (o.content || []).map(c => typeof c.text === 'string' ? c.text : '').join('')).join('\\n'); } catch (e) { txt = ''; }\nif (!txt) txt = 'The AI could not answer just now' + (j.error ? ' (' + String(j.error.message || j.error).slice(0, 200) + ')' : '') + '. The live numbers on this page are still correct.';\nconst esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst out = esc(txt).split('\\n').map(l => { l = l.replace(/\\*\\*(.+?)\\*\\*/g, '<b>$1</b>'); if (/^\\s*[-*] /.test(l)) return '<li>' + l.replace(/^\\s*[-*] /, '') + '</li>'; if (/^\\s*#+ /.test(l)) return '<h3>' + l.replace(/^\\s*#+ /, '') + '</h3>'; if (/^Do now:/i.test(l)) return '<p class=\"flag ok\"><span><b>' + l + '</b></span></p>'; return l.trim() ? '<p>' + l + '</p>' : ''; }).join('');\nreturn [{ json: { html: page.replace('%%AI_ANSWER%%', out) } }];"
+      },
+      "id": "816cbaee-0505-4ca3-a8e9-a7612f6d058b",
+      "name": "Build Answer Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2384,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b87f850b-ef6b-4a71-ba67-9b563db1464b",
+      "name": "Show Answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2608,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7ea4a39a-4819-4588-85c9-cf16eaf8b441",
+      "name": "Show Dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aster-md-control-room-action",
+        "authentication": "basicAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e4e18063-d10a-445e-adab-9be617d51b8b",
+      "name": "Button Pressed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "44c6661d-c344-4fbe-8897-9c12609358dc",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst action = body.do === 'on' ? 'on' : 'off';\nconst ids = String(body.ids || '').split(',').map(s => s.trim()).filter(s => /^[A-Za-z0-9]+$/.test(s));\nconst selfId = $workflow.id;\nreturn ids.filter(id => id !== selfId).map(id => ({ json: { id, do: action } }));"
+      },
+      "id": "827dd98e-984c-4ce1-bb88-04047365bdf0",
+      "name": "List Engines to Switch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.do }}",
+              "rightValue": "off",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c5089ba4-00ac-4ac3-8c3e-51bc8abb59cf",
+      "name": "Turn Off?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "deactivate",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "requestOptions": {}
+      },
+      "id": "ff9e0225-9356-48f5-90c4-2113233e1278",
+      "name": "Turn Engine Off",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        720,
+        352
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "CPINlxrzpDdA8s00",
+          "name": "n8n account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ /^[?][A-Za-z0-9_=&%.\\-]*$/.test(String($('Button Pressed').first().json.body.back || '')) ? 'https://astersystem.app.n8n.cloud/webhook/aster-md-control-room' + $('Button Pressed').first().json.body.back : 'https://astersystem.app.n8n.cloud/webhook/aster-md-control-room?sys=hq&v=admin&tab=engines' }}",
+        "options": {}
+      },
+      "id": "5e1a706a-70cb-4a6c-b5b0-2427cb2a54dd",
+      "name": "Back to Dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        448
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "activate",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "id": "9864033a-2052-4996-b598-5c9676476cb5",
+      "name": "Turn Engine On",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        720,
+        544
+      ],
+      "credentials": {
+        "n8nApi": {
+          "id": "CPINlxrzpDdA8s00",
+          "name": "n8n account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Read Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Listings": {
+      "main": [
+        [
+          {
+            "node": "Read Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Orders": {
+      "main": [
+        [
+          {
+            "node": "Read Digital Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Digital Products": {
+      "main": [
+        [
+          {
+            "node": "Read Digital Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Digital Orders": {
+      "main": [
+        [
+          {
+            "node": "Read Content Packs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Content Packs": {
+      "main": [
+        [
+          {
+            "node": "Read Affiliates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Affiliates": {
+      "main": [
+        [
+          {
+            "node": "Read Buyer Demand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Buyer Demand": {
+      "main": [
+        [
+          {
+            "node": "Read Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tickets": {
+      "main": [
+        [
+          {
+            "node": "Read World Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read World Deals": {
+      "main": [
+        [
+          {
+            "node": "Read Hunter Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Hunter Deals": {
+      "main": [
+        [
+          {
+            "node": "Read Scouted Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Scouted Products": {
+      "main": [
+        [
+          {
+            "node": "Read Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Stores": {
+      "main": [
+        [
+          {
+            "node": "Read Diaspora Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Diaspora Cases": {
+      "main": [
+        [
+          {
+            "node": "Read Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Messages": {
+      "main": [
+        [
+          {
+            "node": "Read Books",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Books": {
+      "main": [
+        [
+          {
+            "node": "Read Daily Snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Daily Snapshots": {
+      "main": [
+        [
+          {
+            "node": "Read Lessons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Lessons": {
+      "main": [
+        [
+          {
+            "node": "Read MEXC Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read MEXC Settings": {
+      "main": [
+        [
+          {
+            "node": "Read MEXC Positions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read MEXC Positions": {
+      "main": [
+        [
+          {
+            "node": "Read MEXC Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read MEXC Ledger": {
+      "main": [
+        [
+          {
+            "node": "Read Bravos Clubs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bravos Clubs": {
+      "main": [
+        [
+          {
+            "node": "Read Bravos Fixtures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bravos Fixtures": {
+      "main": [
+        [
+          {
+            "node": "Read Bravos Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bravos Customers": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Grants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Grants": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Campaign Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Campaign Targets": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Donations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Donations": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Sponsors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Sponsors": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Marketing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Marketing": {
+      "main": [
+        [
+          {
+            "node": "Read CBS Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS Activity": {
+      "main": [
+        [
+          {
+            "node": "Read CBS NDAs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CBS NDAs": {
+      "main": [
+        [
+          {
+            "node": "Read SMN Funders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read SMN Funders": {
+      "main": [
+        [
+          {
+            "node": "Read SMN Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read SMN Activity": {
+      "main": [
+        [
+          {
+            "node": "Read SMN NDAs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read SMN NDAs": {
+      "main": [
+        [
+          {
+            "node": "Read SMAB Enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read SMAB Enquiries": {
+      "main": [
+        [
+          {
+            "node": "Read Chosen Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Chosen Table": {
+      "main": [
+        [
+          {
+            "node": "Get All Engines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Engines": {
+      "main": [
+        [
+          {
+            "node": "Get Recent Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Recent Runs": {
+      "main": [
+        [
+          {
+            "node": "Build Dashboard Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dashboard Page": {
+      "main": [
+        [
+          {
+            "node": "Asked AI?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asked AI?": {
+      "main": [
+        [
+          {
+            "node": "Ask AI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask AI": {
+      "main": [
+        [
+          {
+            "node": "Build Answer Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Answer Page": {
+      "main": [
+        [
+          {
+            "node": "Show Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Button Pressed": {
+      "main": [
+        [
+          {
+            "node": "List Engines to Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Engines to Switch": {
+      "main": [
+        [
+          {
+            "node": "Turn Off?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn Off?": {
+      "main": [
+        [
+          {
+            "node": "Turn Engine Off",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Turn Engine On",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn Engine Off": {
+      "main": [
+        [
+          {
+            "node": "Back to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Turn Engine On": {
+      "main": [
+        [
+          {
+            "node": "Back to Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "98e9e5ef-1cdb-4642-9d87-df0a360c383b",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "9d29d676-f882-491f-92bb-af86412e3695",
+      "name": "Read Xs business data",
+      "nodeIds": [
+        "34fa3244-56c3-4e88-98dc-42108f9d2405",
+        "d24c6072-d66b-4c55-ae01-2eebebeebff6",
+        "1aa1cd10-9a55-48d8-93a5-dee3417dff8e",
+        "a8314098-0a5a-4a3e-a2de-fd72d6d03431",
+        "45a026a9-238a-4689-8db9-1637d1036b15",
+        "9a9e27f2-82dd-47ed-be47-ea6323bfb138",
+        "10cab321-ea59-47ce-8519-d43f79f7621b",
+        "25b396de-2016-4c38-973a-281a47edc4fa",
+        "ad5dc5bc-ad28-4675-a9c6-8746b055f0e0",
+        "fd5183f6-2e4f-4914-ba99-2e204bc1b88a",
+        "70d75446-57b3-4ce7-990e-1cb059145ae2",
+        "d27d697c-a1df-4c83-90ae-399fc1feaf85",
+        "57adf6eb-dd2e-4013-8e4c-16b657aa1c06",
+        "bb49811a-9fbd-447a-bf26-49c3cd3b0a9e",
+        "21d3f3d4-29ba-4662-b678-7f252cb50167",
+        "3451e841-512f-490f-ae4f-daa71f953a50",
+        "cf115fb9-567e-4094-835c-17e53283a234"
+      ],
+      "description": "Pulls the latest listings, orders, content, deals, stores, cases and books for every Xs project"
+    },
+    {
+      "id": "9b1a17b0-eda1-49d8-8ed4-94bfa93f9846",
+      "name": "Read other systems data",
+      "nodeIds": [
+        "c27824c4-842c-4945-a01b-bffdc7b97086",
+        "e9f0410c-4308-48f9-ad89-7bab732495e5",
+        "8df71234-add1-4eb9-8491-cf1e12efcd82",
+        "b552efb4-7438-4dea-b1c6-a123b2be9e63",
+        "05f258a8-f184-43ee-b600-cb6f603e3f2c",
+        "13efec1d-e617-4ab6-8407-326ff4c531a4",
+        "cfedefd6-d3bf-429f-8439-7eab55508429",
+        "b0103523-f529-4cca-8aa6-281b79581a04",
+        "5ce97f3e-8e27-40ab-bb1a-a5fff1916dcc",
+        "a45ba655-d1ea-4d92-a7ea-9e8777a94772",
+        "9b8e2b04-a945-4c66-9c8e-9b02fb99da9e",
+        "389939a7-542f-497b-ae14-1c1baaad9d28",
+        "8178df41-d146-4b85-889f-5e06c0ac1bb6",
+        "4316def9-1f0b-4352-9670-9a4b2e710dd2",
+        "26f74509-f709-4c86-a799-5838712a0dc5",
+        "0d462cac-139d-4d54-a7f2-c21b83a88017",
+        "2b83e41f-e89e-41b9-ac49-8c48e9950f9e",
+        "352e91c2-e056-4eab-8818-3fbd5a492b60"
+      ],
+      "description": "Adds MEXC, Bravos, CBS, ScanMarin and investor records, plus any one table you open in the Data explorer"
+    },
+    {
+      "id": "12ee920d-cf7e-40e1-95cb-72e76aa0ba76",
+      "name": "Draw the chosen page",
+      "nodeIds": [
+        "6366d5d3-f84f-4189-9e59-9119f3e89c57",
+        "c52f8ea5-73c8-448e-9d6f-b54fbbd4e16d",
+        "e81a295e-eeed-4db0-9094-027ed1782e20"
+      ],
+      "description": "Reads engine health and runs, then draws the landing, system, site or admin page you clicked, with hover help"
+    },
+    {
+      "id": "136535ce-a49d-441e-bbca-25e2ca98bae6",
+      "name": "Reply with page or AI answer",
+      "nodeIds": [
+        "5b0741c4-87df-40ad-9966-7f4647bca9e0",
+        "e6f475f5-5144-4ee1-b495-4d83090cd017",
+        "816cbaee-0505-4ca3-a8e9-a7612f6d058b",
+        "b87f850b-ef6b-4a71-ba67-9b563db1464b",
+        "7ea4a39a-4819-4588-85c9-cf16eaf8b441"
+      ],
+      "description": "Shows the page, or when you typed a question, AI reads the live numbers and answers in short with one next action"
+    },
+    {
+      "id": "b040ff9b-0850-458b-ba36-7d44aef347d2",
+      "name": "Apply on/off switch",
+      "nodeIds": [
+        "827dd98e-984c-4ce1-bb88-04047365bdf0",
+        "c5089ba4-00ac-4ac3-8c3e-51bc8abb59cf",
+        "ff9e0225-9356-48f5-90c4-2113233e1278",
+        "9864033a-2052-4996-b598-5c9676476cb5",
+        "5e1a706a-70cb-4a6c-b5b0-2427cb2a54dd"
+      ],
+      "description": "Turns the chosen engines on or off, never this page itself, then returns you to the engines view"
+    }
+  ],
+  "id": "iVAgf5pVaVkwyWav",
+  "tags": []
+}

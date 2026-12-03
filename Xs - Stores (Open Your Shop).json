@@ -1,0 +1,2306 @@
+{
+  "name": "Xs - Stores (Open Your Shop)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Open your own store on Xs",
+        "formDescription": "Run your own online shop without buying stock. Pick products from the Xs global catalogue, set your markup, share your link. When a customer pays, we ship to them and you earn your markup. Your store is live in one minute. Free forever: link your socials and Xs AI markets your shop for you. We only take a cut when you sell.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Store name",
+              "fieldName": "store_name",
+              "placeholder": "e.g. Ada Gadgets",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "One line about your store (optional)",
+              "fieldName": "tagline",
+              "placeholder": "Smart gadgets delivered to your door"
+            },
+            {
+              "fieldLabel": "Your full name",
+              "fieldName": "owner_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone or WhatsApp (with country code)",
+              "fieldName": "phone",
+              "placeholder": "+234 80...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country",
+              "fieldName": "country",
+              "placeholder": "Nigeria",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Show prices in",
+              "fieldType": "dropdown",
+              "fieldName": "currency",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "NGN - Nigeria"
+                  },
+                  {
+                    "option": "USD - US"
+                  },
+                  {
+                    "option": "GBP - UK"
+                  },
+                  {
+                    "option": "EUR - Europe"
+                  },
+                  {
+                    "option": "AED - UAE"
+                  },
+                  {
+                    "option": "INR - India"
+                  },
+                  {
+                    "option": "KES - Kenya"
+                  },
+                  {
+                    "option": "ZAR - South Africa"
+                  },
+                  {
+                    "option": "SGD - Singapore"
+                  },
+                  {
+                    "option": "AUD - Australia"
+                  },
+                  {
+                    "option": "BRL - Brazil"
+                  },
+                  {
+                    "option": "JPY - Japan"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What will you mainly sell?",
+              "fieldType": "dropdown",
+              "fieldName": "main_category",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Everything"
+                  },
+                  {
+                    "option": "Electronics"
+                  },
+                  {
+                    "option": "Fashion & Luxury"
+                  },
+                  {
+                    "option": "Health & Beauty"
+                  },
+                  {
+                    "option": "Home & Living"
+                  },
+                  {
+                    "option": "Kids & Babies"
+                  },
+                  {
+                    "option": "Sports & Fitness"
+                  },
+                  {
+                    "option": "Pet"
+                  },
+                  {
+                    "option": "Food & Agric"
+                  },
+                  {
+                    "option": "Vehicles"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your markup on top of the Xs price",
+              "fieldType": "dropdown",
+              "fieldName": "markup",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "10%"
+                  },
+                  {
+                    "option": "15%"
+                  },
+                  {
+                    "option": "20%"
+                  },
+                  {
+                    "option": "30%"
+                  },
+                  {
+                    "option": "50%"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Store colour",
+              "fieldType": "dropdown",
+              "fieldName": "theme",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Orange"
+                  },
+                  {
+                    "option": "Black & Gold"
+                  },
+                  {
+                    "option": "Green"
+                  },
+                  {
+                    "option": "Blue"
+                  },
+                  {
+                    "option": "Pink"
+                  },
+                  {
+                    "option": "Purple"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Plan",
+              "fieldType": "dropdown",
+              "fieldName": "plan",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Free shop - $0, we only earn when you sell"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Open my store",
+          "path": "xs-open-store",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Your free store is live. Check your email for your store link and your private owner link. Open the owner link and tap Link my socials so Xs AI can start marketing for you."
+            }
+          }
+        }
+      },
+      "id": "d0fe3ec5-e6fc-4755-96b5-704aebcc2bfa",
+      "name": "Open Your Store",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e0cfec11-2f29-47fe-a83d-aac58199acd4"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            },
+            {
+              "keyName": "sold_by",
+              "keyValue": "inhouse"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "5058013b-17b4-46e0-a998-228add4ca19b",
+      "name": "Get Store Catalog",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "a8a22067-a0ab-4f36-b17d-29657ec5f698",
+      "name": "Get Taken Store Names",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst F = 'https://astersystem.app.n8n.cloud/form';\nconst THEMES = { orange: ['#f97316', '#fff7ed'], gold: ['#c9a227', '#111827'], green: ['#16a34a', '#f0fdf4'], blue: ['#2563eb', '#eff6ff'], pink: ['#db2777', '#fdf2f8'], purple: ['#7c3aed', '#f5f3ff'] };\nconst SYM = { USD: '$', GBP: '£', EUR: '€', AED: 'AED ', INR: '₹', NGN: '₦', KES: 'KSh ', ZAR: 'R', SGD: 'S$', AUD: 'A$', BRL: 'R$', JPY: '¥' };\nconst CATS = { 'Vehicles': 'vehicles?|cars?|toyota|honda|lexus|trucks?|suv|rav4|tyres?', 'Electronics': 'electronics?|phones?|laptops?|smart ?watch|smartwatch|monitor light|cameras?|tv|speakers?|headphones?|earbuds|chargers?|power bank|power station', 'Fashion & Luxury': 'fashion|luxury|handbags?|bags?|shoes?|dress|dresses|jewelry|jewellery|perfumes?|shirts?|sneakers?|watches', 'Sports & Fitness': 'sports?|fitness|dumbbells?|gym|yoga|bikes?|bicycles?|camping', 'Health & Beauty': 'health|beauty|skin ?care|skincare|hair|cream|serum|sunscreen|makeup|vanity', 'Kids & Babies': 'kids|baby|babies|child|children|toys?|stroller|nursery', 'Home & Living': 'home|kitchen|furniture|vacuum|lamps?|decor|storage|shelf|christmas|garden', 'Pet': 'pets?|dogs?|cats?|puppy|kitten|aquarium|leash', 'Food & Agric': 'food|foods|rice|garri|agric|spices?|grains?' };\nconst PLANS = { starter: ['Free shop', 0, 200], pro: ['Free shop', 0, 200], business: ['Free shop', 0, 200] };\nfunction esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('\"').join('&quot;'); }\nfunction money(v, c) { const n = Number(v || 0); const d = (c === 'JPY' || c === 'NGN') ? 0 : 2; return (SYM[c] || (c + ' ')) + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }\nfunction sellable(r) { return !!r && r.status === 'live' && r.sold_by === 'inhouse' && Number(r.cost_usd) > 0 && Number(r.price) > 0; }\nfunction catMatch(r, cat) { if (!cat || cat === 'Everything') return true; const c0 = String(r.category || '').split(' / ')[0].trim().toLowerCase(); if (c0 === cat.toLowerCase()) return true; if (c0 && Object.keys(CATS).some(k => k.toLowerCase() === c0)) return false; const k = CATS[cat]; return k ? new RegExp('(^|[^a-z0-9])(' + k + ')([^a-z0-9]|$)').test((c0 + ' ' + String(r.title || '')).toLowerCase()) : false; }\n\nconst f = $('Open Your Store').first().json;\nconst cat = $('Get Store Catalog').all().map(i => i.json).filter(sellable);\nconst taken = new Set($('Get Taken Store Names').all().map(i => String(i.json.slug || '')).filter(Boolean));\nconst reserved = ['xs', 'xscrowsure', 'admin', 'hq', 'support', 'help', 'store', 'official'];\nconst base = String(f.store_name || '').toLowerCase().split('').map(ch => ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) ? ch : '-').join('').split('-').filter(Boolean).join('-').slice(0, 30) || 'store';\nlet slug = base; let n = 2;\nwhile (taken.has(slug) || reserved.indexOf(slug) >= 0) { slug = base + '-' + n; n++; }\nconst pt = String(f.plan || '');\nconst plan = pt.indexOf('Business') === 0 ? 'business' : (pt.indexOf('Pro') === 0 ? 'pro' : 'starter');\nconst rent = PLANS[plan][1];\nconst limit = PLANS[plan][2];\nconst cur = String(f.currency || 'USD').slice(0, 3).toUpperCase();\nconst markup = Math.max(5, Math.min(100, parseInt(String(f.markup || '20'), 10) || 20));\nconst theme = ({ 'Orange': 'orange', 'Black & Gold': 'gold', 'Green': 'green', 'Blue': 'blue', 'Pink': 'pink', 'Purple': 'purple' })[f.theme] || 'orange';\nconst mc = String(f.main_category || 'Everything');\n// Seed the store with products from its own category only. Never fill with other categories.\nconst usdP = r => String(r.currency || 'USD').toUpperCase() === 'USD' ? Number(r.price) : 999999;\nconst inCat = cat.filter(r => catMatch(r, mc)).sort((a, b) => usdP(a) - usdP(b));\nconst pick = inCat.slice(0, Math.min(limit, 24)).map(r => r.listing_code);\nconst pin = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);\nreturn [{ json: {\n  store_code: 'ST-' + Date.now().toString(36).toUpperCase(), slug,\n  store_name: String(f.store_name || '').trim().slice(0, 60),\n  tagline: String(f.tagline || '').trim().slice(0, 120),\n  owner_name: String(f.owner_name || '').trim().slice(0, 80),\n  owner_email: String(f.email || '').trim().toLowerCase(),\n  owner_phone: String(f.phone || '').trim().slice(0, 40),\n  country: String(f.country || '').trim().slice(0, 60),\n  currency: cur, theme, main_category: mc, markup_pct: markup, plan, plan_name: PLANS[plan][0],\n  rent_usd: rent, rent_status: rent > 0 ? 'due' : 'none', item_codes: pick.join(','), seeded: pick.length,\n  manage_pin: pin, status: 'live', visits: 0, opened_at: new Date().toISOString(),\n  store_url: W + '/xs-store?s=' + slug, manage_url: W + '/xs-store?s=' + slug + '&k=' + pin\n} }];"
+      },
+      "id": "db3eacd9-d5ba-44c8-b19f-4631a9fff532",
+      "name": "Build the Store",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "store_code": "={{ $json.store_code }}",
+            "slug": "={{ $json.slug }}",
+            "store_name": "={{ $json.store_name }}",
+            "tagline": "={{ $json.tagline }}",
+            "owner_name": "={{ $json.owner_name }}",
+            "owner_email": "={{ $json.owner_email }}",
+            "owner_phone": "={{ $json.owner_phone }}",
+            "country": "={{ $json.country }}",
+            "currency": "={{ $json.currency }}",
+            "theme": "={{ $json.theme }}",
+            "main_category": "={{ $json.main_category }}",
+            "markup_pct": "={{ $json.markup_pct }}",
+            "plan": "={{ $json.plan }}",
+            "rent_usd": "={{ $json.rent_usd }}",
+            "rent_status": "={{ $json.rent_status }}",
+            "item_codes": "={{ $json.item_codes }}",
+            "manage_pin": "={{ $json.manage_pin }}",
+            "status": "={{ $json.status }}",
+            "visits": 0,
+            "opened_at": "={{ $json.opened_at }}"
+          },
+          "schema": [
+            {
+              "id": "store_code",
+              "displayName": "store_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "store_name",
+              "displayName": "store_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tagline",
+              "displayName": "tagline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_name",
+              "displayName": "owner_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_email",
+              "displayName": "owner_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_phone",
+              "displayName": "owner_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "theme",
+              "displayName": "theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "main_category",
+              "displayName": "main_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "plan",
+              "displayName": "plan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rent_status",
+              "displayName": "rent_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item_codes",
+              "displayName": "item_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "manage_pin",
+              "displayName": "manage_pin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "opened_at",
+              "displayName": "opened_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "markup_pct",
+              "displayName": "markup_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rent_usd",
+              "displayName": "rent_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "visits",
+              "displayName": "visits",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c9513aa6-e883-41ee-8456-d729e2f8f155",
+      "name": "Save the Store",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Build the Store\").item.json.owner_email }}",
+        "subject": "=Your store {{ $(\"Build the Store\").item.json.store_name }} is live on Xs",
+        "message": "=<p>Hi {{ $(\"Build the Store\").item.json.owner_name.split(\"<\").join(\"&lt;\") }},</p><p>Your store <b>{{ $(\"Build the Store\").item.json.store_name.split(\"<\").join(\"&lt;\") }}</b> is open, with {{ $(\"Build the Store\").item.json.seeded }} products already added for you.</p><p><b>Your store link (share this everywhere):</b><br><a href=\"{{ $(\"Build the Store\").item.json.store_url }}\">{{ $(\"Build the Store\").item.json.store_url }}</a></p><p><b>Your private owner link (do not share):</b> add or remove products and see your sales and earnings.<br><a href=\"{{ $(\"Build the Store\").item.json.manage_url }}\">{{ $(\"Build the Store\").item.json.manage_url }}</a></p><p>How you earn: every product shows at the Xs price plus your {{ $(\"Build the Store\").item.json.markup_pct }}% markup. When a customer pays, Xs buys from the supplier and ships to them. Your markup is paid to you after the 7-day return window.</p><p>Plan: <b>{{ $(\"Build the Store\").item.json.plan_name }}</b>{{ $(\"Build the Store\").item.json.rent_usd > 0 ? \" ($\" + $(\"Build the Store\").item.json.rent_usd + \" a month). We will send you a payment link for your first month.\" : \" (free).\" }}</p><p>Xs by Xscrowsure</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "a1b3e970-9307-46bd-bab2-f55f8bac9fc6",
+      "name": "Email Owner Store Links",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        128
+      ],
+      "webhookId": "82bd8f6a-0aec-4b1f-a049-22f7b59b43cd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=New Xs store: {{ $(\"Build the Store\").item.json.store_name }} ({{ $(\"Build the Store\").item.json.plan_name }})",
+        "message": "=<p>New tenant store opened.</p><ul><li>Store: <a href=\"{{ $(\"Build the Store\").item.json.store_url }}\">{{ $(\"Build the Store\").item.json.store_name.split(\"<\").join(\"&lt;\") }}</a></li><li>Owner: {{ $(\"Build the Store\").item.json.owner_name.split(\"<\").join(\"&lt;\") }}, {{ $(\"Build the Store\").item.json.owner_email }}, {{ $(\"Build the Store\").item.json.owner_phone.split(\"<\").join(\"&lt;\") }}, {{ $(\"Build the Store\").item.json.country.split(\"<\").join(\"&lt;\") }}</li><li>Plan: {{ $(\"Build the Store\").item.json.plan_name }}, rent ${{ $(\"Build the Store\").item.json.rent_usd }}/month ({{ $(\"Build the Store\").item.json.rent_status }})</li><li>Markup: {{ $(\"Build the Store\").item.json.markup_pct }}%, sells {{ $(\"Build the Store\").item.json.main_category }}, {{ $(\"Build the Store\").item.json.seeded }} products seeded</li></ul>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs Stores"
+        }
+      },
+      "id": "c8b99f7e-2fe1-4806-b731-0c00f450be30",
+      "name": "Email Team New Store",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        128
+      ],
+      "webhookId": "e7cd5a08-b4c3-4e1b-9d94-5bdd849e6875",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "xs-store",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d423a076-7378-4ab2-93d5-b6ee262ca146",
+      "name": "Store Visit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        208
+      ],
+      "webhookId": "4dbad162-2ee1-4d80-862b-4878d2059348"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "b735d794-1a9e-4b04-acfb-0ff89cece135",
+      "name": "Get All Stores",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        432
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            },
+            {
+              "keyName": "sold_by",
+              "keyValue": "inhouse"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "8f591a82-5fce-43ee-ba89-ff36ca1899c3",
+      "name": "Get Shelf Products",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        432
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref_code",
+              "condition": "like",
+              "keyValue": "STORE-%"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "9b9cecc1-46c4-4142-a6df-bea34c84a292",
+      "name": "Get Store Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        432
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://open.er-api.com/v6/latest/USD",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "85f19465-7f41-4b91-ae2e-71e86031aacd",
+      "name": "Get Store FX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        432
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst F = 'https://astersystem.app.n8n.cloud/form';\nconst THEMES = { orange: ['#f97316', '#fff7ed'], gold: ['#c9a227', '#111827'], green: ['#16a34a', '#f0fdf4'], blue: ['#2563eb', '#eff6ff'], pink: ['#db2777', '#fdf2f8'], purple: ['#7c3aed', '#f5f3ff'] };\nconst SYM = { USD: '$', GBP: '£', EUR: '€', AED: 'AED ', INR: '₹', NGN: '₦', KES: 'KSh ', ZAR: 'R', SGD: 'S$', AUD: 'A$', BRL: 'R$', JPY: '¥' };\nconst CATS = { 'Vehicles': 'vehicles?|cars?|toyota|honda|lexus|trucks?|suv|rav4|tyres?', 'Electronics': 'electronics?|phones?|laptops?|smart ?watch|smartwatch|monitor light|cameras?|tv|speakers?|headphones?|earbuds|chargers?|power bank|power station', 'Fashion & Luxury': 'fashion|luxury|handbags?|bags?|shoes?|dress|dresses|jewelry|jewellery|perfumes?|shirts?|sneakers?|watches', 'Sports & Fitness': 'sports?|fitness|dumbbells?|gym|yoga|bikes?|bicycles?|camping', 'Health & Beauty': 'health|beauty|skin ?care|skincare|hair|cream|serum|sunscreen|makeup|vanity', 'Kids & Babies': 'kids|baby|babies|child|children|toys?|stroller|nursery', 'Home & Living': 'home|kitchen|furniture|vacuum|lamps?|decor|storage|shelf|christmas|garden', 'Pet': 'pets?|dogs?|cats?|puppy|kitten|aquarium|leash', 'Food & Agric': 'food|foods|rice|garri|agric|spices?|grains?' };\nconst PLANS = { starter: ['Free shop', 0, 200], pro: ['Free shop', 0, 200], business: ['Free shop', 0, 200] };\nfunction esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('\"').join('&quot;'); }\nfunction money(v, c) { const n = Number(v || 0); const d = (c === 'JPY' || c === 'NGN') ? 0 : 2; return (SYM[c] || (c + ' ')) + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }\nfunction sellable(r) { return !!r && r.status === 'live' && r.sold_by === 'inhouse' && Number(r.cost_usd) > 0 && Number(r.price) > 0; }\nfunction catMatch(r, cat) { if (!cat || cat === 'Everything') return true; const c0 = String(r.category || '').split(' / ')[0].trim().toLowerCase(); if (c0 === cat.toLowerCase()) return true; if (c0 && Object.keys(CATS).some(k => k.toLowerCase() === c0)) return false; const k = CATS[cat]; return k ? new RegExp('(^|[^a-z0-9])(' + k + ')([^a-z0-9]|$)').test((c0 + ' ' + String(r.title || '')).toLowerCase()) : false; }\n\nconst q = ($('Store Visit').first().json || {}).query || {};\nconst stores = $('Get All Stores').all().map(i => i.json).filter(s => s.slug && s.status === 'live');\nconst cat = $('Get Shelf Products').all().map(i => i.json).filter(sellable);\nconst rates = ($('Get Store FX').first().json || {}).rates || {};\nconst orders = $('Get Store Orders').all().map(i => i.json).filter(o => o.reference);\nfunction conv(p, from, to) { from = String(from || 'USD').toUpperCase(); if (from === to) return Number(p); if (!rates[from] || !rates[to]) return null; return Number(p) / rates[from] * rates[to]; }\nfunction head(title, c1, c2) {\n  return '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + '</title><style>'\n  + '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f5f7;color:#111827}a{color:inherit}'\n  + '.top{background:' + c1 + ';color:#fff;padding:22px 20px}.top h1{margin:0;font-size:26px}.top p{margin:6px 0 0;opacity:.9}'\n  + '.wrap{max-width:1100px;margin:0 auto;padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}'\n  + '.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column}'\n  + '.img{height:170px;background:' + c2 + ';display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800;color:' + c1 + '}.img img{width:100%;height:100%;object-fit:cover}'\n  + '.body{padding:12px;flex:1;display:flex;flex-direction:column;gap:6px}.price{font-size:20px;font-weight:800;color:' + c1 + '}'\n  + '.btn{display:inline-block;background:' + c1 + ';color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;text-decoration:none;cursor:pointer;text-align:center}'\n  + '.ghost{background:#fff;color:' + c1 + ';border:2px solid ' + c1 + '}.box{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}'\n  + 'input,textarea{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:8px;margin:4px 0;font:inherit}summary{list-style:none}summary::-webkit-details-marker{display:none}'\n  + 'table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left;font-size:14px}.muted{color:#6b7280;font-size:13px}.foot{text-align:center;color:#6b7280;font-size:13px;padding:24px}'\n  + '.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:' + c2 + ';border-radius:10px;padding:12px}.stat b{display:block;font-size:22px;color:' + c1 + '}'\n  + '</style></head><body>';\n}\nconst foot = '<div class=\"foot\">Powered by <b>Xs by Xscrowsure</b> · <a href=\"' + F + '/xs-open-store\">Open your own store</a> · <a href=\"' + W + '/xscrowsure\">Xs Marketplace</a></div><script src=https://astersystem.app.n8n.cloud/webhook/xs-guide.js defer></script></body></html>';\n\nconst store = stores.find(s => s.slug === String(q.s || '').toLowerCase());\nif (!store) {\n  // Landing page: sell the store service.\n  const plans = '<div class=\"card\"><div class=\"body\"><h3 style=\"margin:0\">Free shop, forever</h3><div class=\"price\">$0<span class=\"muted\"> to open, $0 a month</span></div><div>Up to 200 products, your markup, we source and ship</div><div class=\"muted\">Link your Instagram, Facebook, TikTok or YouTube and Xs AI markets your shop every day. We only earn a cut when a sale is made.</div></div></div>';\n  const list = stores.slice(-12).reverse().map(s => '<a class=\"card\" style=\"text-decoration:none\" href=\"' + W + '/xs-store?s=' + encodeURIComponent(s.slug) + '\"><div class=\"body\"><b>' + esc(s.store_name) + '</b><span class=\"muted\">' + esc(s.tagline || s.main_category) + '</span></div></a>').join('');\n  const html = head('Open your own store | Xs by Xscrowsure', '#f97316', '#fff7ed')\n    + '<div class=\"top\"><div class=\"wrap\" style=\"padding:0\"><h1>' + (q.s ? 'Store not found. ' : '') + 'Open your own online store on Xs</h1><p>No stock, no warehouse, no supplier hunting. You pick the products, set your markup and share your link. We source, ship and handle payment.</p><p style=\"margin-top:14px\"><a class=\"btn\" style=\"background:#111827\" href=\"' + F + '/xs-open-store\">Open my store in 1 minute</a></p></div></div>'\n    + '<div class=\"wrap\"><div class=\"box\"><h2 style=\"margin-top:0\">How it works</h2><ol><li>Open your store: choose a name, colour, currency and your markup.</li><li>We fill it with products from the Xs global catalogue. Add or remove any time.</li><li>Link your socials once. Xs AI writes and posts about your products every day on your own accounts.</li><li>A customer pays on your store. Xs buys from the supplier and delivers.</li><li>Your markup is paid to you after the 7-day return window.</li></ol></div>'\n    + '<h2>Price</h2><div class=\"grid\">' + plans + '</div>'\n    + (list ? '<h2>Stores on Xs</h2><div class=\"grid\">' + list + '</div>' : '') + '</div>' + foot;\n  return [{ json: { html, changed: false } }];\n}\n\nconst th = THEMES[store.theme] || THEMES.orange;\nconst cur = String(store.currency || 'USD').toUpperCase();\nconst markup = Number(store.markup_pct || 0);\nconst limit = (PLANS[store.plan] || PLANS.starter)[2];\nconst owner = !!q.k && String(q.k) === String(store.manage_pin || '');\nlet codes = String(store.item_codes || '').split(',').filter(Boolean);\nlet changed = false; let note = '';\nfunction listOf(v) { return [].concat(v == null ? [] : v).map(x => String(x)).join(',').split(',').map(x => x.trim()).filter(Boolean); }\nconst wantAdd = listOf(q.add).concat(listOf(q.adds));\nconst wantRemove = listOf(q.remove);\nif (owner && wantAdd.length) {\n  let added = 0, full = 0;\n  for (const c of wantAdd) { if (codes.indexOf(c) >= 0 || !cat.some(r => r.listing_code === c)) continue; if (codes.length >= limit) { full++; continue; } codes.push(c); added++; }\n  if (added) changed = true;\n  note = added ? added + ' product' + (added === 1 ? '' : 's') + ' added to your store.' : 'Those products are already in your store.';\n  if (full) note += ' ' + full + ' not added: your shop holds up to ' + limit + ' products.';\n}\nif (owner && wantRemove.length) { const before = codes.length; codes = codes.filter(c => wantRemove.indexOf(c) < 0); if (codes.length !== before) { changed = true; note = (note ? note + ' ' : '') + (before - codes.length) + ' removed.'; } }\nconst shelf = codes.map(c => cat.find(r => r.listing_code === c)).filter(Boolean);\nconst search = String(q.q || '').toLowerCase().trim();\nconst shown = search ? shelf.filter(r => (String(r.title) + ' ' + String(r.description || '')).toLowerCase().indexOf(search) >= 0) : shelf;\nfunction priceOf(r) { const v = conv(Number(r.price) * (1 + markup / 100), r.currency, cur); return v == null ? money(Number(r.price) * (1 + markup / 100), String(r.currency || 'USD').toUpperCase()) : money(v, cur); }\nconst cards = shown.map(r => '<div class=\"card\"><div class=\"img\">' + (r.image_url ? '<img src=\"' + esc(r.image_url) + '\" alt=\"\">' : esc(String(r.title || '?').charAt(0).toUpperCase())) + '</div><div class=\"body\"><b>' + esc(r.title) + '</b><span class=\"muted\">' + esc(String(r.description || '').slice(0, 110)) + '</span><div class=\"price\">' + priceOf(r) + '</div>'\n  + '<details><summary class=\"btn\">Buy now</summary><form method=\"POST\" action=\"' + W + '/xs-store-buy\" style=\"margin-top:8px\"><input type=\"hidden\" name=\"s\" value=\"' + esc(store.slug) + '\"><input type=\"hidden\" name=\"code\" value=\"' + esc(r.listing_code) + '\"><input name=\"name\" placeholder=\"Full name\" required><input name=\"email\" type=\"email\" placeholder=\"Email\" required><input name=\"phone\" placeholder=\"Phone / WhatsApp\" required><textarea name=\"ship_to\" placeholder=\"Delivery address, city, country\" required></textarea><button class=\"btn\" style=\"width:100%\">Pay securely</button></form><p class=\"muted\">Full refund if your item does not arrive.</p></details>'\n  + (owner ? '<a class=\"muted\" href=\"' + W + '/xs-store?s=' + encodeURIComponent(store.slug) + '&k=' + encodeURIComponent(q.k) + '&remove=' + encodeURIComponent(r.listing_code) + '\">Remove from my store</a>' : '') + '</div></div>').join('');\n\nlet ownerBox = '';\nif (owner) {\n  const mine = orders.filter(o => o.ref_code === 'STORE-' + store.slug);\n  const paid = mine.filter(o => o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered');\n  const earned = paid.reduce((a, o) => a + Number(o.commission_ngn || 0), 0);\n  const sales = paid.reduce((a, o) => a + Number(o.amount_ngn || 0), 0);\n  const base = W + '/xs-store?s=' + encodeURIComponent(store.slug) + '&k=' + encodeURIComponent(q.k);\n  function usdOf(r) { const v = conv(Number(r.price), r.currency, 'USD'); return v == null ? (String(r.currency || 'USD').toUpperCase() === 'USD' ? Number(r.price) : 999999) : v; }\n  const pmax = Number(q.pmax || 0);\n  const pq = String(q.pq || '').toLowerCase().trim();\n  const pool = cat.filter(r => codes.indexOf(r.listing_code) < 0).sort((a, b) => usdOf(a) - usdOf(b));\n  const availList = pool.filter(r => (!pmax || usdOf(r) <= pmax) && (!pq || (String(r.title) + ' ' + String(r.category || '')).toLowerCase().indexOf(pq) >= 0));\n  const chip = (v, t) => '<a class=\"btn' + (pmax === v ? '' : ' ghost') + '\" style=\"padding:6px 12px;margin:0 6px 6px 0\" href=\"' + base + (v ? '&pmax=' + v : '') + (pq ? '&pq=' + encodeURIComponent(pq) : '') + '#pick\">' + t + ' (' + pool.filter(r => !v || usdOf(r) <= v).length + ')</a>';\n  const room = Math.max(0, limit - codes.length);\n  const avail = availList.map(r => '<tr><td style=\"width:34px\"><input type=\"checkbox\" class=\"pk\" name=\"add\" value=\"' + esc(r.listing_code) + '\" style=\"width:20px;height:20px;margin:0\"></td><td>' + (r.image_url ? '<img src=\"' + esc(r.image_url) + '\" alt=\"\" style=\"width:44px;height:44px;object-fit:cover;border-radius:6px\">' : '') + '</td><td>' + esc(r.title) + '<div class=\"muted\">' + esc(String(r.category || '').split(' / ')[0]) + '</div></td><td style=\"white-space:nowrap\"><b>' + priceOf(r) + '</b>' + (usdOf(r) <= 5 ? '<div class=\"muted\" style=\"color:#16a34a\">Under $5</div>' : usdOf(r) <= 10 ? '<div class=\"muted\" style=\"color:#16a34a\">Under $10</div>' : '') + '</td></tr>').join('');\n  const pickBox = '<div id=\"pick\"></div><h3>Add products from the Xs catalogue</h3><p class=\"muted\">Cheapest first: cheap items sell fastest. Tick as many as you like, then press Save once. Your shop has room for ' + room + ' more.</p>'\n    + '<div>' + chip(0, 'All') + chip(5, 'Under $5') + chip(10, 'Under $10') + chip(20, 'Under $20') + '</div>'\n    + '<form method=\"GET\" style=\"display:flex;gap:8px;max-width:520px;margin:6px 0 10px\"><input type=\"hidden\" name=\"s\" value=\"' + esc(store.slug) + '\"><input type=\"hidden\" name=\"k\" value=\"' + esc(q.k) + '\">' + (pmax ? '<input type=\"hidden\" name=\"pmax\" value=\"' + pmax + '\">' : '') + '<input name=\"pq\" value=\"' + esc(pq) + '\" placeholder=\"Find products to add\" style=\"margin:0\"><button class=\"btn ghost\">Find</button></form>'\n    + (avail ? '<form method=\"GET\" id=\"pkf\" onsubmit=\"var b=this.querySelectorAll(&quot;.pk:checked&quot;);if(!b.length){alert(&quot;Tick at least one product first.&quot;);return false;}var v=[];for(var i=0;i<b.length;i++){v.push(b[i].value);b[i].disabled=true;}this.adds.value=v.join(&quot;,&quot;);return true;\"><input type=\"hidden\" name=\"s\" value=\"' + esc(store.slug) + '\"><input type=\"hidden\" name=\"k\" value=\"' + esc(q.k) + '\"><input type=\"hidden\" name=\"adds\" value=\"\">'\n      + '<div style=\"position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #eee\"><label style=\"display:flex;gap:6px;align-items:center;font-weight:700\"><input type=\"checkbox\" style=\"width:20px;height:20px;margin:0\" onclick=\"var b=document.querySelectorAll(&quot;.pk&quot;);for(var i=0;i<b.length;i++)b[i].checked=this.checked;document.getElementById(&quot;pkn&quot;).textContent=this.checked?b.length:0;\"> Tick all shown</label><span class=\"muted\"><b id=\"pkn\">0</b> ticked</span><button class=\"btn\" style=\"margin-left:auto\">Save to my store</button></div>'\n      + '<table onchange=\"document.getElementById(&quot;pkn&quot;).textContent=document.querySelectorAll(&quot;.pk:checked&quot;).length\">' + avail + '</table><p><button class=\"btn\" style=\"width:100%\">Save to my store</button></p></form>'\n      : '<p class=\"muted\">' + (pool.length ? 'Nothing matches. Try another price or search.' : 'You have every available product. New ones appear here as Xs finds them.') + '</p>');\n  const rows = mine.slice(-20).reverse().map(o => '<tr><td>' + esc(o.reference) + '</td><td>' + esc(o.title) + '</td><td>' + money(o.amount_ngn, 'NGN') + '</td><td>' + money(o.commission_ngn, 'NGN') + '</td><td>' + esc(o.status) + '</td></tr>').join('');\n  ownerBox = '<div class=\"box\" style=\"border-top:5px solid ' + th[0] + '\"><h2 style=\"margin-top:0\">Owner view (only you see this)</h2>' + (note ? '<p><b>' + esc(note) + '</b></p>' : '')\n    + '<div class=\"stats\"><div class=\"stat\"><b>' + shelf.length + '/' + (limit >= 1000 ? '∞' : limit) + '</b>products</div><div class=\"stat\"><b>' + paid.length + '</b>paid orders</div><div class=\"stat\"><b>' + money(sales, 'NGN') + '</b>sales</div><div class=\"stat\"><b>' + money(earned, 'NGN') + '</b>your earnings</div></div>'\n    + '<p>Share link: <a href=\"' + W + '/xs-store?s=' + encodeURIComponent(store.slug) + '\">' + W + '/xs-store?s=' + esc(store.slug) + '</a></p>'\n    + '<p class=\"muted\">Plan: ' + (PLANS[store.plan] || PLANS.starter)[0] + (Number(store.rent_usd) > 0 ? ' · $' + store.rent_usd + '/month · rent ' + esc(store.rent_status) : ' · free') + ' · markup ' + markup + '% · earnings are paid after the 7-day return window.</p>'\n    + (rows ? '<h3>Orders</h3><table><tr><th>Ref</th><th>Item</th><th>Paid</th><th>You earn</th><th>Status</th></tr>' + rows + '</table>' : '<p class=\"muted\">No orders yet. Share your link to get your first sale.</p>')\n    + '<div class=\"box\" style=\"background:#fff7ed;border:1px solid #fed7aa;margin:14px 0\"><h3 style=\"margin-top:0\">Let Xs AI market your shop</h3><p>Link your Instagram, Facebook, TikTok or X once. Every day Xs AI picks one of your products, writes the post and publishes it on your accounts with your store link. You do nothing. Free: we only earn a cut when you sell.</p>' + (String(store.social_status || '') === 'linked' ? '<p><b>Linked. Xs AI posts for you daily.</b> Last post: ' + esc(store.last_social_post || 'soon') + '</p>' : (store.social_status ? '<p class=\"muted\">Link started. Finish connecting at least one account.</p>' : '')) + '<a class=\"btn\" href=\"' + W + '/xs-store-socials?s=' + encodeURIComponent(store.slug) + '&k=' + encodeURIComponent(q.k) + '\">' + (store.social_status ? 'Add or change accounts' : 'Link my socials') + '</a><p class=\"muted\">Unlink any time. We only post your store products.</p></div>'\n    + pickBox + '</div>';\n}\nconst html = head(store.store_name + ' | Powered by Xs', th[0], th[1])\n  + '<div class=\"top\"><div class=\"wrap\" style=\"padding:0\"><h1>' + esc(store.store_name) + '</h1><p>' + esc(store.tagline || 'Quality products, delivered to you') + '</p>'\n  + '<form style=\"margin-top:12px;display:flex;gap:8px;max-width:520px\"><input type=\"hidden\" name=\"s\" value=\"' + esc(store.slug) + '\">' + (owner ? '<input type=\"hidden\" name=\"k\" value=\"' + esc(q.k) + '\">' : '') + '<input name=\"q\" value=\"' + esc(q.q || '') + '\" placeholder=\"Search this store\" style=\"margin:0\"><button class=\"btn\" style=\"background:#111827\">Search</button></form></div></div>'\n  + '<div class=\"wrap\">' + ownerBox + (cards ? '<div class=\"grid\">' + cards + '</div>' : '<div class=\"box\">' + (search ? 'Nothing matches your search.' : 'New products are on the way. Check back soon.') + '</div>') + '</div>' + foot;\nreturn [{ json: { html, changed, slug: store.slug, item_codes: codes.join(',') } }];"
+      },
+      "id": "a44f739a-6ec9-4cad-bc12-a8bbc4cbab3a",
+      "name": "Build Store Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1dff9d53-3416-4b1e-bffe-5863c6de8156",
+      "name": "Products Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "keyValue": "={{ $json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_codes": "={{ $json.item_codes }}"
+          },
+          "schema": [
+            {
+              "id": "item_codes",
+              "displayName": "item_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "138d5cc9-ff6c-4988-b5c1-ceafc778bd65",
+      "name": "Save Store Products",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $(\"Build Store Page\").first().json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "1f4dbade-788e-45f7-8f95-9e66629caae3",
+      "name": "Show Store Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1840,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-store-buy",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "228f1de4-71f3-4c8b-90ad-cbe8540bf69f",
+      "name": "Store Buy",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "4a170f9f-6fee-425f-ad25-ca1f09583471"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "keyValue": "={{ String($json.body.s || \"none\").toLowerCase() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "18a8ff39-259c-43ee-8df7-58ae89de5bef",
+      "name": "Find Buy Store",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        704
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "keyValue": "={{ $(\"Store Buy\").first().json.body.code || \"none\" }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "0b25298f-7f5f-4450-b46d-8a4f8407f4eb",
+      "name": "Find Store Item",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        704
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://open.er-api.com/v6/latest/USD",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "bb401a9a-7a28-486e-a668-8a37d30352d5",
+      "name": "Get Checkout FX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        704
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst F = 'https://astersystem.app.n8n.cloud/form';\nconst THEMES = { orange: ['#f97316', '#fff7ed'], gold: ['#c9a227', '#111827'], green: ['#16a34a', '#f0fdf4'], blue: ['#2563eb', '#eff6ff'], pink: ['#db2777', '#fdf2f8'], purple: ['#7c3aed', '#f5f3ff'] };\nconst SYM = { USD: '$', GBP: '£', EUR: '€', AED: 'AED ', INR: '₹', NGN: '₦', KES: 'KSh ', ZAR: 'R', SGD: 'S$', AUD: 'A$', BRL: 'R$', JPY: '¥' };\nconst CATS = { 'Vehicles': 'vehicles?|cars?|toyota|honda|lexus|trucks?|suv|rav4|tyres?', 'Electronics': 'electronics?|phones?|laptops?|smart ?watch|smartwatch|monitor light|cameras?|tv|speakers?|headphones?|earbuds|chargers?|power bank|power station', 'Fashion & Luxury': 'fashion|luxury|handbags?|bags?|shoes?|dress|dresses|jewelry|jewellery|perfumes?|shirts?|sneakers?|watches', 'Sports & Fitness': 'sports?|fitness|dumbbells?|gym|yoga|bikes?|bicycles?|camping', 'Health & Beauty': 'health|beauty|skin ?care|skincare|hair|cream|serum|sunscreen|makeup|vanity', 'Kids & Babies': 'kids|baby|babies|child|children|toys?|stroller|nursery', 'Home & Living': 'home|kitchen|furniture|vacuum|lamps?|decor|storage|shelf|christmas|garden', 'Pet': 'pets?|dogs?|cats?|puppy|kitten|aquarium|leash', 'Food & Agric': 'food|foods|rice|garri|agric|spices?|grains?' };\nconst PLANS = { starter: ['Free shop', 0, 200], pro: ['Free shop', 0, 200], business: ['Free shop', 0, 200] };\nfunction esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('\"').join('&quot;'); }\nfunction money(v, c) { const n = Number(v || 0); const d = (c === 'JPY' || c === 'NGN') ? 0 : 2; return (SYM[c] || (c + ' ')) + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }\nfunction sellable(r) { return !!r && r.status === 'live' && r.sold_by === 'inhouse' && Number(r.cost_usd) > 0 && Number(r.price) > 0; }\nfunction catMatch(r, cat) { if (!cat || cat === 'Everything') return true; const c0 = String(r.category || '').split(' / ')[0].trim().toLowerCase(); if (c0 === cat.toLowerCase()) return true; if (c0 && Object.keys(CATS).some(k => k.toLowerCase() === c0)) return false; const k = CATS[cat]; return k ? new RegExp('(^|[^a-z0-9])(' + k + ')([^a-z0-9]|$)').test((c0 + ' ' + String(r.title || '')).toLowerCase()) : false; }\n\n// Landlord rule: Xs earns its normal margin on the base price. The store owner earns their markup on top.\n// After supplier cost and Paystack fees, 33% of Xs profit goes to the vault, the rest is reinvested (same as the main marketplace).\nconst VAULT_SHARE = 0.33;\nconst b = ($('Store Buy').first().json || {}).body || {};\nconst st = $('Find Buy Store').first().json || {};\nconst L = $('Find Store Item').first().json || {};\nconst fx = ($('Get Checkout FX').first().json || {}).rates || {};\nconst back = st.slug ? W + '/xs-store?s=' + encodeURIComponent(st.slug) : W + '/xs-store';\nconst page = (h, p) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Checkout</title></head><body style=\"font-family:system-ui,sans-serif;background:#f4f5f7;text-align:center;padding:60px 20px\"><div style=\"max-width:520px;margin:auto;background:#fff;border-radius:12px;padding:28px;border-top:5px solid #f97316\"><h2>' + h + '</h2><p>' + p + '</p><p><a style=\"color:#f97316\" href=\"' + back + '\">Back to the store</a></p></div></body></html>';\nconst fail = (h, p) => [{ json: { ok: false, html: page(h, p), fail_html: page(h, p) } }];\nconst email = String(b.email || '').trim().toLowerCase();\nconst at = email.indexOf('@');\nif (!st.slug || st.status !== 'live') return fail('Store not available', 'This store is closed or the link is wrong.');\nif (!sellable(L) || String(st.item_codes || '').split(',').indexOf(L.listing_code) < 0) return fail('This item is not available', 'It may be sold out or no longer in this store.');\nif (at < 1 || email.indexOf('.', at) < 0 || !String(b.name || '').trim() || !String(b.ship_to || '').trim()) return fail('Some details are missing', 'Please go back and fill in your name, email and delivery address.');\nconst from = String(L.currency || 'USD').toUpperCase();\nif (!fx.NGN || !fx[from]) return fail('Prices are updating', 'Exchange rates could not be loaded. Please try again in a minute.');\nconst base = Math.round(Number(L.price) / fx[from] * fx.NGN);\nconst markupAmt = Math.round(base * Number(st.markup_pct || 0) / 100);\nconst amount = base + markupAmt;\nconst cost = Math.round(Number(L.cost_usd) * fx.NGN);\nconst fee = Math.min(Math.round(amount * 0.015) + (amount >= 2500 ? 100 : 0), 2000);\nconst profit = base - cost - fee;\nif (profit <= 0) return fail('Price being updated', 'The cost of this item just changed. Please check back soon.');\nconst vault = Math.round(profit * VAULT_SHARE);\nconst reference = 'XSS-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();\nconst refCode = 'STORE-' + st.slug;\nconst paystack = { email, amount: amount * 100, currency: 'NGN', reference, callback_url: W + '/xscrowsure-paid', metadata: { lane: 'market', listing_code: L.listing_code, ref_code: refCode, store: st.slug, custom_fields: [{ display_name: 'Item', variable_name: 'item', value: String(L.title || '').slice(0, 100) }, { display_name: 'Store', variable_name: 'store', value: String(st.store_name || '').slice(0, 60) }] } };\nconst failHtml = page('Payment could not start', 'Online payment is being switched on for this store. Please try again shortly, or message the store owner.');\nreturn [{ json: { ok: true, reference, listing_code: L.listing_code, title: String(L.title || ''), section: 'store:' + st.slug, buyer_name: String(b.name || '').trim().slice(0, 100), buyer_email: email, buyer_phone: String(b.phone || '').trim().slice(0, 40), ship_to: String(b.ship_to || '').trim().slice(0, 500), amount_ngn: amount, cost_ngn: cost, fees_ngn: fee, profit_ngn: profit, vault_ngn: vault, reinvest_ngn: profit - vault, supplier_link: String(L.supplier_link || ''), ref_code: refCode, commission_ngn: markupAmt, paystack, fail_html: failHtml } }];"
+      },
+      "id": "4897fc50-0706-4405-bbf2-56f50124757b",
+      "name": "Price Store Order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a68dfeaf-b6ec-443b-adb7-39069a184f48",
+      "name": "Can Buy from Store?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.paystack.co/transaction/initialize",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.paystack) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "29425218-ed54-4b62-bb2b-6043095be56d",
+      "name": "Start Store Paystack Checkout",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        624
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ ($json.data && $json.data.authorization_url) || \"\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7425444f-1427-42f0-b648-2c1aaaf455a0",
+      "name": "Store Checkout Opened?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reference": "={{ $(\"Price Store Order\").item.json.reference }}",
+            "listing_code": "={{ $(\"Price Store Order\").item.json.listing_code }}",
+            "title": "={{ $(\"Price Store Order\").item.json.title }}",
+            "section": "={{ $(\"Price Store Order\").item.json.section }}",
+            "buyer_name": "={{ $(\"Price Store Order\").item.json.buyer_name }}",
+            "buyer_email": "={{ $(\"Price Store Order\").item.json.buyer_email }}",
+            "buyer_phone": "={{ $(\"Price Store Order\").item.json.buyer_phone }}",
+            "ship_to": "={{ $(\"Price Store Order\").item.json.ship_to }}",
+            "amount_ngn": "={{ $(\"Price Store Order\").item.json.amount_ngn }}",
+            "cost_ngn": "={{ $(\"Price Store Order\").item.json.cost_ngn }}",
+            "fees_ngn": "={{ $(\"Price Store Order\").item.json.fees_ngn }}",
+            "profit_ngn": "={{ $(\"Price Store Order\").item.json.profit_ngn }}",
+            "vault_ngn": "={{ $(\"Price Store Order\").item.json.vault_ngn }}",
+            "reinvest_ngn": "={{ $(\"Price Store Order\").item.json.reinvest_ngn }}",
+            "supplier_link": "={{ $(\"Price Store Order\").item.json.supplier_link }}",
+            "ref_code": "={{ $(\"Price Store Order\").item.json.ref_code }}",
+            "commission_ngn": "={{ $(\"Price Store Order\").item.json.commission_ngn }}",
+            "status": "pending"
+          },
+          "schema": [
+            {
+              "id": "reference",
+              "displayName": "reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_code",
+              "displayName": "listing_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "section",
+              "displayName": "section",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_name",
+              "displayName": "buyer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_email",
+              "displayName": "buyer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_phone",
+              "displayName": "buyer_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ship_to",
+              "displayName": "ship_to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_link",
+              "displayName": "supplier_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref_code",
+              "displayName": "ref_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_ngn",
+              "displayName": "amount_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_ngn",
+              "displayName": "cost_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fees_ngn",
+              "displayName": "fees_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "profit_ngn",
+              "displayName": "profit_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "vault_ngn",
+              "displayName": "vault_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reinvest_ngn",
+              "displayName": "reinvest_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "commission_ngn",
+              "displayName": "commission_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "88eaf8eb-f597-464f-b64a-9d5f7819d17b",
+      "name": "Save Store Order",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $(\"Start Store Paystack Checkout\").item.json.data.authorization_url }}",
+        "options": {}
+      },
+      "id": "f36e6851-fcff-42c6-a229-b25fda40528a",
+      "name": "Send Store Buyer to Paystack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2064,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $(\"Price Store Order\").first().json.fail_html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e1788312-fcf6-47ca-a987-abf195c3f12d",
+      "name": "Show Store Buy Problem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1840,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-store-socials",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "340e4c65-a0ac-4e3c-958c-8095028226c6",
+      "name": "Owner Links Socials",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        672
+      ],
+      "webhookId": "3011e9d2-7328-4fb1-8f19-8c4afc62d81d"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "keyValue": "={{ $json.query.s || \"none\" }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "dc211266-984b-4183-9d42-77148ccd4bd7",
+      "name": "Find Store to Link",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        896
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const st = $input.first().json || {};\nconst q = $('Owner Links Socials').first().json.query || {};\nconst ok = !!(st.slug && q.k && String(q.k) === String(st.manage_pin || ''));\nconst profile = ('xs-store-' + String(st.slug || '')).replace(/[^A-Za-z0-9_@-]/g, '-').slice(0, 60);\nreturn [{ json: { ok: ok, slug: st.slug || '', store_name: st.store_name || 'Xs store', profile: profile, back: 'https://astersystem.app.n8n.cloud/webhook/xs-store?s=' + encodeURIComponent(st.slug || '') + '&k=' + encodeURIComponent(q.k || '') } }];"
+      },
+      "id": "0efad008-3d4b-438f-bc3d-67eb3608d469",
+      "name": "Check Owner Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "o1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e85d4e1c-2c30-4d3e-ae7b-5fab3f0727b4",
+      "name": "Owner Link OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ username: $json.profile, display_name: String($json.store_name).slice(0, 100) }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "5cdeee28-09d2-4c0d-a0ff-dac39361c358",
+      "name": "Create Social Profile",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        800
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/uploadposts/users/generate-jwt",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ username: $(\"Check Owner Link\").first().json.profile, redirect_url: $(\"Check Owner Link\").first().json.back, redirect_button_text: \"Back to my store\", connect_title: \"Link your accounts so Xs AI can market \" + $(\"Check Owner Link\").first().json.store_name, connect_description: \"Xs AI will post your store products with your shop link. Nothing else. Unlink any time.\", platforms: [\"instagram\", \"facebook\", \"tiktok\", \"x\", \"youtube\"], show_calendar: false }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "4b35d1cf-b83c-4c38-9db4-ad2d1db2c1fa",
+      "name": "Make Connect Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        800
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "keyValue": "={{ $(\"Check Owner Link\").first().json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "social_profile": "={{ $(\"Check Owner Link\").first().json.profile }}",
+            "social_status": "={{ $(\"Find Store to Link\").first().json.social_status === \"linked\" ? \"linked\" : \"link sent\" }}"
+          },
+          "schema": [
+            {
+              "id": "social_profile",
+              "displayName": "social_profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "social_status",
+              "displayName": "social_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "36945402-29b5-49cb-81c5-b916d0f2384a",
+      "name": "Save Social Profile",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $(\"Make Connect Link\").first().json.access_url ? \"<!doctype html><meta http-equiv=\\\"refresh\\\" content=\\\"0;url=\" + $(\"Make Connect Link\").first().json.access_url + \"\\\"><p style=\\\"font-family:system-ui\\\">Opening the secure link page... <a href=\\\"\" + $(\"Make Connect Link\").first().json.access_url + \"\\\">tap here</a> if it does not open.</p>\" : \"<!doctype html><p style=\\\"font-family:system-ui;padding:20px\\\">Social linking is busy right now. The Xs team has been told and will email you a link. <a href=\\\"\" + $(\"Check Owner Link\").first().json.back + \"\\\">Back to my store</a></p>\" }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "57f964f7-f244-4e7a-af2a-060ea0ab7b5d",
+      "name": "Send to Connect Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1616,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html><p style=\"font-family:system-ui;padding:20px\">This owner link is not valid. Open the private owner link from your store email.</p>",
+        "options": {
+          "responseCode": 403,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "fa38feb4-3fef-4a17-a7a8-975270216c99",
+      "name": "Show Bad Owner Link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 11 * * *"
+            }
+          ]
+        }
+      },
+      "id": "cc22a687-043e-428f-b25f-94f934fd2f4e",
+      "name": "Every Day Market Shops",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "social_profile",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "64148c38-246a-4d0b-8229-d2f8c2df7f73",
+      "name": "Get Linked Shops",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "1e2f9b59-68e1-430c-b3db-e7727c5e7c6c",
+      "name": "Get Upload Profiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        1024
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "8bb54945-818e-45a8-86a9-742b39d77a14",
+      "name": "Get Shop Catalogue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        1024
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const stores = $('Get Linked Shops').all().map(function (i) { return i.json || {}; }).filter(function (s) { return s.social_profile && s.status !== 'closed'; });\nconst up = $('Get Upload Profiles').first().json || {};\nconst profiles = Array.isArray(up.profiles) ? up.profiles : [];\nconst cat = $('Get Shop Catalogue').all().map(function (i) { return i.json || {}; });\nconst byCode = {};\nfor (const r of cat) { byCode[r.listing_code] = r; }\nconst day = Math.floor(Date.now() / 86400000);\nconst out = [];\nfor (const st of stores) {\n  const prof = profiles.find(function (p) { return p.username === st.social_profile; });\n  if (!prof) continue;\n  const sa = prof.social_accounts || {};\n  const plats = ['instagram', 'facebook', 'tiktok', 'x'].filter(function (k) { return sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required; });\n  const pageId = String(prof.selected_page_id || (sa.facebook && sa.facebook.selected_page_id) || '');\n  const items = String(st.item_codes || '').split(',').map(function (c) { return byCode[c.trim()]; }).filter(function (r) { return r && /^https?:/.test(String(r.image_url || '')); });\n  if (!plats.length || !items.length) continue;\n  const it = items[day % items.length];\n  const mk = 1 + Number(st.markup_pct || 0) / 100;\n  const price = (Number(it.price || 0) * mk).toFixed(2) + ' ' + (it.currency || 'USD');\n  const link = 'https://astersystem.app.n8n.cloud/webhook/xs-store?s=' + encodeURIComponent(st.slug) + '&src=social';\n  const hooks = ['You need this in your life', 'Just landed in my shop', 'Everyone is asking about this', 'Gift idea sorted', 'Small price, big upgrade'];\n  const cap = hooks[(day + it.listing_code.length) % hooks.length] + ': ' + String(it.title || '').slice(0, 90) + '\\n' + String(it.description || '').split('.')[0].slice(0, 160) + '.\\nOnly ' + price + '. Delivered to your door.\\nShop: ' + link + '\\n#' + String(st.store_name || 'shop').replace(/[^A-Za-z0-9]/g, '') + ' #shopping #deals';\n  for (const pl of plats) {\n    if (pl === 'facebook' && !pageId) continue;\n    out.push({ json: { slug: st.slug, user: st.social_profile, platform: pl, title: pl === 'x' ? cap.slice(0, 270) : cap, description: cap, photo: it.image_url, extra_name: pl === 'facebook' ? 'facebook_page_id' : 'external_id', extra_value: pl === 'facebook' ? pageId : 'STORE-' + st.slug + '-' + day, product: String(it.title || '').slice(0, 60) } });\n  }\n}\nreturn out;"
+      },
+      "id": "e4d55c4a-5886-44f2-8bf0-4401c4b188bc",
+      "name": "Write Shop Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "photos[]",
+              "value": "={{ $json.photo }}"
+            },
+            {
+              "name": "={{ $json.extra_name }}",
+              "value": "={{ $json.extra_value }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "7f1a323a-dc90-40b1-89e3-691d9fdbd6a5",
+      "name": "Post on Shop Socials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        1024
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "slug",
+              "keyValue": "={{ $(\"Write Shop Posts\").item.json.slug }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "social_status": "linked",
+            "last_social_post": "={{ $now.toFormat(\"d LLL HH:mm\") + \" · \" + $(\"Write Shop Posts\").item.json.platform + \" · \" + $(\"Write Shop Posts\").item.json.product + ($json.success === false ? \" (failed)\" : \"\") }}"
+          },
+          "schema": [
+            {
+              "id": "social_status",
+              "displayName": "social_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_social_post",
+              "displayName": "last_social_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "64628099-8db4-4b7a-ac11-c123ebf05b7c",
+      "name": "Mark Shop Posted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        1024
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Your Store": {
+      "main": [
+        [
+          {
+            "node": "Get Store Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Store Catalog": {
+      "main": [
+        [
+          {
+            "node": "Get Taken Store Names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Taken Store Names": {
+      "main": [
+        [
+          {
+            "node": "Build the Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the Store": {
+      "main": [
+        [
+          {
+            "node": "Save the Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the Store": {
+      "main": [
+        [
+          {
+            "node": "Email Owner Store Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Owner Store Links": {
+      "main": [
+        [
+          {
+            "node": "Email Team New Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Visit": {
+      "main": [
+        [
+          {
+            "node": "Get All Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Stores": {
+      "main": [
+        [
+          {
+            "node": "Get Shelf Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Shelf Products": {
+      "main": [
+        [
+          {
+            "node": "Get Store Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Store Orders": {
+      "main": [
+        [
+          {
+            "node": "Get Store FX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Store FX": {
+      "main": [
+        [
+          {
+            "node": "Build Store Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Store Page": {
+      "main": [
+        [
+          {
+            "node": "Products Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Products Changed?": {
+      "main": [
+        [
+          {
+            "node": "Save Store Products",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Store Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Store Products": {
+      "main": [
+        [
+          {
+            "node": "Show Store Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Buy": {
+      "main": [
+        [
+          {
+            "node": "Find Buy Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Buy Store": {
+      "main": [
+        [
+          {
+            "node": "Find Store Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Store Item": {
+      "main": [
+        [
+          {
+            "node": "Get Checkout FX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Checkout FX": {
+      "main": [
+        [
+          {
+            "node": "Price Store Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Price Store Order": {
+      "main": [
+        [
+          {
+            "node": "Can Buy from Store?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Can Buy from Store?": {
+      "main": [
+        [
+          {
+            "node": "Start Store Paystack Checkout",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Store Buy Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Store Paystack Checkout": {
+      "main": [
+        [
+          {
+            "node": "Store Checkout Opened?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Checkout Opened?": {
+      "main": [
+        [
+          {
+            "node": "Save Store Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Store Buy Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Store Order": {
+      "main": [
+        [
+          {
+            "node": "Send Store Buyer to Paystack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner Links Socials": {
+      "main": [
+        [
+          {
+            "node": "Find Store to Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Store to Link": {
+      "main": [
+        [
+          {
+            "node": "Check Owner Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Owner Link": {
+      "main": [
+        [
+          {
+            "node": "Owner Link OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner Link OK?": {
+      "main": [
+        [
+          {
+            "node": "Create Social Profile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Bad Owner Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Social Profile": {
+      "main": [
+        [
+          {
+            "node": "Make Connect Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Connect Link": {
+      "main": [
+        [
+          {
+            "node": "Save Social Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Social Profile": {
+      "main": [
+        [
+          {
+            "node": "Send to Connect Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Day Market Shops": {
+      "main": [
+        [
+          {
+            "node": "Get Linked Shops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Linked Shops": {
+      "main": [
+        [
+          {
+            "node": "Get Upload Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Upload Profiles": {
+      "main": [
+        [
+          {
+            "node": "Get Shop Catalogue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Shop Catalogue": {
+      "main": [
+        [
+          {
+            "node": "Write Shop Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Shop Posts": {
+      "main": [
+        [
+          {
+            "node": "Post on Shop Socials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post on Shop Socials": {
+      "main": [
+        [
+          {
+            "node": "Mark Shop Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6ec9a428-072b-4bf7-8124-3bba05b6bcac",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "eb05c051-e3a1-4b3f-9f2e-2e800184ac13",
+      "name": "Link owner socials",
+      "nodeIds": [
+        "dc211266-984b-4183-9d42-77148ccd4bd7",
+        "0efad008-3d4b-438f-bc3d-67eb3608d469",
+        "e85d4e1c-2c30-4d3e-ae7b-5fab3f0727b4",
+        "5cdeee28-09d2-4c0d-a0ff-dac39361c358",
+        "4b35d1cf-b83c-4c38-9db4-ad2d1db2c1fa",
+        "36945402-29b5-49cb-81c5-b916d0f2384a",
+        "57f964f7-f244-4e7a-af2a-060ea0ab7b5d",
+        "fa38feb4-3fef-4a17-a7a8-975270216c99"
+      ],
+      "description": "Owner taps Link my socials: checks their private link, then opens a secure page to connect Instagram, Facebook, TikTok or X"
+    },
+    {
+      "id": "3e95df81-9618-48d7-b58d-c62298c587bc",
+      "name": "AI markets every shop",
+      "nodeIds": [
+        "64148c38-246a-4d0b-8229-d2f8c2df7f73",
+        "1e2f9b59-68e1-430c-b3db-e7727c5e7c6c",
+        "8bb54945-818e-45a8-86a9-742b39d77a14",
+        "e4d55c4a-5886-44f2-8bf0-4401c4b188bc",
+        "7f1a323a-dc90-40b1-89e3-691d9fdbd6a5",
+        "64628099-8db4-4b7a-ac11-c123ebf05b7c"
+      ],
+      "description": "Daily, posts one product from each linked shop on the owner’s own accounts with a caption and the shop link"
+    },
+    {
+      "id": "c1e6520d-cd6f-468a-913c-d82b1cb29554",
+      "name": "Set up new store",
+      "nodeIds": [
+        "5058013b-17b4-46e0-a998-228add4ca19b",
+        "a8a22067-a0ab-4f36-b17d-29657ec5f698",
+        "db3eacd9-d5ba-44c8-b19f-4631a9fff532",
+        "c9513aa6-e883-41ee-8456-d729e2f8f155",
+        "a1b3e970-9307-46bd-bab2-f55f8bac9fc6",
+        "c8b99f7e-2fe1-4806-b731-0c00f450be30"
+      ],
+      "description": "Gives each new tenant a unique store link, fills it with matching catalogue products and emails their private owner link"
+    },
+    {
+      "id": "cab0e8c5-5a6d-4125-9c56-72c2974b4806",
+      "name": "Show tenant storefront",
+      "nodeIds": [
+        "b735d794-1a9e-4b04-acfb-0ff89cece135",
+        "8f591a82-5fce-43ee-ba89-ff36ca1899c3",
+        "9b9cecc1-46c4-4142-a6df-bea34c84a292",
+        "85f19465-7f41-4b91-ae2e-71e86031aacd",
+        "a44f739a-6ec9-4cad-bc12-a8bbc4cbab3a",
+        "1dff9d53-3416-4b1e-bffe-5863c6de8156",
+        "138d5cc9-ff6c-4988-b5c1-ceafc778bd65",
+        "1f4dbade-788e-45f7-8f95-9e66629caae3"
+      ],
+      "description": "Public shop in the owner’s colours and currency; with the owner link it also shows sales, earnings and add/remove products"
+    },
+    {
+      "id": "dc242de2-062e-4565-8d81-b22e2319ca8b",
+      "name": "Take store payment",
+      "nodeIds": [
+        "18a8ff39-259c-43ee-8df7-58ae89de5bef",
+        "0b25298f-7f5f-4450-b46d-8a4f8407f4eb",
+        "bb401a9a-7a28-486e-a668-8a37d30352d5",
+        "4897fc50-0706-4405-bbf2-56f50124757b",
+        "a68dfeaf-b6ec-443b-adb7-39069a184f48",
+        "29425218-ed54-4b62-bb2b-6043095be56d",
+        "7425444f-1427-42f0-b648-2c1aaaf455a0",
+        "88eaf8eb-f597-464f-b64a-9d5f7819d17b",
+        "f36e6851-fcff-42c6-a229-b25fda40528a",
+        "e1788312-fcf6-47ca-a987-abf195c3f12d"
+      ],
+      "description": "Prices the item with the owner’s markup, opens checkout and logs the order so payment confirmation and shipping run as usual"
+    }
+  ],
+  "id": "kADRKPEokaNEWJSn",
+  "tags": []
+}

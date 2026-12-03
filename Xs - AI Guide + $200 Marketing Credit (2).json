@@ -1,0 +1,1646 @@
+{
+  "name": "Xs - AI Guide + $200 Marketing Credit",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "xs-guide.js",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6ad9bdeb-34b2-491b-9eaa-fbf5cf75d040",
+      "name": "Guide Script Requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a55bd396-a202-4b75-a010-8612bae68bfc"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "(function(){\nif(window.__xsg)return;window.__xsg=1;\nvar W='https://astersystem.app.n8n.cloud/webhook',F='https://astersystem.app.n8n.cloud/form';\nvar CREDIT=W+'/xscrowsure?p=credit';\nfunction el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}\nfunction txt(e){return String((e.getAttribute&&(e.getAttribute('data-help-name')||e.getAttribute('aria-label')))||e.innerText||e.value||e.placeholder||e.name||'').replace(/\\s+/g,' ').trim().slice(0,80);}\nfunction esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}\nvar css='.xsg-tab{position:fixed;right:0;top:42%;z-index:9998;background:#f97316;color:#fff;border:0;border-radius:10px 0 0 10px;padding:12px 8px;font:700 13px system-ui,sans-serif;writing-mode:vertical-rl;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}'+\n'.xsg-p{position:fixed;right:0;top:0;bottom:0;width:340px;max-width:92vw;z-index:9999;background:#fff;color:#111827;box-shadow:-6px 0 24px rgba(0,0,0,.18);display:none;flex-direction:column;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}'+\n'.xsg-p.on{display:flex}.xsg-h{background:#0d0d0d;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}.xsg-h b{color:#f97316}.xsg-h span{flex:1;font-weight:700}.xsg-h button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}'+\n'.xsg-b{padding:12px 14px;overflow:auto;flex:1}.xsg-sec{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-bottom:10px}.xsg-sec h4{margin:0 0 4px;font-size:14px}.xsg-sec p{margin:4px 0}'+\n'.xsg-now{border-color:#fdba74;background:#fff7ed}.xsg-promo{border-color:#86efac;background:#f0fdf4}.xsg-btn{display:inline-block;background:#f97316;color:#fff!important;border:0;border-radius:18px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;margin:4px 4px 0 0}.xsg-btn.alt{background:#111827}'+\n'.xsg-log{max-height:220px;overflow:auto;margin:6px 0}.xsg-log p{margin:5px 0;padding:7px 9px;border-radius:10px}.xsg-log .me{background:#111827;color:#fff;margin-left:30px}.xsg-log .ai{background:#fff;border:1px solid #e5e7eb;margin-right:20px}'+\n'.xsg-tt{position:fixed;z-index:10000;max-width:260px;background:#111827;color:#fff;border-radius:10px;padding:9px 11px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none;pointer-events:none}.xsg-tt b{display:block;color:#fdba74;margin-bottom:2px}.xsg-tt span{display:block}.xsg-tt em{display:block;margin-top:5px;color:#86efac;font-style:normal;font-weight:700}'+\n'.xsg-f{display:flex;gap:6px}.xsg-f input{flex:1;padding:9px;border:1px solid #d1d5db;border-radius:10px;font-size:14px}.xsg-q{display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#111827;color:#fff;font:700 11px system-ui,sans-serif;margin-left:5px;vertical-align:middle;cursor:help}'+\n'.xsg-hi{outline:3px solid #f97316!important;outline-offset:3px;border-radius:6px}.xsg-chips button{background:#fff;border:1px solid #fdba74;border-radius:14px;padding:5px 9px;margin:3px 3px 0 0;font-size:12px;cursor:pointer}'+\n'.xsg-ask{position:fixed;right:16px;bottom:16px;z-index:9997;background:#16a34a;color:#fff;border:0;border-radius:24px;padding:12px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}'+\n'@media(max-width:700px){.xsg-p{top:auto;height:70vh;width:100%;max-width:100%;border-radius:16px 16px 0 0}.xsg-tab{top:auto;bottom:80px}}';\nvar st=el('style');st.textContent=css;document.head.appendChild(st);\nvar path=location.pathname.split('/').pop()||'';var qs=new URLSearchParams(location.search);var p=qs.get('p')||'';\nvar PAGE=(function(){\n if(/xs-post/.test(path))return['Post an ad','Drop real photos of your item. The AI reads them and fills the title, category, details and a price guide. You check it, add your price and post. A person checks every ad before it goes live.','Next: after posting, do the 2-minute item check to earn the Item verified badge, then link your socials to unlock $200 of free AI marketing.'];\n if(/xs-store/.test(path))return['Your shop','A free shop under Xs. You pick products, set your markup and share your shop link. Xs delivers the orders and you keep your markup after the 7-day return window.','Next: tap Link my socials so Xs AI posts your products for you every day.'];\n if(/digitalhub/.test(path))return['DigitalHub','Buy and sell digital products: courses, code, templates and e-books. Sellers keep 90% of each sale.','Next: tap Sell to list your first digital product.'];\n if(/check/.test(path))return['Item check','Prove your item is real. Write the code on paper, take a live photo of the item next to it, and send it within 15 minutes.','Next: when it passes, your ad shows the Item verified badge.'];\n if(/diaspora/.test(path))return['Diaspora tracking','This is your private case page. It shows where your request stands and what happens next.','Next: we email you every time the status changes.'];\n var m={home:['Xs home','Find anything, from phones to property. Local sellers use real photos; Xs Shop items are delivered by us.','Next: search, pick a category, or post your own ad for free.'],\n marketplace:['Marketplace','Every live ad in one place. Use Filters & sort to narrow by price, condition, place and more.','Next: open any card to see photos, details and how to buy.'],\n search:['Search results','Items matching your words. Local sellers are listed first, then Xs Shop items we deliver.','Next: cannot find it? Tap Find it for me and we source it.'],\n listing:['Item page','Photos, details and price. Items sold by Xs can be paid online; for local sellers you message them and inspect before paying.','Next: tick the terms box and pay, or message the seller.'],\n dash:['My account','Your dashboard for every role: buying, selling, your shop, affiliate earnings, trades and help requests.','Next: post your first product and link your socials to unlock $200 of free AI marketing.'],\n signin:['Sign in','Enter your email and we send a 6-digit code. No password needed. Your account lasts for life.','Next: type the code from your email.'],\n credit:['Free $200 AI marketing','Every new member gets $200 of AI marketing credit. It unlocks after you post your first product and connect your social accounts.','Next: follow the 3 steps on this page.'],\n earn:['Earn with Xs','Share any Xs product with your link. You earn 10% when someone buys.','Next: tap Get my 10% link.'],\n tools:['Pricing & tools','Every Xs tool and what it costs. Most are free to start.','Next: pick a tool and tap its button.'],\n calc:['Profit calculator','Type your cost, price and ad spend. It shows your profit and the ad return you need to break even.','Next: try your own numbers.'],\n luxury:['2God','Our own brand for personalised gifts and custom pieces: names, engraving and gift boxes.','Next: tap a product, or send a custom request.'],\n diaspora:['Diaspora Connect','Living abroad? We buy, check and ship for you, or help with property back home.','Next: tap Start a case.'],\n commodities:['Global Commodities Desk','Bulk oil, gas, minerals and farm produce. We connect real buyers and sellers. Success fee only, never upfront.','Next: post your buy or sell request.'],\n gigs:['Gigs & services','Hire freelancers or offer your own service.','Next: search a skill or tap Start selling.'],\n verify:['Item check','How live-photo checks prove an item is real.','Next: sellers get a check link after posting.'],\n terms:['Terms & refunds','The rules for buying and selling on Xs, in plain words.','Next: questions? Ask Xs AI below.'],\n escrow:['Buyer protection','How your money and order are protected.','Next: questions? Ask Xs AI below.'],\n concierge:['Buy for me / Source from China','Tell us what you need from any country. We find the supplier, check it and ship it to you.','Next: send your request; you get a quote before you pay.']};\n if(/^cat-/.test(p))return['Category','Ads in this category. Use the chips and filters to narrow down. Local tab is real sellers; Xs Shop tab is items we deliver.','Next: open a card or post your own ad here.'];\n if(/^brand-/.test(p))return['Brand store','Products from this brand only.','Next: open a product to buy or message.'];\n return m[p]||m.home;\n})();\nvar TIPS=[\n [/show contact|whatsapp the seller|^call /i,'Contact the seller','Talk to the seller directly by phone or WhatsApp. Fastest way to buy. Meet in public and inspect before you pay.'],\n [/bank transfer|i have paid|^copy$/i,'Pay by bank transfer','Copy the account number, pay from your bank app with the item code as narration, then tap I have paid. We match it and send your receipt.'],\n [/open my free store|my free store|in 60 seconds/i,'Free store in 60 seconds','Your own shop, already full of products we deliver. No rent, no stock. You set your profit and share your link.',W+'/xs-store'],\n [/how it works|start here|in business now/i,'Start here','The 4 steps to your first sale in 24 hours, plus ready-made WhatsApp statuses to copy.',W+'/xscrowsure?p=business'],\n [/^menu$|menu/i,'Menu','All sections, categories, your account and your country. Tap outside to close.'],\n [/\\$200|free (ai )?marketing|marketing credit/i,'Free $200 AI marketing','Post your first product, connect your socials, and Xs AI posts your products for you, free, until the $200 credit is used.',CREDIT],\n [/let ai fill|ai fill/i,'Let AI fill my ad','The AI looks at your photos and writes the ad for you. You can change anything before posting.'],\n [/fill it myself/i,'Fill it myself','Skip the AI and type the ad yourself.'],\n [/post (an|my|another) ad|create listing|post on xs|^sell$|start selling/i,'Post an ad','Free. Drop real photos, the AI writes the ad, it goes live at once, buyers call or WhatsApp you, and Xs AI markets it on social media.',W+'/xs-post'],\n [/drag and drop|take a photo/i,'Add photos','Use real photos of your own item. Stock photos get rejected.'],\n [/pay with crypto|buy now|buy online|checkout|place order/i,'Pay','You pay through our checkout with crypto (USDT, BTC, ETH). You get a reference and an email receipt. Full refund if we cannot deliver.'],\n [/accept the terms|i agree|terms/i,'Terms','Read the short rules. Ticking the box is required before you pay.',W+'/xscrowsure?p=terms'],\n [/message (the )?seller|message us|send message|contact/i,'Message','Sends your message to the seller by email. Meet in public and inspect before paying a local seller.'],\n [/sign in|email me a sign-in code|my account|sign out|log ?in/i,'Your account','Sign in with your email and a one-time code. Your dashboard shows everything you buy, sell and earn.'],\n [/filters|show results|clear all|sort/i,'Filters & sort','Narrow results by price, condition, place, time posted and more. Clear all starts again.'],\n [/search/i,'Search','Type what you want. We match each word and show close matches too.'],\n [/region|country|currency|worldwide/i,'Region & currency','Pick your country. You see goods near you first and every price in your money. The currency changes by itself.'],\n [/link my socials|connect.*(social|upload)|add or change accounts/i,'Link your socials','Connect Instagram, Facebook, TikTok or X so Xs AI can post your products. This unlocks your free $200 marketing.',CREDIT],\n [/open (your |my )?(own |free )?(store|shop)|manage my store|store front|my store/i,'Your free shop','Open a free shop in 2 minutes. Pick products, set your markup, share your link. We deliver.',F+'/xs-open-store'],\n [/get my 10%|earn|affiliate|share and earn|join free/i,'Earn 10%','Get your own link. When someone buys through it, you earn 10% of the price.',F+'/xs-affiliate-join'],\n [/share on whatsapp|share/i,'Share','Share this item. Your link is tracked so you can earn on sales.'],\n [/request an item|find it for me|tell us|we source/i,'Request an item','Tell us what you want and your budget. We search sellers and suppliers and email you matches.',F+'/xs-want'],\n [/item check|prove it|verified|photo check/i,'Item check','A 2-minute live photo check that proves your item is real. Passing gives you the Item verified badge.'],\n [/start a case|diaspora/i,'Diaspora Connect','We buy, check and ship goods for you abroad, or help with property back home.',F+'/xscrowsure-diaspora'],\n [/2god|personalis|custom request/i,'2God custom','Order personalised gifts: names, engraving, monograms and gift boxes.',F+'/2g-luxury-request'],\n [/commodit|post a trade|trade desk/i,'Trade desk','Bulk oil, gas, minerals and agro. Success fee only, never upfront.',F+'/xs-commodities'],\n [/buy for me|concierge|source from china|sourcing agent/i,'Buy for me','We source goods from China or any country, check them and ship to you. You get a quote first.',F+'/xs-concierge'],\n [/digital|creator|sell digital/i,'Digital products','Sell courses, code, templates and e-books. You keep 90%.'],\n [/calculator|profit/i,'Profit calculator','Shows your profit after costs and ads before you spend a penny.'],\n [/help desk|ask/i,'Ask Xs AI','Ask anything. For order problems give your order reference and a person reviews it.'],\n [/book|hire/i,'Book this','Starts the request. Paid tools are paid first; you get a receipt.'],\n [/approve/i,'Approve','Makes the ad live on the site.'],\n [/upload|choose file/i,'Upload','Pick a file from your phone or computer.'],\n [/submit|send|continue|next|save|publish/i,'Send','Sends this form. You get a confirmation on screen and usually by email.']\n];\nfunction tipFor(e){var s=txt(e);if(!s)return null;for(var i=0;i<TIPS.length;i++){if(TIPS[i][0].test(s))return{name:TIPS[i][1],tip:TIPS[i][2],link:TIPS[i][3],label:s,rank:i};}\n var tag=(e.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea')return{name:s,tip:'Type here. '+(e.required?'This one is required.':'This one is optional.'),label:s,rank:99};\n if(tag==='select')return{name:s||'Choose',tip:'Pick one option from the list.',label:s,rank:99};\n if(tag==='a'&&e.href&&e.href.indexOf('#')<0)return{name:s,tip:'Opens: '+s+'.',label:s,rank:99};\n if(tag==='button')return{name:s,tip:'Tap to '+s.toLowerCase()+'.',label:s,rank:99};return null;}\nvar tab=el('button','xsg-tab','Guide');tab.type='button';\nvar pn=el('div','xsg-p');\npn.innerHTML='<div class=\"xsg-h\"><b>Xs</b><span>Guide &amp; AI help</span><button type=\"button\" aria-label=\"Close\" id=\"xsgx\">&times;</button></div><div class=\"xsg-b\">'+\n '<div class=\"xsg-sec\"><h4>'+esc(PAGE[0])+'</h4><p>'+esc(PAGE[1])+'</p><p><b>'+esc(PAGE[2])+'</b></p><button class=\"xsg-btn alt\" type=\"button\" id=\"xsgt\">Show me around</button></div>'+\n '<div class=\"xsg-sec xsg-now\" id=\"xsgn\"><h4>Point at any button</h4><p>Hover over or tap any button, link or box and I explain what it does here.</p></div>'+\n '<div class=\"xsg-sec\"><h4>Ask Xs AI</h4><div class=\"xsg-chips\" id=\"xsgc\"></div><div class=\"xsg-log\" id=\"xsgl\"><p class=\"ai\">Hi! I can help with buying, selling, your shop, payments, delivery or your free marketing credit.</p></div><form class=\"xsg-f\" id=\"xsgf\"><input id=\"xsgi\" placeholder=\"Type your question\" autocomplete=\"off\"><button class=\"xsg-btn\" type=\"submit\">Send</button></form></div>'+\n '<div class=\"xsg-sec xsg-promo\"><h4>New here? $200 free AI marketing</h4><p>Post your first product and connect your socials. Xs AI then markets it for you, free.</p><a class=\"xsg-btn\" href=\"'+CREDIT+'\">See how</a></div></div>';\nvar ask=el('button','xsg-ask','Ask Xs AI');ask.type='button';\nfunction open(){pn.classList.add('on');tab.style.display='none';ask.style.display='none';try{localStorage.setItem('xsg_seen','1');}catch(e){}}\nfunction close(){pn.classList.remove('on');tab.style.display='';ask.style.display='';}\nfunction mount(){\n var old=document.querySelector('a.chat');if(old)old.style.display='none';var hd=document.getElementById('hd');if(hd)hd.style.display='none';\n document.body.appendChild(tab);document.body.appendChild(ask);document.body.appendChild(pn);\n tab.onclick=open;ask.onclick=function(){open();setTimeout(function(){var i=document.getElementById('xsgi');if(i)i.focus();},50);};\n document.getElementById('xsgx').onclick=close;\n document.getElementById('xsgt').onclick=tour;\n var chips=['How do I post an ad?','How do I pay?','How do I get the $200 credit?','Where is my order?','How do I open a shop?'];\n var c=document.getElementById('xsgc');chips.forEach(function(q){var b=el('button',null,esc(q));b.type='button';b.onclick=function(){send(q);};c.appendChild(b);});\n document.getElementById('xsgf').onsubmit=function(e){e.preventDefault();var i=document.getElementById('xsgi');var m=i.value.trim();if(m){i.value='';send(m);}return false;};\n badges();\n document.addEventListener('mouseover',onPoint,true);document.addEventListener('focusin',onPoint,true);document.addEventListener('touchstart',onPoint,{capture:true,passive:true});\n try{if(!localStorage.getItem('xsg_seen')&&window.innerWidth>1100)open();}catch(e){}\n window.xsgOpen=open;window.xsgAsk=function(q){open();if(q)send(q);};\n}\nvar hist=[];\nfunction line(c,t){var l=document.getElementById('xsgl');var e=el('p',c);e.textContent=t;l.appendChild(e);l.scrollTop=l.scrollHeight;return e;}\nfunction send(m){line('me',m);var w=line('ai','...');fetch(W+'/xscrowsure-help',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,history:hist.slice(-6),page:location.href,page_name:PAGE[0]})}).then(function(r){return r.json();}).then(function(j){w.textContent=(j&&j.reply)||'Sorry, please try again.';hist.push({q:m,a:(j&&j.reply)||''});}).catch(function(){w.textContent='Xs AI is busy. Please try again in a minute.';});}\nvar CTL='a.btn,button,.btn,input[type=submit],select,input:not([type=hidden]),textarea,a.card,a[href]';\nfunction inUI(e){return pn.contains(e)||e===tab||e===ask;}\nfunction show(t){if(!t)return;var n=document.getElementById('xsgn');n.innerHTML='<h4>'+esc(t.name)+'</h4><p>'+esc(t.tip)+'</p>'+(t.link?'<a class=\"xsg-btn\" href=\"'+t.link+'\">Go</a>':'')+'<button class=\"xsg-btn alt\" type=\"button\" id=\"xsga\">Ask AI about this</button>';var a=document.getElementById('xsga');a.onclick=function(){send('What does \"'+t.label+'\" do on the '+PAGE[0]+' page, and what should I do next?');};}\nvar last=null;\nfunction onPoint(ev){var e=ev.target&&ev.target.closest?ev.target.closest(CTL):null;if(!e||inUI(e)||e===last)return;last=e;var t=e.__xsgt||tipFor(e);if(t){e.__xsgt=t;show(t);ttShow(e,t);}}\nvar tt=null;function ttShow(e,t){try{if(window.innerWidth<700||!e.getBoundingClientRect)return;if(!tt){tt=el('div','xsg-tt');document.body.appendChild(tt);}tt.innerHTML='<b>'+esc(t.name)+'</b><span>'+esc(t.tip)+'</span><em>'+(t.link?'Click to start now':'Need more? Open Guide and ask Xs AI')+'</em>';var r=e.getBoundingClientRect();var x=r.right+10;if(x+275>window.innerWidth)x=r.left-280;if(x<8)x=8;var y=r.top;if(y>window.innerHeight-150)y=window.innerHeight-150;if(y<8)y=8;tt.style.left=x+'px';tt.style.top=y+'px';tt.style.display='block';}catch(_){}}\nfunction ttHide(){if(tt)tt.style.display='none';}\ndocument.addEventListener('mouseout',function(ev){var e=ev.target&&ev.target.closest?ev.target.closest(CTL):null;if(e&&e===last&&!(ev.relatedTarget&&e.contains(ev.relatedTarget))){ttHide();last=null;}},true);\nwindow.addEventListener('scroll',ttHide,{passive:true});\nfunction badges(){var n=0;var list=document.querySelectorAll('a.btn,button,.btn,input[type=submit]');for(var i=0;i<list.length&&n<40;i++){var e=list[i];if(inUI(e)||e.querySelector('.xsg-q'))continue;var t=tipFor(e);if(!t||t.rank>=99||e.offsetParent===null)continue;e.__xsgt=t;var q=el('span','xsg-q','?');q.title=t.tip;q.setAttribute('aria-label','What is this?');(function(t){q.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();open();show(t);},true);})(t);if(e.tagName==='INPUT')continue;e.appendChild(q);n++;}}\nfunction tour(){var seen={},steps=[];var list=document.querySelectorAll(CTL);for(var i=0;i<list.length;i++){var e=list[i];if(inUI(e)||e.offsetParent===null)continue;var t=tipFor(e);if(!t||t.rank>=99||seen[t.name])continue;seen[t.name]=1;steps.push([e,t]);}\n steps.sort(function(a,b){return a[1].rank-b[1].rank;});steps=steps.slice(0,7);if(!steps.length){show({name:'Nothing to show',tip:'This page has no main buttons. Ask Xs AI below.'});return;}var k=0;\n function go(){document.querySelectorAll('.xsg-hi').forEach(function(x){x.classList.remove('xsg-hi');});if(k>=steps.length){show({name:'That is the tour',tip:'Point at anything else, or ask Xs AI below.'});return;}var s=steps[k];s[0].classList.add('xsg-hi');try{s[0].scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}\n  var n=document.getElementById('xsgn');n.innerHTML='<h4>Step '+(k+1)+' of '+steps.length+': '+esc(s[1].name)+'</h4><p>'+esc(s[1].tip)+'</p><button class=\"xsg-btn\" type=\"button\" id=\"xsgnx\">'+(k+1<steps.length?'Next':'Done')+'</button>';document.getElementById('xsgnx').onclick=function(){k++;go();};}\n go();}\nif(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();\n})();\n",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/javascript; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=3600"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7ad235ba-8687-42dd-b936-9130794ebee8",
+      "name": "Send Guide Script",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-connect-upload",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "2455676b-6c58-4ac6-ae61-191b7f415eea",
+      "name": "Upload Key Sent",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "622f88e2-741c-477b-baa8-73189b4467bb"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0miSNqHt4rLO2SCF",
+          "cachedResultName": "xs_accounts"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ (function(){ var c = ''; try { c = String($('Upload Key Sent').first().json.headers.cookie || ''); } catch (e) { c = ''; } var m = c.split(';').map(function(s){ return s.trim(); }).find(function(s){ return s.indexOf('xs_session=') === 0; }); if (!m) return '~none~'; try { return decodeURIComponent(m.slice(11)).split('|')[0].toLowerCase() || '~none~'; } catch (e) { return '~none~'; } })() }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ead2c73b-90af-49a6-b22b-9b9d062fb44d",
+      "name": "Get Account by Cookie",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Upload Key Sent').first().json;\nconst acc = $input.first().json || {};\nconst ck = String((req.headers || {}).cookie || '');\nconst m = ck.split(';').map(s => s.trim()).find(s => s.indexOf('xs_session=') === 0);\nlet ok = false, email = '';\nif (m && acc.email) {\n  try {\n    const sv = decodeURIComponent(m.slice(11)).split('|');\n    if (String(sv[0]).toLowerCase() === String(acc.email).toLowerCase() && sv[1] && String(acc.sessions || '').split(',').indexOf(sv[1]) >= 0) { ok = true; email = String(acc.email).toLowerCase(); }\n  } catch (e) { ok = false; }\n}\nconst b = req.body || {};\nconst key = String(b.upload_key || '').trim();\nconst user = String(b.upload_user || '').trim().slice(0, 60);\nlet msg = '';\nif (!ok) msg = 'Please sign in first, then connect your Upload-Post key.';\nelse if (!/^[A-Za-z0-9._\\-]{20,800}$/.test(key)) msg = 'That key does not look right. Copy it again from app.upload-post.com/api-keys.';\nreturn [{ json: { ok: ok && !msg, msg, email, key, user, back: 'https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=credit' } }];"
+      },
+      "id": "14cd3210-9d69-4219-a22b-8143f7f9487f",
+      "name": "Check Session and Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c364d08d-f121-4cc5-b3a5-0f0d71fb7a2c",
+      "name": "Signed In and Key Looks Right?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Apikey {{ $json.key }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "b487c264-fa5a-4481-ac8f-4681a80a944c",
+      "name": "Check Upload-Post Key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        400
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Check Session and Key').first().json;\nconst r = $input.first().json || {};\nconst code = Number(r.statusCode || 0);\nlet body = r.body || {};\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nconst profiles = Array.isArray(body.profiles) ? body.profiles : [];\nconst OKP = ['instagram', 'facebook', 'x', 'threads', 'linkedin', 'tiktok', 'bluesky'];\nconst linked = p => { const sa = (p && p.social_accounts) || {}; return Object.keys(sa).filter(k => OKP.indexOf(k) >= 0 && sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required); };\nlet prof = c.user ? profiles.find(p => String(p.username).toLowerCase() === c.user.toLowerCase()) : null;\nif (!prof) prof = profiles.slice().sort((a, b) => linked(b).length - linked(a).length)[0];\nlet msg = '', plats = [];\nif (code === 401 || code === 403) msg = 'Upload-Post did not accept that key. Make a new key at app.upload-post.com/api-keys and paste it again.';\nelse if (code < 200 || code >= 300) msg = 'Could not reach Upload-Post just now. Please try again in a minute.';\nelse if (!prof) msg = 'Your key works, but you have no profile yet. In Upload-Post open Manage Users, create a profile and connect your socials, then try again.';\nelse { plats = linked(prof); if (!plats.length) msg = 'Your key works, but profile ' + prof.username + ' has no social account connected. Connect Instagram, Facebook, X or TikTok in Manage Users, then try again.'; }\nreturn [{ json: { ok: !msg, msg: msg || ('Connected: ' + plats.join(', ') + ' on profile ' + prof.username + '. Your AI marketing starts within 3 hours of your first live product.'), email: c.email, key: c.key, user: prof ? prof.username : '', platforms: plats.join(','), back: c.back } }];"
+      },
+      "id": "b8784056-1828-4336-97de-775ea18edb3f",
+      "name": "Read Linked Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "154a5922-6665-4fc4-94d8-a3c808e33d6e",
+      "name": "Accounts Linked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0miSNqHt4rLO2SCF",
+          "cachedResultName": "xs_accounts"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "upload_key": "={{ $json.key }}",
+            "upload_user": "={{ $json.user }}",
+            "upload_platforms": "={{ $json.platforms }}",
+            "upload_status": "connected"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "upload_key",
+              "displayName": "upload_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "upload_user",
+              "displayName": "upload_user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "upload_platforms",
+              "displayName": "upload_platforms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "upload_status",
+              "displayName": "upload_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e3574fde-1313-4caf-88b2-f8f400323772",
+      "name": "Save Upload Link",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ '<!doctype html><meta http-equiv=\"refresh\" content=\"0;url=' + $('Read Linked Accounts').first().json.back + '&msg=' + encodeURIComponent($('Read Linked Accounts').first().json.msg) + '\">Redirecting...' }}",
+        "options": {
+          "responseCode": 303,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Location",
+                "value": "={{ $('Read Linked Accounts').first().json.back + '&msg=' + encodeURIComponent($('Read Linked Accounts').first().json.msg) }}"
+              },
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b7b03ef5-2c27-49a3-8dbd-6720e890f0a3",
+      "name": "Show Connected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1840,
+        352
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ '<!doctype html><meta http-equiv=\"refresh\" content=\"0;url=' + $json.back + '&msg=' + encodeURIComponent($json.msg) + '\">Redirecting...' }}",
+        "options": {
+          "responseCode": 303,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Location",
+                "value": "={{ $json.back + '&msg=' + encodeURIComponent($json.msg) }}"
+              },
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "644c51b0-2b6b-4cf0-a080-436be2d20844",
+      "name": "Show Connect Problem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1616,
+        576
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "35 */3 * * *"
+            }
+          ]
+        }
+      },
+      "id": "5225d310-e62b-4937-a995-23da9b2ce403",
+      "name": "Every 3 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0miSNqHt4rLO2SCF",
+          "cachedResultName": "xs_accounts"
+        },
+        "returnAll": true
+      },
+      "id": "8031154a-ff4c-44cd-8275-4d73bd031362",
+      "name": "Get All Accounts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        672
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "returnAll": true
+      },
+      "id": "af076321-5b92-4934-808d-191504b6e3c4",
+      "name": "Get All Listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        672
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "social_status",
+              "keyValue": "linked"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "d2a07591-0aaa-4b1e-aa3e-1dbc3580f7e2",
+      "name": "Get Linked Shops",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        672
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "49cd6b5a-4510-4cb2-818f-2f287a593fad",
+      "name": "Get Our Upload Profiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        944,
+        672
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = n => { try { return $(n).all().map(i => i.json).filter(r => r && Object.keys(r).length); } catch (e) { return []; } };\nconst A = rows('Get All Accounts'), L = rows('Get All Listings'), S = rows('Get Linked Shops');\nlet up = {}; try { up = $('Get Our Upload Profiles').first().json || {}; } catch (e) { up = {}; }\nconst profiles = Array.isArray(up.profiles) ? up.profiles : [];\nconst POSTP = ['instagram', 'facebook', 'x', 'threads', 'linkedin', 'tiktok', 'bluesky'];\nconst linked = p => { const sa = (p && p.social_accounts) || {}; return Object.keys(sa).filter(k => POSTP.indexOf(k) >= 0 && sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required); };\nconst lc = v => String(v || '').trim().toLowerCase();\nconst now = new Date(); const today = now.toISOString().slice(0, 10); const day = Math.floor(Date.now() / 86400000);\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst COST = 2, CREDIT = 200;\nconst btn = (h, t) => '<a href=\"' + h + '\" style=\"display:inline-block;background:#f97316;color:#fff;padding:11px 18px;border-radius:22px;text-decoration:none;font-weight:700\">' + t + '</a>';\nconst wrap = (inner) => '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111827\"><div style=\"background:#0d0d0d;color:#fff;padding:14px 18px;border-radius:12px 12px 0 0\"><b style=\"color:#f97316\">Xs</b> by Xscrowsure <span style=\"color:#fdba74;font-size:12px\">You\\'re in business now.</span></div><div style=\"border:1px solid #e5e7eb;border-top:0;padding:18px;border-radius:0 0 12px 12px\">' + inner + '<p style=\"color:#6b7280;font-size:12px\">The $200 is marketing credit used for Xs AI posts of your own products (about $2 per daily post). It is not cash and cannot be withdrawn.</p></div></div>';\nconst out = [];\nfor (const a of A) {\n  const em = lc(a.email);\n  if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(em) || a.status === 'blocked') continue;\n  const mine = L.filter(l => lc(l.seller_email) === em && l.status !== 'rejected');\n  const live = mine.filter(l => l.status === 'live' && (/^https?:/.test(String(l.image_url || '')) || l.photo_data));\n  let via = '', plats = [], user = '', key = '';\n  if (a.upload_status === 'connected' && a.upload_key && a.upload_user) { via = 'own'; user = a.upload_user; key = a.upload_key; plats = String(a.upload_platforms || '').split(',').filter(p => POSTP.indexOf(p) >= 0); }\n  if (!plats.length) {\n    const st = S.find(s => lc(s.owner_email) === em && s.social_status === 'linked' && s.social_profile);\n    const pr = st && profiles.find(p => p.username === st.social_profile);\n    if (pr) { via = 'xs'; user = pr.username; key = ''; plats = linked(pr); }\n  }\n  const status = String(a.promo_status || '');\n  const used = Number(a.promo_used_usd || 0);\n  const credit = Number(a.promo_credit_usd || 0) || CREDIT;\n  const name = String(a.full_name || '').split(' ')[0] || 'there';\n  const set = { promo_status: status || 'locked', promo_credit_usd: credit, promo_used_usd: used, promo_unlocked_at: String(a.promo_unlocked_at || '') };\n  const base = { email: em, name, via, user, platforms: plats.join(','), used, credit };\n  const steps = '<ol><li><b>Post your first product</b> (free, the AI writes the ad from your photos). ' + (mine.length ? 'Done.' : '') + '</li><li><b>Connect your social accounts</b> with Upload-Post. Our page shows every step. ' + (plats.length ? 'Done.' : '') + '</li><li><b>Relax.</b> Xs AI writes and posts one fresh post for your product every day until the $200 is used.</li></ol>';\n  if (!status) {\n    out.push({ json: Object.assign({}, base, { action: 'welcome', set, subject: name + ', you have $200 of free AI marketing waiting', html: wrap('<h2>$200 of free AI marketing is yours</h2><p>Hi ' + name + ', welcome to Xs. Finish these steps and our AI starts marketing your products for you, free.</p>' + steps + '<p>' + btn(W + '/xs-post', 'Post my first product') + ' &nbsp; ' + btn(W + '/xscrowsure?p=credit', 'Connect my socials') + '</p>') }) });\n    continue;\n  }\n  if (status === 'locked' && mine.length && plats.length) {\n    set.promo_status = 'active'; set.promo_unlocked_at = now.toISOString();\n    out.push({ json: Object.assign({}, base, { action: 'unlock', set, subject: 'Your $200 AI marketing is live, ' + name, html: wrap('<h2>Your $200 AI marketing is switched on</h2><p>Your product is posted and your accounts (' + plats.join(', ') + ') are connected. Xs AI now writes and posts one fresh post for your products every day.</p><p>See your balance any time on your dashboard.</p><p>' + btn(W + '/xscrowsure?p=credit', 'See my credit') + '</p>') }) });\n    continue;\n  }\n  if (status === 'active') {\n    if (used + COST > credit) {\n      set.promo_status = 'used_up';\n      out.push({ json: Object.assign({}, base, { action: 'usedup', set, subject: 'You used your $200 of AI marketing', html: wrap('<h2>Your free credit is used up</h2><p>Xs AI made ' + Math.round(used / COST) + ' posts for you. Keep the posts coming from $50 a month, or market your products yourself with the share buttons.</p><p>' + btn(W + '/xscrowsure?p=tools', 'See marketing plans') + '</p>') }) });\n      continue;\n    }\n    if (String(a.promo_last_post || '').slice(0, 10) === today || !plats.length || !live.length) continue;\n    const it = live[day % live.length];\n    const photo = /^https?:/.test(String(it.image_url || '')) ? it.image_url : W + '/xscrowsure-img?code=' + encodeURIComponent(it.listing_code);\n    out.push({ json: Object.assign({}, base, { action: 'post', key, listing_code: it.listing_code, title: String(it.title || '').slice(0, 120), description: String(it.description || '').slice(0, 500), price: it.price, currency: it.currency || '', location: it.location || '', photo, link: W + '/xscrowsure?p=listing&code=' + encodeURIComponent(it.listing_code) + '&src=promo', today }) });\n  }\n}\nreturn out;"
+      },
+      "id": "207fb266-a160-46b7-a192-c6c96686f3ad",
+      "name": "Plan Credit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "^(welcome|unlock|usedup)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Send email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "post",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Post today"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "19a47132-75f4-462b-8210-692bf739247c",
+      "name": "Route by Step",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1392,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "bccList": "astermarketingmedia@gmail.com",
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "2fc37e33-2df4-413a-ad07-4d31e45a0c96",
+      "name": "Email Member About Credit",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        576
+      ],
+      "webhookId": "65204c2b-d4e1-40a9-95ea-00f8181c2b36",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0miSNqHt4rLO2SCF",
+          "cachedResultName": "xs_accounts"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Plan Credit').item.json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "promo_status": "={{ $('Plan Credit').item.json.set.promo_status }}",
+            "promo_credit_usd": "={{ $('Plan Credit').item.json.set.promo_credit_usd }}",
+            "promo_used_usd": "={{ $('Plan Credit').item.json.set.promo_used_usd }}",
+            "promo_unlocked_at": "={{ $('Plan Credit').item.json.set.promo_unlocked_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "promo_status",
+              "displayName": "promo_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "promo_credit_usd",
+              "displayName": "promo_credit_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "promo_used_usd",
+              "displayName": "promo_used_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "promo_unlocked_at",
+              "displayName": "promo_unlocked_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ba415a2-ea69-45d4-8c1d-f7f7077064ce",
+      "name": "Save Credit Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=PRODUCT: {{ $json.title }}\nDETAILS: {{ $json.description }}\nPRICE: {{ $json.price }} {{ $json.currency }}\nLOCATION: {{ $json.location }}\nLINK: {{ $json.link }}\nPOSTING TO: {{ $json.platforms }}\nDAY: {{ $json.today }}\nReturn JSON only."
+            }
+          ]
+        },
+        "options": {
+          "system": "You write social posts that sell, for small sellers on Xs by Xscrowsure. Write like a real person, warm and a little playful, never like an advert. First line must stop the scroll. Say what the product does for the buyer, give the real price, and end with the link. Never invent reviews, discounts, scarcity, medical claims or brand origin. Under 600 characters, 4-8 relevant hashtags including #XsByXscrowsure. Also write x_caption under 230 characters with the link. Change the angle every day. Return ONLY {\"caption\":\"\",\"x_caption\":\"\"}",
+          "maxTokens": 900
+        }
+      },
+      "id": "579730b0-1385-4d59-9b3f-96bb28ba85b0",
+      "name": "Write Caption",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        800,
+        864
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  let s = {};\n  try { s = $('Plan Credit').itemMatching(i).json || {}; } catch (e) { s = {}; }\n  if (s.action !== 'post') { const posts = $('Plan Credit').all().filter(x => x.json.action === 'post'); s = (posts[i] || {}).json || {}; }\n  let cap = '', xcap = '';\n  try {\n    const r = items[i].json || {};\n    const t = Array.isArray(r.content) && r.content[0] ? String(r.content[0].text || '') : String(r.text || '');\n    const m = t.match(/\\{[\\s\\S]*\\}/);\n    const o = m ? JSON.parse(m[0]) : {};\n    cap = String(o.caption || ''); xcap = String(o.x_caption || '');\n  } catch (e) { cap = ''; }\n  const price = s.price ? (s.price + ' ' + s.currency).trim() : '';\n  if (!cap) cap = String(s.title || 'New in') + (price ? ' for ' + price : '') + '. ' + String(s.description || '').split('.')[0].slice(0, 160) + '.\\nSee it here: ' + s.link + '\\n#XsByXscrowsure #shopping';\n  if (cap.indexOf(s.link) < 0) cap += '\\n' + s.link;\n  if (!xcap) xcap = cap.slice(0, 230);\n  if (xcap.indexOf(s.link) < 0) xcap = xcap.slice(0, 250 - s.link.length) + ' ' + s.link;\n  const plats = String(s.platforms || '').split(',').filter(Boolean);\n  for (const pl of plats) {\n    out.push({ json: { email: s.email, via: s.via, user: s.user, key: s.key || '', platform: pl, title: pl === 'x' || pl === 'bluesky' ? xcap.slice(0, 280) : cap.slice(0, 2000), description: cap.slice(0, 2000), photo: s.photo, listing_code: s.listing_code, product: String(s.title || '').slice(0, 80), used: s.used, credit: s.credit, today: s.today, caption: cap.slice(0, 1000) } });\n  }\n}\nreturn out;"
+      },
+      "id": "7bbb81ef-5392-41a9-832c-d536f9871b59",
+      "name": "Build Post Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.via }}",
+              "rightValue": "own",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "813f31ec-83c4-4228-8c3b-c7008948f95b",
+      "name": "Own Upload-Post Key?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1376,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_photos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Apikey {{ $json.key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "photos[]",
+              "value": "={{ $json.photo }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "507abad7-9fc9-4b08-bffa-ee559883bab0",
+      "name": "Post with Their Key",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        768
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const g = {};\nconst inp = $input.all();\nlet src = [];\ntry { src = $('Build Post Items').all(); } catch (e) { src = []; }\nfor (let i = 0; i < inp.length; i++) {\n  const r = inp[i].json || {};\n  let s = {};\n  try { s = $('Build Post Items').itemMatching(i).json; } catch (e) { s = {}; }\n  if (!s.email) { const pi = inp[i].pairedItem; const idx = pi && typeof pi.item === 'number' ? pi.item : i; s = (src[idx] || {}).json || {}; }\n  if (!s.email) continue;\n  const k = s.email;\n  g[k] = g[k] || { email: s.email, listing_code: s.listing_code, product: s.product, via: s.via, caption: s.caption, used: Number(s.used || 0), today: s.today, ok: [], bad: [], req: [] };\n  const okp = r.success === true || (r.results && Object.keys(r.results).some(x => r.results[x] && r.results[x].success));\n  if (okp) g[k].ok.push(s.platform); else g[k].bad.push(s.platform + ': ' + String(r.error || r.message || 'failed').slice(0, 120));\n  if (r.request_id) g[k].req.push(r.request_id);\n}\nreturn Object.values(g).map(x => {\n  const cost = x.ok.length ? 2 : 0;\n  return { json: { post_code: 'PRM-' + Date.now().toString(36).toUpperCase() + '-' + x.email.slice(0, 3).toUpperCase(), email: x.email, listing_code: x.listing_code, product: x.product, platforms: x.ok.join(','), via: x.via, caption: x.caption, request_id: x.req.join(','), cost_usd: cost, result: x.ok.length ? ('posted' + (x.bad.length ? '; failed ' + x.bad.join(' | ') : '')) : ('failed ' + x.bad.join(' | ')), posted_at: new Date().toISOString(), new_used: x.used + cost, today: x.today } };\n});"
+      },
+      "id": "1b024741-4364-4e1e-a5e6-4ba8652b6268",
+      "name": "Tally Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vxBAVcVaF9ZmxwkA",
+          "cachedResultName": "xs_promo_posts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "post_code": "={{ $json.post_code }}",
+            "email": "={{ $json.email }}",
+            "listing_code": "={{ $json.listing_code }}",
+            "product": "={{ $json.product }}",
+            "platforms": "={{ $json.platforms }}",
+            "via": "={{ $json.via }}",
+            "caption": "={{ $json.caption }}",
+            "request_id": "={{ $json.request_id }}",
+            "cost_usd": "={{ $json.cost_usd }}",
+            "result": "={{ $json.result }}",
+            "posted_at": "={{ $json.posted_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ce874ca2-844f-403a-a5ac-0d24bc6c04f4",
+      "name": "Log Promo Post",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2048,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "0miSNqHt4rLO2SCF",
+          "cachedResultName": "xs_accounts"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Tally Posts').item.json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "promo_used_usd": "={{ $('Tally Posts').item.json.new_used }}",
+            "promo_last_post": "={{ $('Tally Posts').item.json.today }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "promo_used_usd",
+              "displayName": "promo_used_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "promo_last_post",
+              "displayName": "promo_last_post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bec4a642-a1ef-4c9f-a1ca-31b58e181d08",
+      "name": "Save Credit Used",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2272,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "photos[]",
+              "value": "={{ $json.photo }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "9a5bffc4-20d8-4484-be7a-a209864e9768",
+      "name": "Post with Xs Account",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        960
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/2 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "47d35869-0cf7-4b3a-9ba0-ca6a4b9f09e5",
+      "name": "Translate the Site",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1152
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst L = [['ja', 'Japanese', 'JP'], ['pt', 'Brazilian Portuguese', 'BR'], ['fr', 'French', 'EU'], ['es', 'Spanish', 'US'], ['ar', 'Arabic', 'AE'], ['de', 'German', 'EU'], ['hi', 'Hindi', 'IN'], ['zh', 'Simplified Chinese', 'SG'], ['sw', 'Swahili', 'KE']];\nconst PAGES = ['home', 'livemarket', 'marketplace', 'cat-fashion', 'cat-fashion&who=Women', 'cat-fashion&who=Men', 'cat-electronics', 'cat-phones', 'cat-home', 'cat-health', 'cat-kids', 'cat-vehicles', 'cat-sports', 'luxury', 'digital', 'brand-derbyshire', 'business', 'stores', 'earn', 'credit', 'promote', 'gigs', 'tools', 'dash', 'terms', 'search&q=phone'];\nconst i = Number(s.t || 0); s.t = i + 1;\nconst lg = L[i % L.length];\nconst start = (Math.floor(i / L.length) * 3) % PAGES.length;\nconst out = [];\nfor (let k = 0; k < 3; k++) {\n  const p = PAGES[(start + k) % PAGES.length];\n  // English page for this language's main country, plus the worldwide view now and then\n  const reg = k === 2 && i % 2 ? 'ALL' : lg[2];\n  out.push({ json: { lang: lg[0], lang_name: lg[1], url: 'https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=' + p + '&reg=' + reg + '&lang=en' } });\n}\nreturn out;\n"
+      },
+      "id": "a39a6e8f-9b58-424f-bbe7-0582717b031c",
+      "name": "Pick Language and Pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "ed5930f4-dba4-4b41-b735-3e5dbb19038e",
+      "name": "Read Page in English",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        1280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NzQlXKpXqG1RaDm4",
+          "cachedResultName": "xs_i18n"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "lang",
+              "keyValue": "={{ $('Pick Language and Pages').first().json.lang }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "89388dd8-b8e0-420c-9360-41a236ec02cd",
+      "name": "Known Translations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        1280
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Pick Language and Pages').first().json;\nconst known = {};\n$('Known Translations').all().forEach(i => { const j = i.json || {}; if (j.src) known[j.src] = 1; });\nconst SKIP = { 'English': 1, 'Français': 1, 'Español': 1, 'Português': 1, 'Deutsch': 1, 'Xs': 1, 'Xscrowsure': 1, 'Xs by Xscrowsure': 1, 'by Xscrowsure': 1, 'Kiswahili': 1, 'x': 1 };\nconst norm = t => String(t).replace(/\\s+/g, ' ').trim();\nconst dec = t => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&#39;|&apos;|&rsquo;|&lsquo;/g, \"'\").replace(/&ldquo;|&rdquo;/g, '\"').replace(/&middot;/g, '·').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&hellip;/g, '…').replace(/&#(\\d+);/g, (m, n) => String.fromCharCode(Number(n)));\nconst ok = k => k.length > 1 && k.length <= 600 && /[A-Za-z]{2}/.test(k) && !SKIP[k] && !known[k] && !/^(https?:|www\\.|[\\w.+-]+@[\\w-]+\\.)/i.test(k) && !/^[A-Z]{3}( · .*)?$/.test(dec(k)) && !/^&[a-z#0-9]+;$/i.test(k) && !/^[A-Z][a-z]?$|^[A-Z]{2,3}$/.test(k) && !/^[A-Z0-9-]{6,}$/.test(k);\nconst found = {};\nfor (const it of $('Read Page in English').all()) {\n  const html = String((it.json && (it.json.data || it.json.body)) || (typeof it.json === 'string' ? it.json : ''));\n  if (html.length < 500) continue;\n  const parts = html.split(/(<script[\\s\\S]*?<\\/script>|<style[\\s\\S]*?<\\/style>)/i);\n  parts.forEach((p, idx) => {\n    if (idx % 2) return;\n    p.replace(/>([^<>]+)</g, (m, t) => { const k = norm(t); if (ok(k)) found[k] = 1; return m; });\n    p.replace(/(placeholder|data-tip|title|aria-label)=\"([^\"]+)\"/g, (m, a, t) => { const k = norm(t); if (ok(k)) found[k] = 1; return m; });\n  });\n}\nconst list = Object.keys(found).slice(0, 140);\nif (!list.length) return [];\nreturn [{ json: { lang: P.lang, lang_name: P.lang_name, src: list, plain: list.map(dec), count: list.length } }];\n"
+      },
+      "id": "02df5517-f2f4-44d2-a870-935d3ec8ecf2",
+      "name": "Find New Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Target language: {{ $json.lang_name }}\nTexts (JSON array, {{ $json.count }} items):\n{{ JSON.stringify($json.plain) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You translate the shop website Xs by Xscrowsure. Translate every text in the array into the target language, the way a friendly local online shop would say it: short, clear, natural. Keep brand and store names (Xs, Xscrowsure, 2God, Derbyshire, Bugatti Garri, Bravos League, Walmart, Jumia and similar), product model names, numbers, prices, currency codes and symbols exactly as they are. Country names and units go into the target language. Return ONLY one JSON object: {\"t\":[\"translation 1\",\"translation 2\"]} with exactly the same number of items in the same order. No HTML."
+        }
+      },
+      "id": "80873b66-9da9-44fb-b257-45349314fc35",
+      "name": "AI Translates",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1168,
+        1280
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Find New Text').first().json;\nconst j = $input.first().json || {};\nlet txt = '';\ntry { txt = (j.output || []).filter(o => o.type === 'message').map(o => (o.content || []).map(c => typeof c.text === 'string' ? c.text : '').join('')).join('\\n'); } catch (e) { txt = ''; }\nif (!txt && typeof j.text === 'string') txt = j.text;\nlet a = {};\nconst m = txt.match(/\\{[\\s\\S]*\\}/);\ntry { a = m ? JSON.parse(m[0]) : {}; } catch (e) { try { a = JSON.parse(m[0].replace(/[\\u0000-\\u001f]+/g, ' ')); } catch (e2) { a = {}; } }\nconst t = Array.isArray(a.t) ? a.t : [];\nif (t.length !== P.src.length) return [];\nconst rows = [];\nP.src.forEach((src, k) => {\n  const v = String(t[k] == null ? '' : t[k]).replace(/[<>]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 900);\n  if (v) rows.push({ json: { lang: P.lang, src, txt: v } });\n});\nreturn rows;\n"
+      },
+      "id": "3d7ac328-a9ab-424c-b873-9595b8b30161",
+      "name": "Pack Translations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NzQlXKpXqG1RaDm4",
+          "cachedResultName": "xs_i18n"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lang": "={{ $json.lang }}",
+            "src": "={{ $json.src }}",
+            "txt": "={{ $json.txt }}"
+          },
+          "schema": [
+            {
+              "id": "lang",
+              "displayName": "lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "src",
+              "displayName": "src",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "txt",
+              "displayName": "txt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c199d3a5-c446-444e-9b18-0c302397340e",
+      "name": "Save Translations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1744,
+        1280
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Guide Script Requested": {
+      "main": [
+        [
+          {
+            "node": "Send Guide Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Key Sent": {
+      "main": [
+        [
+          {
+            "node": "Get Account by Cookie",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Account by Cookie": {
+      "main": [
+        [
+          {
+            "node": "Check Session and Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Session and Key": {
+      "main": [
+        [
+          {
+            "node": "Signed In and Key Looks Right?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signed In and Key Looks Right?": {
+      "main": [
+        [
+          {
+            "node": "Check Upload-Post Key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Connect Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Upload-Post Key": {
+      "main": [
+        [
+          {
+            "node": "Read Linked Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Linked Accounts": {
+      "main": [
+        [
+          {
+            "node": "Accounts Linked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accounts Linked?": {
+      "main": [
+        [
+          {
+            "node": "Save Upload Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Connect Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Upload Link": {
+      "main": [
+        [
+          {
+            "node": "Show Connected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 3 Hours": {
+      "main": [
+        [
+          {
+            "node": "Get All Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Accounts": {
+      "main": [
+        [
+          {
+            "node": "Get All Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Listings": {
+      "main": [
+        [
+          {
+            "node": "Get Linked Shops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Linked Shops": {
+      "main": [
+        [
+          {
+            "node": "Get Our Upload Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Our Upload Profiles": {
+      "main": [
+        [
+          {
+            "node": "Plan Credit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Credit": {
+      "main": [
+        [
+          {
+            "node": "Route by Step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Step": {
+      "main": [
+        [
+          {
+            "node": "Email Member About Credit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Write Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Member About Credit": {
+      "main": [
+        [
+          {
+            "node": "Save Credit Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Caption": {
+      "main": [
+        [
+          {
+            "node": "Build Post Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Post Items": {
+      "main": [
+        [
+          {
+            "node": "Own Upload-Post Key?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Own Upload-Post Key?": {
+      "main": [
+        [
+          {
+            "node": "Post with Their Key",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post with Xs Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post with Their Key": {
+      "main": [
+        [
+          {
+            "node": "Tally Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Posts": {
+      "main": [
+        [
+          {
+            "node": "Log Promo Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Promo Post": {
+      "main": [
+        [
+          {
+            "node": "Save Credit Used",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post with Xs Account": {
+      "main": [
+        [
+          {
+            "node": "Tally Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate the Site": {
+      "main": [
+        [
+          {
+            "node": "Pick Language and Pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Language and Pages": {
+      "main": [
+        [
+          {
+            "node": "Read Page in English",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Page in English": {
+      "main": [
+        [
+          {
+            "node": "Known Translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known Translations": {
+      "main": [
+        [
+          {
+            "node": "Find New Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find New Text": {
+      "main": [
+        [
+          {
+            "node": "AI Translates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Translates": {
+      "main": [
+        [
+          {
+            "node": "Pack Translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack Translations": {
+      "main": [
+        [
+          {
+            "node": "Save Translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "96753417-e969-450a-bf20-696b389b0a5e",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "72a609d6-9dbe-4906-9981-bbdf72deaf39",
+      "name": "Serve the page guide",
+      "nodeIds": [
+        "7ad235ba-8687-42dd-b936-9130794ebee8"
+      ],
+      "description": "Every customer page loads this one script: side explainers on every button, a page tour and the Ask Xs AI chat."
+    },
+    {
+      "id": "43d909ec-1051-4858-80cc-760604f9dd61",
+      "name": "Connect member socials",
+      "nodeIds": [
+        "ead2c73b-90af-49a6-b22b-9b9d062fb44d",
+        "14cd3210-9d69-4219-a22b-8143f7f9487f",
+        "c364d08d-f121-4cc5-b3a5-0f0d71fb7a2c",
+        "b487c264-fa5a-4481-ac8f-4681a80a944c",
+        "b8784056-1828-4336-97de-775ea18edb3f",
+        "154a5922-6665-4fc4-94d8-a3c808e33d6e",
+        "e3574fde-1313-4caf-88b2-f8f400323772",
+        "b7b03ef5-2c27-49a3-8dbd-6720e890f0a3",
+        "644c51b0-2b6b-4cf0-a080-436be2d20844"
+      ],
+      "description": "Signed-in member pastes their Upload-Post key; we check it, read their linked accounts and save them, then send them back."
+    },
+    {
+      "id": "82cca09f-dbe6-4206-a303-0fe5bb2d45cc",
+      "name": "Decide who gets credit",
+      "nodeIds": [
+        "8031154a-ff4c-44cd-8275-4d73bd031362",
+        "af076321-5b92-4934-808d-191504b6e3c4",
+        "d2a07591-0aaa-4b1e-aa3e-1dbc3580f7e2",
+        "49cd6b5a-4510-4cb2-818f-2f287a593fad",
+        "207fb266-a160-46b7-a192-c6c96686f3ad",
+        "19a47132-75f4-462b-8210-692bf739247c"
+      ],
+      "description": "Every 3 hours: who is new, who has a product plus linked socials, who is due today's post, who has used the $200."
+    },
+    {
+      "id": "c6a05b71-9d97-42eb-bfd9-01eff7e1effb",
+      "name": "Send credit emails",
+      "nodeIds": [
+        "2fc37e33-2df4-413a-ad07-4d31e45a0c96",
+        "9ba415a2-ea69-45d4-8c1d-f7f7077064ce"
+      ],
+      "description": "Welcome with the $200 offer, unlocked notice, or used-up notice, then records the member's credit status."
+    },
+    {
+      "id": "6c84fcb3-7e56-4ed4-9a30-d83bb09b3779",
+      "name": "Post member products",
+      "nodeIds": [
+        "579730b0-1385-4d59-9b3f-96bb28ba85b0",
+        "7bbb81ef-5392-41a9-832c-d536f9871b59",
+        "813f31ec-83c4-4228-8c3b-c7008948f95b",
+        "507abad7-9fc9-4b08-bffa-ee559883bab0",
+        "9a5bffc4-20d8-4484-be7a-a209864e9768",
+        "1b024741-4364-4e1e-a5e6-4ba8652b6268",
+        "ce874ca2-844f-403a-a5ac-0d24bc6c04f4",
+        "bec4a642-a1ef-4c9f-a1ca-31b58e181d08"
+      ],
+      "description": "AI writes a fresh caption, posts the product to the member's socials, logs it and takes $2 off their credit."
+    },
+    {
+      "id": "575db575-e568-4ebc-87d5-8f8dbfb95de4",
+      "name": "Translate the site",
+      "nodeIds": [
+        "a39a6e8f-9b58-424f-bbe7-0582717b031c",
+        "ed5930f4-dba4-4b41-b735-3e5dbb19038e",
+        "89388dd8-b8e0-420c-9360-41a236ec02cd",
+        "02df5517-f2f4-44d2-a870-935d3ec8ecf2",
+        "80873b66-9da9-44fb-b257-45349314fc35",
+        "3d7ac328-a9ab-424c-b873-9595b8b30161",
+        "c199d3a5-c446-444e-9b18-0c302397340e"
+      ],
+      "description": "Every 2 minutes reads shop pages, finds words not yet translated into 9 languages and stores the translations"
+    }
+  ],
+  "id": "CfMmAZ1zkRpvDev6",
+  "tags": []
+}

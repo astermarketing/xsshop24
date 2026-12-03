@@ -1,0 +1,1399 @@
+{
+  "name": "Xs - Growth Engine (Content + Affiliates)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "92ecf4b7-a6da-4f50-931d-eee7bdac540e",
+      "name": "Every Morning 6am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "filters": {
+          "publishedAfter": "={{ $now.minus({ days: 7 }).toUTC().toISO() }}",
+          "q": "=#shorts {{ [\"funny skit\", \"product review\", \"Nigerian skit\", \"diaspora life\", \"satisfying gadget\", \"POV\"][$now.day % 6] }}",
+          "regionCode": "={{ [\"US\", \"GB\", \"NG\"][$now.day % 3] }}"
+        },
+        "options": {
+          "order": "relevance",
+          "safeSearch": "moderate"
+        }
+      },
+      "id": "ff5691ea-fe3a-4ee4-ba87-45aaf86d1a4a",
+      "name": "Find Viral Shorts on YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        272,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "rKlD0LnDWh9rB4D3",
+          "name": "YouTube account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ ($json.id && $json.id.videoId) || \"none\" }}",
+        "part": [
+          "snippet",
+          "statistics"
+        ],
+        "options": {}
+      },
+      "id": "c1fddd27-44e3-477a-9de4-15369661979c",
+      "name": "Get Exact View Counts",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        496,
+        128
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "rKlD0LnDWh9rB4D3",
+          "name": "YouTube account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "query": "=viral youtube shorts million views this week {{ [\"comedy skit\", \"product review\", \"Nigerian skit\", \"diaspora life\", \"satisfying gadget\", \"POV\"][$now.day % 6] }}",
+        "count": 20,
+        "additionalParameters": {
+          "country": "ALL",
+          "freshness": "pw",
+          "result_filter": [
+            "videos",
+            "web"
+          ],
+          "extra_snippets": true
+        }
+      },
+      "id": "34dfe594-5274-474b-b9c9-ba48c9c8b234",
+      "name": "Search Trending Videos",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "76f6265b-fd6f-4c31-b620-308708c871fa",
+      "name": "Get Products to Promote",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "266e3bc8-e779-4fe6-8247-c406db64b273",
+      "name": "Get Past Content",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "posted"
+            }
+          ]
+        },
+        "limit": 60
+      },
+      "id": "441b355e-717f-43a3-ae18-d70dbc8786b5",
+      "name": "Get Posted Videos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        512
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "get",
+        "videoId": "={{ $json.youtube_id || \"none\" }}",
+        "part": [
+          "statistics"
+        ],
+        "options": {}
+      },
+      "id": "973ba8a5-f3be-40fd-9abe-5907452e2a61",
+      "name": "Check Our Video Results",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        320
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "rKlD0LnDWh9rB4D3",
+          "name": "YouTube account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vsFvoJNhk6kU6hVD",
+          "cachedResultName": "xs_learning"
+        },
+        "returnAll": true
+      },
+      "id": "bff176e2-689f-4a7c-ae48-f28793875cfc",
+      "name": "Get Lessons",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst yt = $('Get Exact View Counts').all().map(i => i.json).filter(v => v && v.statistics && v.id);\nconst refs = [];\nfor (const v of yt) { const n = Number((v.statistics || {}).viewCount || 0); if (n >= 1000000) refs.push({ title: String((v.snippet || {}).title || '').slice(0, 140), channel: String((v.snippet || {}).channelTitle || ''), views: n, url: 'https://www.youtube.com/shorts/' + v.id, source: 'YouTube exact count' }); }\nconst br = $('Search Trending Videos').first().json || {};\nconst bv = ((br.videos || {}).results || []);\nfor (const v of bv.slice(0, 15)) { const vv = v.video || {}; const n = Number(vv.views || 0); refs.push({ title: String(v.title || '').slice(0, 140), channel: String(vv.creator || vv.publisher || ''), views: n, url: String(v.url || ''), source: n ? 'search result count' : 'search, views not shown' }); }\nfor (const w of ((br.web || {}).results || []).slice(0, 8)) refs.push({ title: String(w.title || '').slice(0, 140), channel: '', views: 0, url: String(w.url || ''), source: 'web article about trends', note: String(w.description || '').replace(/<[^>]+>/g, '').slice(0, 200) });\nrefs.sort((a, b) => b.views - a.views);\nconst past = $('Get Past Content').all().map(i => i.json).filter(r => r && r.listing_code);\nconst used = {}; for (const r of past) used[r.listing_code] = (used[r.listing_code] || 0) + 1;\nconst rows = $('Get Products to Promote').all().map(i => i.json).filter(r => r && r.listing_code && r.listing_type !== 'gig' && r.source !== 'arbitrage');\n// SMART PICK: score every live product from margin, what we learned, buyer demand, trends, photos and fatigue\nconst LS = {}; for (const r of $('Get Lessons').all().map(i => i.json).filter(r => r && r.dimension)) LS[r.dimension + '|' + r.dim_key] = r;\nconst trendTxt = JSON.stringify(br).toLowerCase();\nconst topCat = c => String(c || 'Other').split('/')[0].trim() || 'Other';\nconst STOP = new Set(['with', 'and', 'for', 'the', 'pack', 'mini', 'smart', 'portable', 'wireless', 'adjustable', 'under', 'ball', 'morning', 'mornings', 'video', 'videos', 'shorts', 'viral', 'million', 'views', 'people', 'every', 'about', 'their', 'there', 'other', 'night', 'great', 'small', 'light', 'cover', 'style', 'steel', 'stainless', 'plated', 'custom', 'women', 'travel', 'reusable', 'control', 'home', 'tool', 'tools', 'set', 'case', 'holder']);\nconst r30 = {}; for (const r of past) if ((Date.now() - new Date(r.createdAt || 0).getTime()) <= 30 * 86400000) r30[r.listing_code] = (r30[r.listing_code] || 0) + 1;\nconst scored = rows.map(r => {\n  const parts = []; let s = 0;\n  const pz = Number(r.price || 0), cz = Number(r.cost_usd || 0);\n  const m = (pz > 0 && cz > 0 && String(r.currency || 'USD') === 'USD') ? Math.round((pz - cz) / pz * 100) : null;\n  if (m !== null) { const v = Math.round(Math.min(m, 70) * 0.4); s += v; parts.push('margin ' + m + '% (+' + v + ')'); } else parts.push('margin unknown (+0)');\n  const cat = topCat(r.category); const lc = LS['category|' + cat];\n  if (lc && Number(lc.score)) { const v = Math.round(Math.min(Number(lc.score), 60) * 0.5); s += v; parts.push(cat + ' learned score ' + Math.round(lc.score) + ' (+' + v + ')'); }\n  const ll = LS['listing|' + r.listing_code];\n  if (ll) {\n    if (Number(ll.orders)) { const v = ll.orders * 25; s += v; parts.push(ll.orders + ' paid order(s) (+' + v + ')'); }\n    if (Number(ll.demand)) { const v = ll.demand * 8; s += v; parts.push(ll.demand + ' buyer request(s) (+' + v + ')'); }\n    if (Number(ll.enquiries)) { const v = Math.min(ll.enquiries * 3, 15); s += v; parts.push(ll.enquiries + ' enquiries (+' + v + ')'); }\n    if (Number(ll.posts)) { const vpp = Number(ll.views || 0) / ll.posts; const v = Math.round(Math.min(vpp / 20, 20)); if (v) { s += v; parts.push('our videos avg ' + Math.round(vpp) + ' views (+' + v + ')'); } }\n  }\n  const words = String(r.title || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\\s+/).filter(w => w.length >= 5 && !STOP.has(w));\n  const hits = Array.from(new Set(words.filter(w => trendTxt.includes(w)))).slice(0, 3);\n  if (hits.length) { const v = hits.length * 5; s += v; parts.push('in this week trend searches: ' + hits.join(', ') + ' (+' + v + ')'); }\n  if (r.sold_by === 'inhouse') { s += 5; parts.push('sold by Xs (+5)'); }\n  if (r.image_url || r.photo_data) { s += 5; parts.push('has a photo for the video (+5)'); } else { s -= 30; parts.push('no photo, video cannot be made (-30)'); }\n  const n = r30[r.listing_code] || 0; if (n) { const v = n * 15; s -= v; parts.push('promoted ' + n + 'x in 30 days (-' + v + ')'); }\n  return { r, s, why: parts.join(' | ') + ' = score ' + s };\n});\nscored.sort((a, b) => b.s - a.s);\nconst picked = []; const seenCat = {};\nfor (const x of scored) { const c = topCat(x.r.category); if (seenCat[c]) continue; seenCat[c] = 1; picked.push(x); if (picked.length === 4) break; }\nfor (const x of scored) { if (picked.length >= 4) break; if (picked.indexOf(x) < 0) picked.push(x); }\nconst shortlist = scored.slice(0, 10).map(x => ({ listing_code: x.r.listing_code, title: String(x.r.title || '').slice(0, 80), score: x.s, why: x.why }));\nconst AUD = ['Lagos youth in Pidgin', 'Yoruba-English family comedy', 'Igbo-English hustler and trader', 'Hausa-English northern humour (respectful)', 'Nigerians in the UK (first winter, small flat, night shift)', 'Nigerians in the US and Canada (Uber, night shift, sending money home)', 'University students on a tight budget', 'Mums and aunties on WhatsApp', 'General global English, no slang'];\nconst dayN = Math.floor(Date.now() / 86400000);\nconst products = picked.map((x, k) => { const r = x.r; return { pick_score: x.s, pick_reason: x.why, audience: AUD[(dayN * 4 + k) % AUD.length], listing_code: r.listing_code, title: r.title, category: r.category, price: (r.currency || 'USD') + ' ' + Number(r.price || 0).toLocaleString('en-US'), ships: r.location, sold_by_xs: r.sold_by === 'inhouse', link: W + '/xscrowsure?p=listing&code=' + r.listing_code, what: String(r.description || '').slice(0, 300) }; });\n// MARKETING MEMORY: last 6 months of our own content\nconst DAYMS = 86400000; const nowMs = Date.now();\nconst ageDays = r => (nowMs - new Date(r.posted_at || r.createdAt || 0).getTime()) / DAYMS;\nconst recent = past.filter(r => ageDays(r) <= 183);\nconst worn_hooks = recent.map(r => String(r.hook || '').slice(0, 120)).filter(Boolean).slice(-40);\nconst fmt30 = {}; for (const r of recent) if (ageDays(r) <= 30 && r.format) fmt30[r.format] = (fmt30[r.format] || 0) + 1;\nconst worn_formats = Object.keys(fmt30).filter(f => fmt30[f] >= 3);\nconst stats = {}; for (const v of $('Check Our Video Results').all().map(i => i.json).filter(v => v && v.id && v.statistics)) stats[v.id] = Number((v.statistics || {}).viewCount || 0);\nconst perf = {}; for (const r of recent) { if (!r.format || r.status !== 'posted') continue; const real = r.metrics_at ? Number(r.views_total || 0) : (r.youtube_id && stats[r.youtube_id] !== undefined ? stats[r.youtube_id] : null); if (real === null) continue; perf[r.format] = perf[r.format] || { views: 0, n: 0 }; perf[r.format].views += real; perf[r.format].n++; }\nconst best_formats = Object.keys(perf).map(f => ({ format: f, avg_views: Math.round(perf[f].views / perf[f].n), videos: perf[f].n })).sort((a, b) => b.avg_views - a.avg_views).slice(0, 3);\nreturn [{ json: { has_products: products.length > 0, products, shortlist, refs: refs.slice(0, 12), viral_ok: refs.some(r => r.views >= 1000000), today: $now.toFormat('cccc d LLLL yyyy'), worn_hooks, worn_formats, best_formats, memory_size: recent.length } }];"
+      },
+      "id": "96d5bba0-b96a-4d7e-8d69-09f217bf1c21",
+      "name": "Pick Viral Refs and Products",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=TODAY: {{ $json.today }}\nVIRAL VIDEOS THIS WEEK (study the FORMAT only): {{ JSON.stringify($json.refs) }}\nPRODUCTS TO SELL (one pack each): {{ JSON.stringify($json.products) }}\nOUR MEMORY (last 6 months, {{ $json.memory_size }} packs):\n- Hooks we already used, do NOT reuse or closely reword: {{ JSON.stringify($json.worn_hooks) }}\n- Formats worn out this month, avoid: {{ JSON.stringify($json.worn_formats) }}\n- Our best formats by real YouTube views, lean on these: {{ JSON.stringify($json.best_formats) }}\n\nReturn JSON only."
+            }
+          ]
+        },
+        "options": {
+          "system": "You are the head of content for \"Xs by Xscrowsure\", a worldwide marketplace (marketing by Aster Marketing Media, Instagram @astermarketingmedia). Audience: Nigerians at home and in the diaspora (UK, US, Canada, Europe), plus general shoppers.\nYOUR JOB: for each product, take the strongest viral video FORMAT from the list (its structure, hook style, pacing, camera trick or trend) and write a brand-new ORIGINAL skit that sells the product. Never copy the original's footage, dialogue, characters, music or jokes word for word. Remix the structure only, so the video is ours and can earn money on YouTube.\nXS SKIT FORMULA (use every step):\n1 HOOK 0-2s: pattern break borrowed from the viral format (shock line, question, odd visual). Write the exact first line and the on-screen text.\n2 OPEN LOOP 2-5s: tease the payoff so people keep watching.\n3 REAL-LIFE PROBLEM 5-12s: everyday scene people relate to (Lagos traffic, NEPA, landlord, mum on WhatsApp video call, owambe, first winter abroad, sending money home, gym in a small flat).\n4 PRODUCT HERO 12-22s: the product fixes it on camera. Show it working. Price on screen.\n5 TWIST 22-28s: comedy punchline or surprise.\n6 CTA 28-32s: \"Link in bio. Xs by Xscrowsure.\" Spoken and on screen.\nRULES: vertical 9:16, 20-35 seconds, filmable on a phone by 1-2 people in one location with cheap props. No copyrighted music: say \"add a trending sound inside the app\" or \"YouTube Audio Library\". Pidgin or light Nigerian English is welcome where natural; keep it clean, no insults about tribes, religion or gender. Never claim fake scarcity, fake reviews, medical cures or designer/brand origin. Use the real price given.\nVIRAL REF: viral_ref must be a url copied exactly from the list. viral_views must be the views number shown for that url, or 0 if none is shown. Never guess or round up view counts.\nGROUP POST: for Facebook groups like \"Nigerians in Diaspora\". Value first: a short story or tip, then mention the product once with the link. No hard sell, no ALL CAPS, under 90 words, respects group rules.\nHUMAN, ECCENTRIC, VIRAL: write like a real Nigerian skit maker, not an advert. Each product comes with an \"audience\"; write that pack in that voice and setting. Use recurring characters so people follow the page: TUNDE (broke-to-businessman series, always one hustle away), AUNTY BISI (the toughest customer in Lagos, impossible to impress), MUMMY ON VIDEO CALL (asks about money and marriage), and SEUN (overconfident cousin abroad). Real emotion, awkward pauses, overreactions, one surprise physical gag. The first line must stop the scroll in under 1 second. No narrator voice, no \"introducing\", no corporate words.\nKEEP IT TIGHT so all packs fit: script under 900 characters, shot_list under 350 characters, group_post under 90 words.\nVIDEO PROMPT: also write video_prompt: ONE plain-English sentence (ASCII only, under 220 characters) for an 8-second AI video made from the product photo: a real person's hands or face using the product in the skit setting, natural phone-camera look, vertical, no text, no logos.\nReturn ONLY this JSON: {\"packs\":[{\"listing_code\":\"\",\"audience\":\"\",\"video_prompt\":\"\",\"format\":\"name of the viral format used\",\"viral_ref\":\"url of the reference video\",\"viral_views\":0,\"hook\":\"first line + on-screen text\",\"script\":\"full scene-by-scene script with timings, lines and actions\",\"shot_list\":\"numbered shots and props\",\"youtube_title\":\"under 70 chars, ends with #shorts\",\"youtube_description\":\"2-3 lines with the product link and the line: Earn 10% sharing Xs: https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=earn\",\"tags\":\"comma separated, max 12\",\"instagram_caption\":\"with 8-12 hashtags incl #XsByXscrowsure\",\"facebook_post\":\"page post with link\",\"group_post\":\"see rules\"}]}",
+          "maxTokens": 16000
+        }
+      },
+      "id": "bba64b61-cc2a-423d-88ae-f84437397f43",
+      "name": "Write Skit Packs",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        800,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst txt = Array.isArray(r.content) ? r.content.filter(b => b.type === 'text').map(b => b.text).join('') : String(r.content || '');\nlet data = {};\ntry { const s = txt.indexOf('{'); const e = txt.lastIndexOf('}'); data = JSON.parse(txt.slice(s, e + 1)); } catch (err) { data = {}; }\nif (!Array.isArray(data.packs)) { const got = []; const st = txt.indexOf('['); if (st >= 0) { let depth = 0, inStr = false, esc = false, start = -1; for (let i = st + 1; i < txt.length; i++) { const c = txt.charCodeAt(i); if (inStr) { if (esc) esc = false; else if (c === 92) esc = true; else if (c === 34) inStr = false; continue; } if (c === 34) { inStr = true; continue; } if (c === 123) { if (depth === 0) start = i; depth++; } else if (c === 125) { depth--; if (depth === 0 && start >= 0) { try { got.push(JSON.parse(txt.slice(start, i + 1))); } catch (e2) {} start = -1; } } } } data = { packs: got }; }\nconst prods = $('Pick Viral Refs and Products').first().json.products || [];\nconst packs = (data.packs || []).filter(p => p && p.script);\nconst d = $now.toFormat('yyMMdd');\nconst meta = $('Pick Viral Refs and Products').first().json;\nconst words = s => new Set(String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\\s+/).filter(w => w.length > 2));\nconst sim = (a, b) => { const A = words(a), B = words(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };\nconst BAD = [[/\\bcure[sd]?\\b|\\bheal[s]?\\b|\\btreat[s]? (?:disease|diabetes|cancer)/i, 'medical claim'], [/guarantee|100% (?:safe|original|authentic)|risk[- ]free/i, 'guarantee we cannot prove'], [/\\b(?:gucci|prada|louis vuitton|rolex|chanel|dior|versace|apple|samsung) (?:original|authentic)|made in italy/i, 'brand or origin claim'], [/only \\d+ left|last chance|ends tonight|today only/i, 'fake scarcity'], [/\\d[\\d,]* (?:happy )?customers|5[- ]star review|everyone is buying/i, 'unproven social proof'], [/escrow/i, 'escrow not offered yet']];\nreturn packs.map((p, i) => { const pr = prods.find(x => x.listing_code === p.listing_code) || prods[i] || {};\n  const flags = [];\n  const top = (meta.worn_hooks || []).reduce((m, h) => Math.max(m, sim(p.hook, h)), 0);\n  if (top >= 0.6) flags.push('hook repeats an old one (' + Math.round(top * 100) + '% same words)');\n  if ((meta.worn_formats || []).includes(p.format)) flags.push('format used 3+ times this month');\n  const all = [p.hook, p.script, p.instagram_caption, p.facebook_post, p.group_post, p.youtube_title].join(' ');\n  for (const [re, why] of BAD) if (re.test(all)) flags.push(why);\n  const rf = (meta.refs || []).find(x => x.url && x.url === String(p.viral_ref || ''));\n  return { json: {\n  pick_reason: String(pr.pick_reason || ''), pick_score: Number(pr.pick_score || 0),\n  views_verified: !!(rf && rf.source === 'YouTube exact count' && rf.views > 0),\n  flags: flags.join('; '), status: flags.length ? 'check first' : 'to film',\n  content_code: 'CNT-' + d + '-' + (i + 1) + Math.random().toString(36).slice(2, 5).toUpperCase(),\n  listing_code: String(pr.listing_code || p.listing_code || ''), product: String(pr.title || ''), link: String(pr.link || ''), price: String(pr.price || ''),\n  viral_ref: String(p.viral_ref || ''), viral_views: rf && rf.views ? Number(rf.views) : 0, format: String(p.format || ''), hook: String(p.hook || ''), script: String(p.script || ''), shot_list: String(p.shot_list || ''),\n  youtube_title: String(p.youtube_title || pr.title || '').slice(0, 95), youtube_description: String(p.youtube_description || ''), tags: String(p.tags || ''),\n  instagram_caption: String(p.instagram_caption || ''), facebook_post: String(p.facebook_post || ''), group_post: String(p.group_post || ''),\n  audience: String(p.audience || pr.audience || ''), video_prompt: String(p.video_prompt || '').replace(/[^ -~]/g, '').slice(0, 300),\n  affiliate_line: 'Earn 10% sharing Xs: https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=earn' } }; });"
+      },
+      "id": "a083afc5-4c8a-46c6-8e85-36b3905242dd",
+      "name": "Split Skit Packs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "content_code": "={{ $json.content_code }}",
+            "listing_code": "={{ $json.listing_code }}",
+            "product": "={{ $json.product }}",
+            "viral_ref": "={{ $json.viral_ref }}",
+            "viral_views": "={{ $json.viral_views }}",
+            "format": "={{ $json.format }}",
+            "hook": "={{ $json.hook }}",
+            "script": "={{ $json.script }}",
+            "shot_list": "={{ $json.shot_list }}",
+            "youtube_title": "={{ $json.youtube_title }}",
+            "youtube_description": "={{ $json.youtube_description }}",
+            "tags": "={{ $json.tags }}",
+            "instagram_caption": "={{ $json.instagram_caption }}",
+            "facebook_post": "={{ $json.facebook_post }}",
+            "group_post": "={{ $json.group_post }}",
+            "affiliate_line": "={{ $json.affiliate_line }}",
+            "status": "={{ $json.status }}",
+            "audience": "={{ $json.audience }}",
+            "video_prompt": "={{ $json.video_prompt }}",
+            "pick_reason": "={{ $json.pick_reason }}",
+            "pick_score": "={{ $json.pick_score }}",
+            "views_verified": "={{ $json.views_verified }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "a7f16d35-91a8-44c4-8cc4-61df074a1a70",
+      "name": "Save Content Pack",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>');\nconst packs = $('Split Skit Packs').all().map(i => i.json);\nconst meta = $('Pick Viral Refs and Products').first().json;\nconst UP = 'https://astersystem.app.n8n.cloud/form/xs-post-video';\nconst box = (t, v) => '<p style=\"margin:10px 0 2px;font-weight:700;color:#c2410c\">' + t + '</p><div style=\"background:#f9fafb;border:1px solid #eee;border-radius:8px;padding:10px\">' + esc(v) + '</div>';\nlet html = '<div style=\"font-family:system-ui,sans-serif;max-width:680px;margin:auto\"><h2 style=\"color:#f97316\">Xs content studio: ' + esc(meta.today) + '</h2><p>' + packs.length + ' skits to film today. Film on a phone, vertical, 20-35 seconds. When a video is ready, upload it with its code here and it posts itself to YouTube and the Facebook page: <a href=\"' + UP + '\">' + UP + '</a></p>' + (meta.viral_ok ? '' : '<p style=\"color:#b45309\">Note: no viral video with an exact count of 1M+ views was found today, so formats come from trend searches. </p>');\nhtml += '<p style=\"background:#fff7ed;border-radius:8px;padding:8px\">Memory: checked against ' + (meta.memory_size || 0) + ' packs from the last 6 months.' + ((meta.best_formats || []).length ? ' Best format so far: <b>' + esc(meta.best_formats[0].format) + '</b> (' + Number(meta.best_formats[0].avg_views).toLocaleString('en-US') + ' avg views).' : ' No posted video results yet.') + '</p>';\nconst waBtn = p => '<p style=\"margin:12px 0\"><a href=\"https://wa.me/?text=' + encodeURIComponent(String(p.product || '') + ' - ' + String(p.price || '') + ' on Xs by Xscrowsure. Order here: ' + p.link + '&src=wa') + '\" style=\"background:#25D366;color:#fff;padding:9px 16px;border-radius:20px;text-decoration:none;font-weight:700\">Post to WhatsApp status or groups (one tap)</a></p>';\nfor (const p of packs) html += '<div style=\"border-top:4px solid #f97316;margin:24px 0;padding-top:8px\"><h3>' + esc(p.content_code) + ': ' + esc(p.product) + ' (' + esc(p.price) + ')</h3>' + (p.flags ? '<p style=\"background:#fef2f2;color:#b91c1c;border-radius:8px;padding:8px\"><b>Check before filming:</b> ' + esc(p.flags) + '</p>' : '<p style=\"color:#15803d\">Fresh hook, claims check passed.</p>') + '<p>Format: <b>' + esc(p.format) + '</b>' + (p.viral_ref ? ' &middot; <a href=\"' + esc(p.viral_ref) + '\">reference</a>' + (p.viral_views ? ' (' + Number(p.viral_views).toLocaleString('en-US') + ' views' + (p.views_verified ? ', checked on YouTube' : ', from search') + ')' : ' (format idea, views not checked)') : '') + '</p><p style=\"font-size:12px;color:#555;background:#f3f4f6;border-radius:8px;padding:6px\"><b>Why this product:</b> ' + esc(p.pick_reason) + '</p>' + box('Hook', p.hook) + box('Script', p.script) + box('Shot list and props', p.shot_list) + box('Instagram caption (post as a Reel from your phone, add a trending sound). Put this in your bio link: ' + p.link + '&src=ig', p.instagram_caption) + waBtn(p) + box('Facebook group post (paste in your groups)', (p.link && String(p.group_post).includes(p.link)) ? String(p.group_post).split(p.link).join(p.link + '&src=fb') : (p.group_post + '\\n' + p.link + '&src=fb')) + box('YouTube title', p.youtube_title) + '</div>';\nhtml += '<p style=\"color:#6b7280;font-size:12px\">Remix the format, never re-upload someone else\\'s video. Re-uploads get copyright strikes and cannot earn on YouTube.</p></div>';\nreturn [{ json: { subject: 'Xs content: ' + packs.length + ' skits to film today', html } }];"
+      },
+      "id": "2b897f82-484e-4b69-9c07-2bc0b7723a77",
+      "name": "Build Daily Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs Content Studio"
+        }
+      },
+      "id": "bec196fa-9f45-4cfa-89a4-05af49e7f674",
+      "name": "Email Content Brief",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        128
+      ],
+      "webhookId": "0a88c4ce-2419-4c8d-b852-4da80284ee5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Xs: post a finished video",
+        "formDescription": "Upload the finished skit with its content code from the daily email. It posts to YouTube (as a Short) and the Facebook page with the right title, caption and product link.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Content code (e.g. CNT-261117-1ABC)",
+              "fieldName": "content_code",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Finished video (vertical MP4, under 60 seconds)",
+              "fieldType": "file",
+              "fieldName": "video",
+              "multipleFiles": false,
+              "acceptFileTypes": ".mp4,.mov",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "xs-post-video",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Got it. The video is posting now. You will get an email with the YouTube and Facebook links."
+            }
+          }
+        }
+      },
+      "id": "1db55da5-b05c-43e5-a5d0-2f63b98d0e2a",
+      "name": "Team Uploads Finished Video",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "569c2235-cc15-4a4e-9818-a4307aa51002",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "keyValue": "={{ String($json.content_code || \"\").trim().toUpperCase() || \"none\" }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "6efe21f9-48b5-4427-bef1-cc7ba6ee1603",
+      "name": "Find Content Pack",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        448
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $('Team Uploads Finished Video').first();\nconst p = $input.first().json || {};\nconst code = String(f.json.content_code || '').trim().toUpperCase();\nconst title = p.youtube_title || ('Xs by Xscrowsure ' + code + ' #shorts');\nreturn [{ json: { found: !!p.content_code, content_code: p.content_code || code, title: /#shorts/i.test(title) ? title : (title + ' #shorts').slice(0, 100), description: String(p.youtube_description || 'Shop: https://astersystem.app.n8n.cloud/webhook/xscrowsure?src=yt').replace(/(code=[A-Z0-9-]+)/g, '$1&src=yt') + '\\n\\nMarketing by Aster Marketing Media @astermarketingmedia', tags: p.tags || 'Xs by Xscrowsure,shopping,Nigeria,diaspora', facebook_post: (p.facebook_post || p.instagram_caption || 'New on Xs by Xscrowsure') , instagram_caption: p.instagram_caption || '' }, binary: f.binary }];"
+      },
+      "id": "a02d8ba7-627b-4763-9cfd-ed5a7fd79a58",
+      "name": "Attach Video to Pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $json.title }}",
+        "regionCode": "NG",
+        "categoryId": "22",
+        "binaryProperty": "video",
+        "options": {
+          "description": "={{ $json.description }}",
+          "license": "youtube",
+          "notifySubscribers": true,
+          "privacyStatus": "public",
+          "selfDeclaredMadeForKids": false,
+          "tags": "={{ $json.tags }}"
+        }
+      },
+      "id": "1100a984-0c06-4038-b780-056bbe36f57e",
+      "name": "Upload to YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        720,
+        352
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "rKlD0LnDWh9rB4D3",
+          "name": "YouTube account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "hostUrl": "graph-video.facebook.com",
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "<__PLACEHOLDER_VALUE__Facebook Page ID (Page settings > About > Page ID)__>",
+        "edge": "videos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "source:video",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "description",
+                "value": "={{ $json.facebook_post }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e4566b02-9e75-4e11-b91a-3cdf7c8850c2",
+      "name": "Post to Facebook Page",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        544
+      ],
+      "disabled": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "formTitle": "Earn with Xs by Xscrowsure",
+        "formDescription": "Free to join. Share our products in your WhatsApp status, Facebook groups, TikTok, Instagram or YouTube. Earn 10% of every shop sale you send us. Every Monday we email your earnings and fresh products to share.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "fieldName": "full_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "fieldName": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "WhatsApp number",
+              "fieldName": "phone",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country you live in",
+              "fieldName": "country",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Where will you share?",
+              "fieldType": "dropdown",
+              "fieldName": "channels",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "WhatsApp status / groups"
+                  },
+                  {
+                    "option": "Facebook groups"
+                  },
+                  {
+                    "option": "Instagram"
+                  },
+                  {
+                    "option": "TikTok"
+                  },
+                  {
+                    "option": "YouTube"
+                  },
+                  {
+                    "option": "Blog / website"
+                  },
+                  {
+                    "option": "Friends and family"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tell us about your audience (groups, followers)",
+              "fieldType": "textarea",
+              "fieldName": "audience"
+            },
+            {
+              "fieldLabel": "How should we pay you? (bank name + account number, or PayPal email)",
+              "fieldName": "payout_details",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "xs-affiliate-join",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Welcome to Xs! Check your email now for your affiliate code and ready-to-share links."
+            }
+          }
+        }
+      },
+      "id": "c0d4d811-fb81-4819-841a-f25211d13085",
+      "name": "Affiliate Joins",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "3961c768-632d-46cd-8fb2-90ce909e6882"
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $input.first().json || {};\nconst name = String(f.full_name || '').trim();\nconst pre = (name.replace(/[^A-Za-z]/g, '').slice(0, 3) || 'XS').toUpperCase();\nconst ref = 'AFF-' + pre + Math.random().toString(36).slice(2, 5).toUpperCase();\nconst W = 'https://astersystem.app.n8n.cloud/webhook/xscrowsure';\nconst ch = Array.isArray(f.channels) ? f.channels.join(', ') : String(f.channels || '');\nreturn [{ json: { ref_code: ref, full_name: name.slice(0, 80), first: name.split(' ')[0] || 'there', email: String(f.email || '').trim().toLowerCase(), phone: String(f.phone || '').trim(), country: String(f.country || '').trim(), channels: ch, audience: String(f.audience || '').slice(0, 500), payout_details: String(f.payout_details || '').slice(0, 200),\n  home: W + '?ref=' + ref, market: W + '?p=marketplace&ref=' + ref, god: W + '?p=luxury&ref=' + ref, earn: W + '?p=earn' } }];"
+      },
+      "id": "2ef03476-f605-47f7-ab5f-02fdcdc1e74f",
+      "name": "Make Affiliate Code",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JtiXji2fU1fq7Oih",
+          "cachedResultName": "xs_affiliates"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ref_code": "={{ $json.ref_code }}",
+            "full_name": "={{ $json.full_name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "country": "={{ $json.country }}",
+            "channels": "={{ $json.channels }}",
+            "audience": "={{ $json.audience }}",
+            "payout_details": "={{ $json.payout_details }}",
+            "status": "active",
+            "joined_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "1f134aa3-acbd-4c38-828e-a59d2598897f",
+      "name": "Save Affiliate",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Make Affiliate Code\").item.json.email }}",
+        "subject": "=Your Xs affiliate code: {{ $(\"Make Affiliate Code\").item.json.ref_code }}",
+        "message": "=<div style=\"font-family:system-ui,sans-serif;max-width:560px\"><h2 style=\"color:#f97316\">Welcome, {{ $(\"Make Affiliate Code\").item.json.first }}!</h2><p>Your code is <b style=\"font-size:20px\">{{ $(\"Make Affiliate Code\").item.json.ref_code }}</b>. You earn <b>10% of every shop sale</b> that comes through your links, for 60 days after someone clicks.</p><p><b>Your links (copy and share):</b></p><p>Shop: {{ $(\"Make Affiliate Code\").item.json.home }}<br>Marketplace: {{ $(\"Make Affiliate Code\").item.json.market }}<br>2God custom orders: {{ $(\"Make Affiliate Code\").item.json.god }}</p><p><a href=\"https://wa.me/?text={{ encodeURIComponent(\"I shop on Xs by Xscrowsure: gadgets, fashion, home items, delivered worldwide. Have a look: \" + $(\"Make Affiliate Code\").item.json.home) }}\" style=\"background:#25D366;color:#fff;padding:9px 16px;border-radius:20px;text-decoration:none;font-weight:700\">Share on WhatsApp now (one tap)</a></p><p>Any product page works too: add <b>&ref={{ $(\"Make Affiliate Code\").item.json.ref_code }}</b> to the end of the link.</p><p><b>Best places to share:</b> WhatsApp status, diaspora Facebook groups, family group chats. Tell a short real story, then add the link. No spam.</p><p>Every Monday we email your earnings plus fresh products and posts to share. Commission is paid after delivery and the 7-day return window.</p><p>Rules and details: {{ $(\"Make Affiliate Code\").item.json.earn }}</p><p>Xs by Xscrowsure</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "bccList": "astermarketingmedia@gmail.com",
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "34d3fb0f-0e81-48bb-9ca9-2bc6f2e2e574",
+      "name": "Email Affiliate Welcome",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        576
+      ],
+      "webhookId": "d7307b6f-91e2-45dc-9ee4-76c80a03019a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "408aa1d8-93bb-4b68-a5e2-4d74224c483c",
+      "name": "Every Monday 8am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "JtiXji2fU1fq7Oih",
+          "cachedResultName": "xs_affiliates"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "active"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "4c38f57e-8227-4922-84b4-24822cdb2ace",
+      "name": "Get Affiliates",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        896
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "ref_code",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "3b480832-74aa-4f5f-9ffa-32d2a46f7734",
+      "name": "Get Referred Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        896
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            },
+            {
+              "keyName": "sold_by",
+              "keyValue": "inhouse"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "e90e90c8-ca4f-4f48-922b-daec7262e525",
+      "name": "Get Shop Items to Share",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        896
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook/xscrowsure';\nconst affs = $('Get Affiliates').all().map(i => i.json).filter(a => a && a.ref_code && a.email);\nconst orders = $('Get Referred Orders').all().map(i => i.json).filter(o => o && o.ref_code && o.status === 'paid');\nconst items = $('Get Shop Items to Share').all().map(i => i.json).filter(r => r && r.listing_code).sort(() => Math.random() - 0.5).slice(0, 3);\nconst now = Date.now(); const DAY = 86400000;\nconst ng = n => 'NGN ' + Math.round(Number(n || 0)).toLocaleString('en-US');\nconst rows = []; let ownerRows = ''; let totalPayable = 0;\nfor (const a of affs) {\n  const mine = orders.filter(o => String(o.ref_code).toUpperCase() === String(a.ref_code).toUpperCase());\n  const t = o => new Date(o.paid_at || o.createdAt || 0).getTime();\n  const week = mine.filter(o => now - t(o) <= 7 * DAY);\n  const payable = mine.filter(o => now - t(o) > 7 * DAY && now - t(o) <= 14 * DAY);\n  const sum = arr => arr.reduce((s, o) => s + Number(o.commission_ngn || 0), 0);\n  const all = sum(mine), wk = sum(week), pay = sum(payable);\n  totalPayable += pay;\n  if (pay > 0) ownerRows += '<tr><td>' + a.ref_code + '</td><td>' + a.full_name + '</td><td>' + ng(pay) + '</td><td>' + String(a.payout_details || '').replace(/</g, '') + '</td></tr>';\n  const share = items.map(r => '<li><b>' + String(r.title || '').replace(/</g, '') + '</b> (' + (r.currency || 'USD') + ' ' + Number(r.price || 0).toLocaleString('en-US') + ')<br>' + W + '?p=listing&code=' + r.listing_code + '&ref=' + a.ref_code + '</li>').join('');\n  const html = '<div style=\"font-family:system-ui,sans-serif;max-width:560px\"><h2 style=\"color:#f97316\">Your Xs week, ' + String(a.full_name || '').split(' ')[0] + '</h2><table style=\"border-collapse:collapse\"><tr><td style=\"padding:4px 12px 4px 0\">Sales this week</td><td><b>' + week.length + '</b></td></tr><tr><td style=\"padding:4px 12px 4px 0\">Earned this week</td><td><b>' + ng(wk) + '</b></td></tr><tr><td style=\"padding:4px 12px 4px 0\">Being paid now (past return window)</td><td><b>' + ng(pay) + '</b></td></tr><tr><td style=\"padding:4px 12px 4px 0\">All-time earnings</td><td><b>' + ng(all) + '</b></td></tr></table>' + (share ? '<h3>Share these this week</h3><ul>' + share + '</ul>' : '') + '<p>Tip: post one product a day in your WhatsApp status and one diaspora Facebook group. Tell a short real story, then the link.</p><p>Your code: <b>' + a.ref_code + '</b> &middot; ' + W + '?ref=' + a.ref_code + '</p><p>Xs by Xscrowsure</p></div>';\n  rows.push({ email: a.email, subject: week.length ? ('You earned ' + ng(wk) + ' on Xs this week') : 'Your Xs week + 3 products to share', html });\n}\nconst owner = '<div style=\"font-family:system-ui,sans-serif\"><h2>Affiliate payouts due: ' + ng(totalPayable) + '</h2><p>' + affs.length + ' active affiliates. ' + orders.length + ' paid referred orders all-time.</p>' + (ownerRows ? '<table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><th>Code</th><th>Name</th><th>Pay</th><th>Payout details</th></tr>' + ownerRows + '</table><p>Check each order was delivered and not refunded before paying.</p>' : '<p>Nothing to pay this week.</p>') + '</div>';\nreturn (rows.length ? rows : [{ email: '', subject: '', html: '' }]).map(r => ({ json: Object.assign(r, { owner_html: owner, owner_subject: 'Xs affiliate payouts due: ' + ng(totalPayable) }) }));"
+      },
+      "id": "f3f4db9d-78cb-476c-9a50-fe98da9e7757",
+      "name": "Work Out Commissions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email || \"astermarketingmedia@gmail.com\" }}",
+        "subject": "={{ $json.subject || \"Xs: no affiliates yet\" }}",
+        "message": "={{ $json.html || \"<p>No affiliates have joined yet. Share https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=earn</p>\" }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "cd4bcd8f-079b-4182-8e9f-80b89923c731",
+      "name": "Email Affiliate Statement",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        800
+      ],
+      "webhookId": "7475d553-f1f2-4974-9889-f8bc0f2405f3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "={{ $json.owner_subject }}",
+        "message": "={{ $json.owner_html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs MD"
+        }
+      },
+      "id": "a6a862a0-5625-40df-b4e3-ff10aac86aa9",
+      "name": "Email Owner Payout List",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        992
+      ],
+      "executeOnce": true,
+      "webhookId": "2efa1979-693b-4ee2-bff9-8963b3c2afd9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "beb7eb7b-df40-46fe-b7c9-32ba260a5dec",
+      "name": "Join Post Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        944,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "keyValue": "={{ $(\"Attach Video to Pack\").first().json.content_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "posted",
+            "youtube_id": "={{ $(\"Upload to YouTube\").first().json.id || $(\"Upload to YouTube\").first().json.uploadId || \"\" }}",
+            "facebook_id": "={{ $(\"Post to Facebook Page\").first().json.id || \"\" }}",
+            "posted_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "52bb7f8f-e937-44a4-bf88-5de6b15ebb75",
+      "name": "Mark Content Posted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        448
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=Posted: {{ $(\"Attach Video to Pack\").first().json.content_code }}",
+        "message": "=<div style=\"font-family:system-ui,sans-serif\"><h3>{{ $(\"Attach Video to Pack\").first().json.title }}</h3><p>YouTube: {{ ($(\"Upload to YouTube\").first().json.id || $(\"Upload to YouTube\").first().json.uploadId) ? \"https://www.youtube.com/shorts/\" + ($(\"Upload to YouTube\").first().json.id || $(\"Upload to YouTube\").first().json.uploadId) : \"FAILED: \" + JSON.stringify($(\"Upload to YouTube\").first().json.error || \"not connected\").slice(0, 300) }}</p><p>Facebook page: {{ $(\"Post to Facebook Page\").first().json.id ? \"posted, id \" + $(\"Post to Facebook Page\").first().json.id : \"FAILED: \" + JSON.stringify($(\"Post to Facebook Page\").first().json.error || \"not connected\").slice(0, 300) }}</p>{{ $(\"Attach Video to Pack\").first().json.found ? \"\" : \"<p><b>Warning:</b> content code not found, so a default title was used.</p>\" }}<p><b>Now post it on Instagram from your phone</b> (Reels, add a trending sound) with this caption:</p><div style=\"background:#f9fafb;padding:10px;border-radius:8px\">{{ $(\"Attach Video to Pack\").first().json.instagram_caption }}</div></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs Content Studio"
+        }
+      },
+      "id": "adc3f255-7f56-4818-b209-38e931899a54",
+      "name": "Email Posting Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        448
+      ],
+      "executeOnce": true,
+      "webhookId": "76d9b19b-0e99-45aa-9359-a16537240ad9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Morning 6am": {
+      "main": [
+        [
+          {
+            "node": "Find Viral Shorts on YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Viral Shorts on YouTube": {
+      "main": [
+        [
+          {
+            "node": "Get Exact View Counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Exact View Counts": {
+      "main": [
+        [
+          {
+            "node": "Search Trending Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Trending Videos": {
+      "main": [
+        [
+          {
+            "node": "Get Products to Promote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Products to Promote": {
+      "main": [
+        [
+          {
+            "node": "Get Past Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Past Content": {
+      "main": [
+        [
+          {
+            "node": "Get Posted Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Posted Videos": {
+      "main": [
+        [
+          {
+            "node": "Check Our Video Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Our Video Results": {
+      "main": [
+        [
+          {
+            "node": "Get Lessons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Lessons": {
+      "main": [
+        [
+          {
+            "node": "Pick Viral Refs and Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Viral Refs and Products": {
+      "main": [
+        [
+          {
+            "node": "Write Skit Packs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Skit Packs": {
+      "main": [
+        [
+          {
+            "node": "Split Skit Packs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Skit Packs": {
+      "main": [
+        [
+          {
+            "node": "Save Content Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Content Pack": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Brief": {
+      "main": [
+        [
+          {
+            "node": "Email Content Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Team Uploads Finished Video": {
+      "main": [
+        [
+          {
+            "node": "Find Content Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Content Pack": {
+      "main": [
+        [
+          {
+            "node": "Attach Video to Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Video to Pack": {
+      "main": [
+        [
+          {
+            "node": "Upload to YouTube",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post to Facebook Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to YouTube": {
+      "main": [
+        [
+          {
+            "node": "Join Post Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Facebook Page": {
+      "main": [
+        [
+          {
+            "node": "Join Post Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Affiliate Joins": {
+      "main": [
+        [
+          {
+            "node": "Make Affiliate Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Affiliate Code": {
+      "main": [
+        [
+          {
+            "node": "Save Affiliate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Affiliate": {
+      "main": [
+        [
+          {
+            "node": "Email Affiliate Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday 8am": {
+      "main": [
+        [
+          {
+            "node": "Get Affiliates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Affiliates": {
+      "main": [
+        [
+          {
+            "node": "Get Referred Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Referred Orders": {
+      "main": [
+        [
+          {
+            "node": "Get Shop Items to Share",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Shop Items to Share": {
+      "main": [
+        [
+          {
+            "node": "Work Out Commissions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work Out Commissions": {
+      "main": [
+        [
+          {
+            "node": "Email Affiliate Statement",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Owner Payout List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Join Post Results": {
+      "main": [
+        [
+          {
+            "node": "Mark Content Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Content Posted": {
+      "main": [
+        [
+          {
+            "node": "Email Posting Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9475ea3c-5862-42cf-a6f2-679153d7c1f2",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "e35b19bb-c430-4c31-8278-392e8c6cf6c3",
+      "name": "Spot viral formats",
+      "nodeIds": [
+        "ff5691ea-fe3a-4ee4-ba87-45aaf86d1a4a",
+        "c1fddd27-44e3-477a-9de4-15369661979c",
+        "34dfe594-5274-474b-b9c9-ba48c9c8b234",
+        "76f6265b-fd6f-4c31-b620-308708c871fa",
+        "266e3bc8-e779-4fe6-8247-c406db64b273",
+        "441b355e-717f-43a3-ae18-d70dbc8786b5",
+        "973ba8a5-f3be-40fd-9abe-5907452e2a61",
+        "bff176e2-689f-4a7c-ae48-f28793875cfc",
+        "96d5bba0-b96a-4d7e-8d69-09f217bf1c21"
+      ],
+      "description": "Each morning: viral formats plus what the learning loop found sells, scored to pick the 4 best products, reasons kept"
+    },
+    {
+      "id": "84178487-0062-4134-a0c5-abec977cb5b3",
+      "name": "Write daily skit packs",
+      "nodeIds": [
+        "bba64b61-cc2a-423d-88ae-f84437397f43",
+        "a083afc5-4c8a-46c6-8e85-36b3905242dd",
+        "a7f16d35-91a8-44c4-8cc4-61df074a1a70",
+        "2b897f82-484e-4b69-9c07-2bc0b7723a77",
+        "bec196fa-9f45-4cfa-89a4-05af49e7f674"
+      ],
+      "description": "Three original skits remixing viral formats, with captions and group posts, saved and emailed to film"
+    },
+    {
+      "id": "6c4cc5d3-f228-4d64-8f87-a85eeb154b95",
+      "name": "Publish finished video",
+      "nodeIds": [
+        "6efe21f9-48b5-4427-bef1-cc7ba6ee1603",
+        "a02d8ba7-627b-4763-9cfd-ed5a7fd79a58",
+        "1100a984-0c06-4038-b780-056bbe36f57e",
+        "e4566b02-9e75-4e11-b91a-3cdf7c8850c2",
+        "beb7eb7b-df40-46fe-b7c9-32ba260a5dec",
+        "52bb7f8f-e937-44a4-bf88-5de6b15ebb75",
+        "adc3f255-7f56-4818-b209-38e931899a54"
+      ],
+      "description": "Team uploads a filmed skit by code; it goes to YouTube Shorts and the Facebook page, then reports links"
+    },
+    {
+      "id": "17219ab2-2c97-459f-a4bd-7af8606a1b3d",
+      "name": "Sign up affiliates",
+      "nodeIds": [
+        "2ef03476-f605-47f7-ab5f-02fdcdc1e74f",
+        "1f134aa3-acbd-4c38-828e-a59d2598897f",
+        "34d3fb0f-0e81-48bb-9ca9-2bc6f2e2e574"
+      ],
+      "description": "Anyone joins free, gets a personal code and ready share links by email"
+    },
+    {
+      "id": "316b9735-5042-40dd-a67c-8c7513edbf1c",
+      "name": "Pay weekly commissions",
+      "nodeIds": [
+        "4c38f57e-8227-4922-84b4-24822cdb2ace",
+        "3b480832-74aa-4f5f-9ffa-32d2a46f7734",
+        "e90e90c8-ca4f-4f48-922b-daec7262e525",
+        "f3f4db9d-78cb-476c-9a50-fe98da9e7757",
+        "cd4bcd8f-079b-4182-8e9f-80b89923c731",
+        "a6a862a0-5625-40df-b4e3-ff10aac86aa9"
+      ],
+      "description": "Mondays: each affiliate gets earnings plus 3 products to share; owner gets the payout list"
+    }
+  ],
+  "id": "xMa0GMgN6GF7mn9p",
+  "tags": []
+}

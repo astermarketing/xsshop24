@@ -1,0 +1,1884 @@
+{
+  "name": "Xs - Affiliate Hub (Bring a Link, AI Sells It)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "xs-promote",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "52b725bf-0b62-4884-8a40-bacf5bde91ba",
+      "name": "Open Promote Page",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a3fa9b77-1b4a-45bb-898d-380fa1722e1c"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ String($json.query.c || 'none').slice(0, 30) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ca8ec994-a51f-4a1b-9d35-e05775dd7cad",
+      "name": "Find Link for Report",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst page = (title, inner) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + ' | Xs by Xscrowsure</title><style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f8fafc;color:#111827}header{background:#0d0d0d;color:#fff;padding:14px 18px}header b{color:#f97316}header a{color:#fdba74;text-decoration:none}main{max-width:900px;margin:auto;padding:18px}.box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:12px 0}.btn,button{display:inline-block;background:#f97316;color:#fff;border:0;border-radius:22px;padding:11px 18px;font-weight:700;text-decoration:none;cursor:pointer;font-size:1rem}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border:1px solid #d1d5db;border-radius:10px;font:inherit}.muted{color:#6b7280}.small{font-size:.85rem}textarea.copy{font-size:.85rem;background:#f9fafb}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.k{font-size:1.7rem;font-weight:800;color:#f97316}.hero{background:linear-gradient(90deg,#7c2d12,#f97316);color:#fff;border-radius:16px;padding:22px}.hero h1{margin:.2em 0}.chk{display:block;font-size:.85rem;margin:6px 0}.chk input{width:auto;margin-right:6px}.bad{background:#fef2f2;border-color:#fecaca}</style></head><body><header><b>Xs</b> by Xscrowsure &middot; <a href=\"' + W + '/xscrowsure?p=livemarket\">Live Market</a> &middot; <a href=\"' + W + '/xs-promote\">Add your link</a> &middot; <a href=\"' + W + '/xscrowsure\">Home</a></header><main>' + inner + '</main></body></html>';\nconst form = (pre) => { pre = pre || {}; const sel = (v) => (pre.kind === v ? ' selected' : '');\n  return '<form method=\"POST\" action=\"' + W + '/xs-promote\">' +\n  '<select name=\"kind\" required><option value=\"affiliate\"' + sel('affiliate') + '>I have an affiliate link</option><option value=\"own\"' + sel('own') + '>This is my own product (video or page)</option><option value=\"found\"' + sel('found') + '>I found a product: sell it for me</option></select>' +\n  '<input name=\"link\" type=\"url\" required placeholder=\"Paste the link (https://...)\" value=\"' + esc(pre.link || '') + '\"><input name=\"name\" required placeholder=\"Your name\" value=\"' + esc(pre.name || '') + '\"><input name=\"email\" type=\"email\" required placeholder=\"Your email (your report comes here)\" value=\"' + esc(pre.email || '') + '\"><input name=\"phone\" placeholder=\"WhatsApp (optional)\" value=\"' + esc(pre.phone || '') + '\">' +\n  '<div style=\"display:flex;gap:6px\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price (optional)\"><select name=\"currency\" style=\"max-width:110px\"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>KES</option><option>ZAR</option><option>GHS</option><option>AED</option><option>INR</option></select></div>' +\n  '<textarea name=\"notes\" rows=\"2\" placeholder=\"Anything buyers should know (optional)\">' + esc(pre.notes || '') + '</textarea>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"share\" value=\"yes\" required>Free plan: Xs promotes my link at no cost. In return, where Xs has its own affiliate account with the same store, 1 in 5 clicks may use the Xs link.</label>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>I own this link or product, it is legal to sell, and I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Every post is marked as an ad.</label>' +\n  '<button>Make my ad and start selling</button></form>'; };\n\nconst q = $('Open Promote Page').first().json.query || {};\nconst r = $input.first().json || {};\nif (q.p === 'stats') {\n  const ok = r.link_code && String(q.k || '').length >= 8 && String(q.k) === String(r.postback_key || '');\n  if (!ok) return [{ json: { html: page('Link report', '<div class=\"box bad\"><h2>We could not open this report</h2><p>Use the report link from your email. It holds your private key.</p><a class=\"btn\" href=\"' + W + '/xs-promote\">Add a new link</a></div>') } }];\n  const pb = W + '/xs-aff-postback?c=' + r.link_code + '&k=' + r.postback_key + '&amount={commission}';\n  const st = { live: 'Live on the Live Market', held: 'Waiting for a team check', source: 'Our sourcing team is looking at it', rejected: 'Not accepted', paused: 'Paused' }[r.status] || r.status;\n  const inner = '<div class=\"hero\"><span class=\"small\">Your link report</span><h1>' + esc(r.title || 'Your link') + '</h1><p>' + esc(st) + (r.safety_note ? ': ' + esc(r.safety_note) : '') + '</p></div>' +\n    '<div class=\"g\"><div class=\"box\"><div class=\"k\">' + Number(r.clicks || 0) + '</div>clicks so far</div><div class=\"box\"><div class=\"k\">' + Number(r.posts || 0) + '</div>AI posts on our socials</div><div class=\"box\"><div class=\"k\">' + Number(r.sales || 0) + '</div>sales reported by your network</div><div class=\"box\"><div class=\"k\">' + Number(r.commission_usd || 0).toFixed(2) + '</div>commission reported</div></div>' +\n    '<div class=\"box\"><h3>Your Xs link (share this one)</h3><textarea class=\"copy\" rows=\"1\" onclick=\"this.select()\">' + esc(W + '/xs-go?c=' + r.link_code) + '</textarea><p class=\"muted small\">Every click is counted, then the buyer goes straight to the store.</p></div>' +\n    '<div class=\"box\"><h3>See your sales here too</h3><p class=\"small\">In your affiliate network, find <b>Postback</b>, <b>S2S</b> or <b>Conversion URL</b> and paste this address. Swap <b>{commission}</b> for your network&rsquo;s own commission tag (for example {payout} or [commission]).</p><textarea class=\"copy\" rows=\"2\" onclick=\"this.select()\">' + esc(pb) + '</textarea><p class=\"muted small\">Amazon and some stores do not send sale alerts. Check their dashboard for those sales.</p></div>' +\n    (r.listing_code && r.status === 'live' ? '<a class=\"btn\" href=\"' + W + '/xscrowsure?p=listing&code=' + encodeURIComponent(r.listing_code) + '\">See it on the Live Market</a> ' : '') + '<a class=\"btn\" style=\"background:#111827\" href=\"' + W + '/xs-promote\">Add another link</a>';\n  return [{ json: { html: page('Link report', inner) } }];\n}\nconst inner = '<div class=\"hero\"><span class=\"small\">Free for everyone</span><h1>Got a product link? Our AI sells it for you.</h1><p>Paste an affiliate link, a product page, or a YouTube, Instagram or TikTok video. In about 30 seconds the AI writes the ad, puts it on the Live Market, posts it on our socials and gives you a tracked link that counts every click.</p></div>' +\n  '<div class=\"g\"><div class=\"box\"><h3>1. I have an affiliate link</h3><p class=\"muted small\">Amazon, Jumia, Konga, AliExpress, Temu, ClickBank, Impact, Awin, Selar and more. You keep your commission. We bring the buyers.</p></div><div class=\"box\"><h3>2. I sell my own product</h3><p class=\"muted small\">Showing it on YouTube, Instagram or TikTok? Paste the video link. The AI turns it into a listing, captions and posts. Buyers message you directly.</p></div><div class=\"box\"><h3>3. I found a product online</h3><p class=\"muted small\">Paste any product video or page. If Xs has an affiliate account with that store, we sell it under ours. If not, our team can source it for the Xs Shop.</p></div></div>' +\n  '<div class=\"box\"><h2>Add your link</h2>' + form({}) + '</div>' +\n  '<div class=\"g\"><div class=\"box\"><h3>How we track it</h3><p class=\"small\">Every click on your Xs link is counted. Sales show when your network sends a sale alert (postback) to your Xs link. Impact, Awin, CJ, ClickBank and most networks can do this.</p></div><div class=\"box\"><h3>YouTube, Instagram, TikTok</h3><p class=\"small\">YouTube and TikTok links work best: we read the title, picture and creator. Instagram often hides posts from outside readers, so add a short note and a price.</p></div><div class=\"box\"><h3>Rules that keep you legal</h3><p class=\"small\">No fake, copied or banned goods, no cure claims, no get-rich schemes. The AI checks every link before it goes live, and every post says #ad.</p></div></div>';\nreturn [{ json: { html: page('Add your affiliate link', inner) } }];\n"
+      },
+      "id": "61a279c1-1a28-4534-9477-f0b622926017",
+      "name": "Build Promote Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "8661ecfe-2d3d-4222-81f1-01b765aca1c9",
+      "name": "Send Promote Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-promote",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8e446093-02c0-4616-95bc-aeeeea3434ef",
+      "name": "Link Submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "77d054b7-be63-4501-8106-4465d3a720b8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst page = (title, inner) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + ' | Xs by Xscrowsure</title><style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f8fafc;color:#111827}header{background:#0d0d0d;color:#fff;padding:14px 18px}header b{color:#f97316}header a{color:#fdba74;text-decoration:none}main{max-width:900px;margin:auto;padding:18px}.box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:12px 0}.btn,button{display:inline-block;background:#f97316;color:#fff;border:0;border-radius:22px;padding:11px 18px;font-weight:700;text-decoration:none;cursor:pointer;font-size:1rem}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border:1px solid #d1d5db;border-radius:10px;font:inherit}.muted{color:#6b7280}.small{font-size:.85rem}textarea.copy{font-size:.85rem;background:#f9fafb}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.k{font-size:1.7rem;font-weight:800;color:#f97316}.hero{background:linear-gradient(90deg,#7c2d12,#f97316);color:#fff;border-radius:16px;padding:22px}.hero h1{margin:.2em 0}.chk{display:block;font-size:.85rem;margin:6px 0}.chk input{width:auto;margin-right:6px}.bad{background:#fef2f2;border-color:#fecaca}</style></head><body><header><b>Xs</b> by Xscrowsure &middot; <a href=\"' + W + '/xscrowsure?p=livemarket\">Live Market</a> &middot; <a href=\"' + W + '/xs-promote\">Add your link</a> &middot; <a href=\"' + W + '/xscrowsure\">Home</a></header><main>' + inner + '</main></body></html>';\nconst form = (pre) => { pre = pre || {}; const sel = (v) => (pre.kind === v ? ' selected' : '');\n  return '<form method=\"POST\" action=\"' + W + '/xs-promote\">' +\n  '<select name=\"kind\" required><option value=\"affiliate\"' + sel('affiliate') + '>I have an affiliate link</option><option value=\"own\"' + sel('own') + '>This is my own product (video or page)</option><option value=\"found\"' + sel('found') + '>I found a product: sell it for me</option></select>' +\n  '<input name=\"link\" type=\"url\" required placeholder=\"Paste the link (https://...)\" value=\"' + esc(pre.link || '') + '\"><input name=\"name\" required placeholder=\"Your name\" value=\"' + esc(pre.name || '') + '\"><input name=\"email\" type=\"email\" required placeholder=\"Your email (your report comes here)\" value=\"' + esc(pre.email || '') + '\"><input name=\"phone\" placeholder=\"WhatsApp (optional)\" value=\"' + esc(pre.phone || '') + '\">' +\n  '<div style=\"display:flex;gap:6px\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price (optional)\"><select name=\"currency\" style=\"max-width:110px\"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>KES</option><option>ZAR</option><option>GHS</option><option>AED</option><option>INR</option></select></div>' +\n  '<textarea name=\"notes\" rows=\"2\" placeholder=\"Anything buyers should know (optional)\">' + esc(pre.notes || '') + '</textarea>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"share\" value=\"yes\" required>Free plan: Xs promotes my link at no cost. In return, where Xs has its own affiliate account with the same store, 1 in 5 clicks may use the Xs link.</label>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>I own this link or product, it is legal to sell, and I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Every post is marked as an ad.</label>' +\n  '<button>Make my ad and start selling</button></form>'; };\n\nconst b = ($input.first().json || {}).body || {};\nconst clean = v => String(v == null ? '' : v).trim();\nconst link = clean(b.link).slice(0, 1500);\nconst kind = ['affiliate', 'own', 'found'].indexOf(clean(b.kind)) >= 0 ? clean(b.kind) : 'affiliate';\nconst email = clean(b.email).toLowerCase().slice(0, 120);\nconst errs = [];\nconst um = link.match(/^https?:\\/\\/([^\\/?#:@\\s]+)(?::\\d+)?(?:[\\/?#]|$)/i);\nconst u = um ? { hostname: um[1] } : null;\nif (!u) errs.push('Please paste a full link that starts with https://');\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) errs.push('Please enter a real email so we can send your report.');\nif (clean(b.share) !== 'yes' || !clean(b.terms)) errs.push('Please tick both boxes to agree to the free plan and the rules.');\nconst host = u ? u.hostname.toLowerCase().replace(/^www\\./, '') : '';\nif (u && (/^(localhost|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|169\\.254\\.|0\\.)/.test(host) || host.endsWith('.local') || host.endsWith('.internal') || host.indexOf('.') < 0)) errs.push('That link is not allowed.');\nlet platform = 'web';\nconst P = [['youtube', /(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$/], ['tiktok', /(^|\\.)tiktok\\.com$/], ['instagram', /(^|\\.)instagram\\.com$/], ['facebook', /(^|\\.)facebook\\.com$|(^|\\.)fb\\.watch$/], ['x', /(^|\\.)x\\.com$|(^|\\.)twitter\\.com$/]];\nfor (const [n, re] of P) if (re.test(host)) platform = n;\nconst NET = [['Amazon', /amazon\\.|amzn\\.to/], ['Jumia', /jumia\\./], ['Konga', /konga\\.com/], ['AliExpress', /aliexpress\\./], ['Temu', /temu\\.com/], ['ClickBank', /clickbank\\.net/], ['Impact', /sjv\\.io|ojrq\\.net|pxf\\.io|impact\\.com/], ['Awin', /awin1\\.com|awin\\.com/], ['CJ', /anrdoezrs|jdoqocy|tkqlhce|dpbolvw|kqzyfj/], ['ShareASale', /shareasale\\.com/], ['Selar', /selar\\.co/], ['eBay', /ebay\\./], ['Etsy', /etsy\\.com/], ['Shein', /shein\\./]];\nlet network = '';\nfor (const [n, re] of NET) if (re.test(host)) { network = n; break; }\nlet fetch_url = link;\nif (platform === 'youtube') fetch_url = 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(link);\nif (platform === 'tiktok') fetch_url = 'https://www.tiktok.com/oembed?url=' + encodeURIComponent(link);\nconst price = Number(String(b.price || '').replace(/[^0-9.]/g, '')) || 0;\nconst cur = (clean(b.currency).toUpperCase().match(/^[A-Z]{3}$/) || ['USD'])[0];\nconst pre = { kind, link, name: clean(b.name), email, phone: clean(b.phone), notes: clean(b.notes) };\nconst err_html = errs.length ? page('Check your details', '<div class=\"box bad\"><h2>Almost there</h2><ul>' + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul></div><div class=\"box\">' + form(pre) + '</div>') : '';\nreturn [{ json: { ok: errs.length === 0, err_html, kind, link, host, platform, network, fetch_url, name: clean(b.name).slice(0, 80) || 'Xs partner', email, phone: clean(b.phone).slice(0, 40), price, currency: cur, notes: clean(b.notes).slice(0, 600) } }];\n"
+      },
+      "id": "a6f45159-a2c5-48dd-98d1-c3f02714fb23",
+      "name": "Read Submission",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ok1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ac3899d8-b945-4d0b-b093-ffd485621891",
+      "name": "Details OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.fetch_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-GB,en;q=0.9"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "635578b6-c52a-41b5-b7a1-ada0c226f316",
+      "name": "Fetch the Link",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        352
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dEB5MjQirdE9oWZc",
+          "cachedResultName": "xs_affiliate_keys"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "active"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "c99adf0c-f9c8-43fa-a3c9-9eadd2b170d0",
+      "name": "Get Our Keys",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        352
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Read Submission').first().json;\nlet raw = '';\ntry { const f = $('Fetch the Link').first().json || {}; raw = typeof f.data === 'string' ? f.data : (f.data ? JSON.stringify(f.data) : (f.title ? JSON.stringify(f) : '')); } catch (e) { raw = ''; }\nraw = String(raw || '').slice(0, 600000);\nconst dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;|&#x27;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\s+/g, ' ').trim();\nconst facts = { title: '', description: '', image: '', creator: '', price: 0, currency: '', site: '' };\nif (s.platform === 'youtube' || s.platform === 'tiktok') {\n  try { const o = JSON.parse(raw); facts.title = dec(o.title); facts.creator = dec(o.author_name); facts.image = String(o.thumbnail_url || ''); facts.site = s.platform; } catch (e) {}\n} else {\n  const meta = k => { const a = new RegExp('<meta[^>]+(?:property|name|itemprop)=[\"\\']' + k + '[\"\\'][^>]*content=[\"\\']([^\"\\']*)', 'i'); const b = new RegExp('<meta[^>]+content=[\"\\']([^\"\\']*)[\"\\'][^>]*(?:property|name|itemprop)=[\"\\']' + k + '[\"\\']', 'i'); const m = raw.match(a) || raw.match(b); return m ? dec(m[1]) : ''; };\n  facts.title = meta('og:title') || meta('twitter:title') || dec((raw.match(/<title[^>]*>([^<]*)/i) || [])[1]);\n  facts.description = meta('og:description') || meta('description') || meta('twitter:description');\n  facts.image = meta('og:image') || meta('twitter:image');\n  facts.site = meta('og:site_name');\n  let pr = Number(String(meta('product:price:amount') || meta('og:price:amount') || meta('price')).replace(/[^0-9.]/g, '')) || 0;\n  if (!pr) { const m = raw.match(/\"price\"\\s*:\\s*\"?([0-9][0-9.,]*)/); if (m) pr = Number(m[1].replace(/,/g, '')) || 0; }\n  const mc = raw.match(/\"priceCurrency\"\\s*:\\s*\"([A-Z]{3})\"/);\n  facts.price = pr; facts.currency = meta('product:price:currency') || meta('og:price:currency') || (mc ? mc[1] : '');\n}\nif (/^(log ?in|sign ?in|instagram|facebook|access denied|just a moment|robot check|captcha)/i.test(facts.title)) facts.title = '';\nconst keys = $('Get Our Keys').all().map(i => i.json).filter(k => k && k.domain_match);\nconst key = keys.find(k => { const d = String(k.domain_match).toLowerCase().replace(/^www\\./, ''); return s.host === d || s.host.endsWith('.' + d) || s.host.indexOf(d) >= 0; });\nlet our_url = '';\nif (key) {\n  if (key.method === 'template' && String(key.link_template).indexOf('{url}') >= 0) our_url = String(key.link_template).split('{url}').join(encodeURIComponent(s.link));\n  else if (key.param_name && key.param_value) { const nm = String(key.param_name).replace(/[^A-Za-z0-9_.-]/g, ''); const parts = String(s.link).split('#'); let base = parts[0].replace(new RegExp('([?&])' + nm + '=[^&]*&?'), '$1').replace(/[?&]$/, ''); our_url = base + (base.indexOf('?') >= 0 ? '&' : '?') + nm + '=' + encodeURIComponent(key.param_value) + (parts[1] ? '#' + parts[1] : ''); }\n}\nconst ctx = { submit_type: s.kind, link: s.link, platform: s.platform, network: s.network, page_title: facts.title, page_description: facts.description.slice(0, 800), page_site: facts.site, creator: facts.creator, price_seen: facts.price ? facts.price + ' ' + facts.currency : '', price_given: s.price ? s.price + ' ' + s.currency : '', seller_notes: s.notes };\nreturn [{ json: Object.assign({}, s, { facts, our_url, key_network: key ? String(key.network || '') : '', prompt: JSON.stringify(ctx) }) }];\n"
+      },
+      "id": "6dbdf114-0f1d-4fec-a8ea-ba9c230e2c4d",
+      "name": "Pull Page Facts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Product link facts (JSON):\n{{ $json.prompt }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You write ads and check safety for Xs by Xscrowsure, a worldwide marketplace. You get facts about a product link someone submitted. Return ONLY one JSON object, no other text: {\"verdict\":\"ok or reject\",\"reason\":\"short reason if reject\",\"title\":\"clear product name, max 70 chars\",\"category\":\"one of: Electronics, Phones & Tablets, Fashion, Beauty & Health, Home & Kitchen, Baby & Kids, Sports & Outdoors, Vehicles, Digital Products, Food & Drinks, Courses, Other\",\"description\":\"60-120 words, simple English, only facts given\",\"price_guess\":0,\"currency\":\"\",\"hooks\":[\"3 short scroll-stopping first lines\"],\"instagram\":\"caption with 8-10 hashtags incl #XsByXscrowsure\",\"facebook\":\"page post\",\"whatsapp\":\"short friendly status text\",\"x\":\"max 200 chars\",\"tiktok\":\"15 second script: hook, 3 shots, call to action\",\"youtube_title\":\"max 70 chars\",\"youtube_description\":\"2-3 lines\",\"audience\":\"who buys this and where they are\"}. Write {LINK} where the buy link goes. Put #ad in every post. Never invent specs, prices, reviews, stock levels, discounts or results. No cure or health claims, no guarantees, no fake urgency, no income promises, no claims that a branded item is original. Reject if the item is or looks like: weapons, drugs or pills, adult content, counterfeit or replica goods, gambling or betting, crypto or forex get-rich offers, MLM or pyramid schemes, pirated software or media, tobacco or vapes, wildlife products, hate, or anything illegal; also reject phishing, login pages or links with no product. If facts are thin (for example an Instagram page that hid its content), use the seller notes and keep claims general; set verdict ok only if you can still name the product.",
+          "maxTokens": 3000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          }
+        }
+      },
+      "id": "6f78424d-79e3-49c8-942d-07256026136f",
+      "name": "AI Writes the Ad",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        352
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst page = (title, inner) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + ' | Xs by Xscrowsure</title><style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f8fafc;color:#111827}header{background:#0d0d0d;color:#fff;padding:14px 18px}header b{color:#f97316}header a{color:#fdba74;text-decoration:none}main{max-width:900px;margin:auto;padding:18px}.box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:12px 0}.btn,button{display:inline-block;background:#f97316;color:#fff;border:0;border-radius:22px;padding:11px 18px;font-weight:700;text-decoration:none;cursor:pointer;font-size:1rem}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border:1px solid #d1d5db;border-radius:10px;font:inherit}.muted{color:#6b7280}.small{font-size:.85rem}textarea.copy{font-size:.85rem;background:#f9fafb}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.k{font-size:1.7rem;font-weight:800;color:#f97316}.hero{background:linear-gradient(90deg,#7c2d12,#f97316);color:#fff;border-radius:16px;padding:22px}.hero h1{margin:.2em 0}.chk{display:block;font-size:.85rem;margin:6px 0}.chk input{width:auto;margin-right:6px}.bad{background:#fef2f2;border-color:#fecaca}</style></head><body><header><b>Xs</b> by Xscrowsure &middot; <a href=\"' + W + '/xscrowsure?p=livemarket\">Live Market</a> &middot; <a href=\"' + W + '/xs-promote\">Add your link</a> &middot; <a href=\"' + W + '/xscrowsure\">Home</a></header><main>' + inner + '</main></body></html>';\nconst form = (pre) => { pre = pre || {}; const sel = (v) => (pre.kind === v ? ' selected' : '');\n  return '<form method=\"POST\" action=\"' + W + '/xs-promote\">' +\n  '<select name=\"kind\" required><option value=\"affiliate\"' + sel('affiliate') + '>I have an affiliate link</option><option value=\"own\"' + sel('own') + '>This is my own product (video or page)</option><option value=\"found\"' + sel('found') + '>I found a product: sell it for me</option></select>' +\n  '<input name=\"link\" type=\"url\" required placeholder=\"Paste the link (https://...)\" value=\"' + esc(pre.link || '') + '\"><input name=\"name\" required placeholder=\"Your name\" value=\"' + esc(pre.name || '') + '\"><input name=\"email\" type=\"email\" required placeholder=\"Your email (your report comes here)\" value=\"' + esc(pre.email || '') + '\"><input name=\"phone\" placeholder=\"WhatsApp (optional)\" value=\"' + esc(pre.phone || '') + '\">' +\n  '<div style=\"display:flex;gap:6px\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price (optional)\"><select name=\"currency\" style=\"max-width:110px\"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>KES</option><option>ZAR</option><option>GHS</option><option>AED</option><option>INR</option></select></div>' +\n  '<textarea name=\"notes\" rows=\"2\" placeholder=\"Anything buyers should know (optional)\">' + esc(pre.notes || '') + '</textarea>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"share\" value=\"yes\" required>Free plan: Xs promotes my link at no cost. In return, where Xs has its own affiliate account with the same store, 1 in 5 clicks may use the Xs link.</label>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>I own this link or product, it is legal to sell, and I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Every post is marked as an ad.</label>' +\n  '<button>Make my ad and start selling</button></form>'; };\n\nconst s = $('Pull Page Facts').first().json;\nconst j = $input.first().json || {};\nlet txt = '';\ntry { txt = (j.output || []).filter(o => o.type === 'message').map(o => (o.content || []).map(c => typeof c.text === 'string' ? c.text : '').join('')).join('\\n'); } catch (e) { txt = ''; }\nlet a = {};\ntry { const m = txt.match(/\\{[\\s\\S]*\\}/); a = m ? JSON.parse(m[0]) : {}; } catch (e) { a = {}; }\nconst aiDown = !a.verdict;\nconst rnd = n => Math.random().toString(36).slice(2, 2 + n).toUpperCase().padEnd(n, '7');\nconst d = $now.toFormat('yyMMdd');\nconst link_code = 'AFX' + d + rnd(4);\nconst listing_code = 'AFF-' + d + '-' + rnd(4);\nconst postback_key = rnd(6) + rnd(6);\nconst tracked = W + '/xs-go?c=' + link_code;\nconst their_url = s.kind === 'found' ? '' : s.link;\nconst our_url = s.kind === 'own' ? '' : String(s.our_url || '');\nconst share_pct = their_url && our_url ? 20 : (our_url ? 100 : 0);\nconst title = String(a.title || s.facts.title || '').slice(0, 90);\nconst price = Number(s.price) || Number(s.facts.price) || Number(a.price_guess) || 0;\nconst currency = s.price ? s.currency : (s.facts.currency || a.currency || s.currency || 'USD');\nlet status = 'live', note = '';\nif (aiDown) { status = 'held'; note = 'Our AI check did not run, so the team will check it by hand.'; }\nelse if (a.verdict !== 'ok') { status = 'rejected'; note = String(a.reason || 'It breaks our selling rules.').slice(0, 300); }\nelse if (!title) { status = 'held'; note = 'We could not read the product from that link. Add a short note and a price, then send it again.'; }\nelse if (!their_url && !our_url) { status = 'source'; note = 'Xs has no affiliate account with this store yet, so our sourcing team will look at selling it in the Xs Shop.'; }\nconst fill = t => { let x = String(t || '').split('{LINK}').join(tracked).trim(); if (!x) return ''; if (x.indexOf(tracked) < 0) x += '\\n' + tracked; if (!/#ad\\b/i.test(x)) x += ' #ad'; return x; };\nconst pack = { hooks: Array.isArray(a.hooks) ? a.hooks.slice(0, 3).map(String) : [], instagram: fill(a.instagram), facebook: fill(a.facebook), tiktok: String(a.tiktok || ''), youtube_title: String(a.youtube_title || title).slice(0, 95), youtube_description: fill(a.youtube_description), whatsapp: fill(a.whatsapp), x: fill(String(a.x || title).slice(0, 200)), audience: String(a.audience || '') };\nconst image = /^https?:\\/\\//.test(String(s.facts.image || '')) ? String(s.facts.image) : '';\nconst desc = (String(a.description || s.facts.description || s.notes || title).slice(0, 1400) + (s.facts.creator ? ' Shown by ' + s.facts.creator + '.' : '')).trim();\nconst category = String(a.category || 'Other').slice(0, 40);\nconst stats = W + '/xs-promote?p=stats&c=' + link_code + '&k=' + postback_key;\nconst postback = W + '/xs-aff-postback?c=' + link_code + '&k=' + postback_key + '&amount={commission}';\nconst ta = (label, v, rows) => v ? '<p class=\"small\"><b>' + label + '</b></p><textarea class=\"copy\" rows=\"' + (rows || 4) + '\" onclick=\"this.select()\">' + esc(v) + '</textarea>' : '';\nconst packHtml = ta('WhatsApp status / groups', pack.whatsapp, 3) + ta('Instagram caption', pack.instagram, 5) + ta('Facebook post', pack.facebook, 4) + ta('X (Twitter)', pack.x, 2) + ta('TikTok / Reels script (15 seconds)', pack.tiktok, 5) + ta('YouTube title', pack.youtube_title, 1) + ta('YouTube description', pack.youtube_description, 3);\nconst wa = 'https://wa.me/?text=' + encodeURIComponent(pack.whatsapp || (title + ' ' + tracked));\nconst html_ok = page('Your ad is live', '<div class=\"hero\"><span class=\"small\">Done in seconds</span><h1>Your ad is live on the Live Market</h1><p>' + esc(title) + '</p></div>' +\n  '<div class=\"box\"><h3>Your tracked Xs link</h3><textarea class=\"copy\" rows=\"1\" onclick=\"this.select()\">' + esc(tracked) + '</textarea><p class=\"muted small\">Share this link, not the raw one, so every click counts for you. Our AI also posts your deal on the Xs social pages.</p><a class=\"btn\" style=\"background:#25D366\" target=\"_blank\" rel=\"noopener\" href=\"' + esc(wa) + '\">Share on WhatsApp now</a> <a class=\"btn\" href=\"' + W + '/xscrowsure?p=listing&code=' + listing_code + '\">See it on the Live Market</a></div>' +\n  '<div class=\"box\"><h3>Your ready-made ads (tap to copy)</h3>' + packHtml + '</div>' +\n  '<div class=\"box\"><h3>Count your sales too</h3><p class=\"small\">Paste this into your affiliate network&rsquo;s Postback / S2S / Conversion URL box. Swap {commission} for your network&rsquo;s commission tag.</p><textarea class=\"copy\" rows=\"2\" onclick=\"this.select()\">' + esc(postback) + '</textarea><p class=\"small\"><a href=\"' + esc(stats) + '\">Open my live report</a> (we emailed it to you too).</p></div>');\nconst heldMsg = { held: 'Our team will check it within 24 hours and email you.', source: 'Our sourcing team will reply within 24 hours.', rejected: 'You can send a different product any time.' }[status] || '';\nconst html_held = page('We got your link', '<div class=\"box' + (status === 'rejected' ? ' bad' : '') + '\"><h2>' + (status === 'rejected' ? 'We cannot accept this one' : 'Thanks, we got your link') + '</h2><p>' + esc(note) + '</p><p>' + esc(heldMsg) + '</p><a class=\"btn\" href=\"' + W + '/xs-promote\">Add another link</a> <a class=\"btn\" style=\"background:#111827\" href=\"' + W + '/xscrowsure?p=livemarket\">See the Live Market</a></div>');\nconst email_html = '<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#111827\"><div style=\"background:#0d0d0d;color:#fff;padding:14px 18px;border-radius:12px 12px 0 0\"><b style=\"color:#f97316\">Xs</b> by Xscrowsure</div><div style=\"border:1px solid #e5e7eb;border-top:0;padding:18px;border-radius:0 0 12px 12px\"><h2 style=\"color:#f97316;margin-top:0\">Your ad is live, ' + esc(String(s.name).split(' ')[0]) + '</h2><p><b>' + esc(title) + '</b></p><p>Your tracked link (share this one):<br><a href=\"' + tracked + '\">' + tracked + '</a></p><p>Your live report: <a href=\"' + esc(stats) + '\">open report</a></p><p>Sale alerts (postback) address for your network:<br><code>' + esc(postback) + '</code></p><h3>Ready-made posts</h3><p><b>WhatsApp:</b><br>' + esc(pack.whatsapp).replace(/\\n/g, '<br>') + '</p><p><b>Instagram:</b><br>' + esc(pack.instagram).replace(/\\n/g, '<br>') + '</p><p><b>Facebook:</b><br>' + esc(pack.facebook).replace(/\\n/g, '<br>') + '</p><p style=\"color:#6b7280;font-size:12px\">Free plan: Xs posts your deal on its socials. Where Xs has its own affiliate account with the same store, 1 in 5 clicks may use the Xs link. Every post is marked #ad. Keep this email: the report link is private.</p></div></div>';\nconst team_html = '<div style=\"font-family:Arial,sans-serif\"><h2>Affiliate link: ' + esc(status) + '</h2><p><b>' + esc(title || s.link) + '</b></p><p>' + esc(note) + '</p><p>Type: ' + esc(s.kind) + ' | Platform: ' + esc(s.platform) + ' | Network: ' + esc(s.network || 'unknown') + (s.key_network ? ' | Our key: ' + esc(s.key_network) : '') + '</p><p>Link: <a href=\"' + esc(s.link) + '\">' + esc(s.link) + '</a></p><p>From: ' + esc(s.name) + ' &lt;' + esc(s.email) + '&gt; ' + esc(s.phone) + '</p><p>Notes: ' + esc(s.notes) + '</p><p>AI said: ' + esc(a.reason || (aiDown ? 'AI did not answer' : 'ok')) + '</p><p>Code: ' + link_code + '. To publish it, set status to live in the xs_affiliate_links table and add it to xs_listings, or ask the assistant.</p></div>';\nreturn [{ json: { status, note, link_code, listing_code, postback_key, tracked, their_url, our_url, share_pct, title, price, currency, image, desc, category, submit_type: s.kind, platform: s.platform, network: s.network || s.key_network || '', source_url: s.link, name: s.name, email: s.email, phone: s.phone, ad_pack: JSON.stringify(pack), html_ok, html_held, email_html, team_html, email_subject: 'Your Xs ad is live: ' + title.slice(0, 60), team_subject: 'Xs affiliate link ' + status + ': ' + (title || s.host).slice(0, 60) } }];\n"
+      },
+      "id": "0bff7337-3398-4062-bb7e-212a4b70f927",
+      "name": "Shape the Listing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "link_code": "={{ $json.link_code }}",
+            "listing_code": "={{ $json.listing_code }}",
+            "submit_type": "={{ $json.submit_type }}",
+            "owner_name": "={{ $json.name }}",
+            "owner_email": "={{ $json.email }}",
+            "owner_phone": "={{ $json.phone }}",
+            "source_url": "={{ $json.source_url }}",
+            "platform": "={{ $json.platform }}",
+            "network": "={{ $json.network }}",
+            "their_url": "={{ $json.their_url }}",
+            "our_url": "={{ $json.our_url }}",
+            "share_pct": "={{ $json.share_pct }}",
+            "title": "={{ $json.title }}",
+            "image_url": "={{ $json.image }}",
+            "price": "={{ $json.price }}",
+            "currency": "={{ $json.currency }}",
+            "ad_pack": "={{ $json.ad_pack }}",
+            "safety_note": "={{ $json.note }}",
+            "status": "={{ $json.status }}",
+            "clicks": 0,
+            "our_clicks": 0,
+            "sales": 0,
+            "commission_usd": 0,
+            "posts": 0,
+            "postback_key": "={{ $json.postback_key }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "b0bc4def-19bf-4903-ba9e-490c04f62e6f",
+      "name": "Save the Link",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lv1",
+              "leftValue": "={{ $('Shape the Listing').item.json.status }}",
+              "rightValue": "live",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7563de1-14ca-4e04-ba90-903ea83a26cb",
+      "name": "Ready to Go Live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $('Shape the Listing').item.json.listing_code }}",
+            "listing_type": "affiliate",
+            "brand": "all",
+            "title": "={{ $('Shape the Listing').item.json.title }}",
+            "description": "={{ $('Shape the Listing').item.json.desc }}",
+            "category": "={{ $('Shape the Listing').item.json.category }}",
+            "price": "={{ $('Shape the Listing').item.json.price }}",
+            "currency": "={{ $('Shape the Listing').item.json.currency }}",
+            "location": "Ships from the partner store",
+            "seller_name": "={{ $('Shape the Listing').item.json.name }}",
+            "seller_email": "={{ $('Shape the Listing').item.json.email }}",
+            "seller_phone": "={{ $('Shape the Listing').item.json.phone }}",
+            "image_url": "={{ $('Shape the Listing').item.json.image }}",
+            "supplier_link": "={{ $('Shape the Listing').item.json.tracked }}",
+            "source": "affiliate",
+            "sold_by": "partner",
+            "status": "live",
+            "verify_status": "partner",
+            "enquiry_count": 0
+          }
+        },
+        "options": {}
+      },
+      "id": "3f12c5bb-d3f3-4908-9302-59a2efb8b5b4",
+      "name": "Put on Live Market",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Shape the Listing').item.json.email }}",
+        "subject": "={{ $('Shape the Listing').item.json.email_subject }}",
+        "message": "={{ $('Shape the Listing').item.json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3f058e84-add5-4eb4-8d2e-0ff7c165c5e2",
+      "name": "Email Owner Their Ad",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1776,
+        352
+      ],
+      "webhookId": "a77ce88b-070e-48c1-bcf4-89bf1cb4ae79",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Shape the Listing').first().json.html_ok }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f8d7934a-94e7-408d-ad1e-f5ba6c284949",
+      "name": "Show Ad Pack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2000,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "={{ $('Shape the Listing').item.json.team_subject }}",
+        "message": "={{ $('Shape the Listing').item.json.team_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e0d16bf2-4354-4fab-9519-dbe800f6b54f",
+      "name": "Email Team to Check",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1552,
+        544
+      ],
+      "webhookId": "3014f1a1-3e30-4b84-84ec-74e473184c0d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Shape the Listing').first().json.html_held }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ecb0bb8d-e061-422e-9c9f-f074788708bb",
+      "name": "Show Under Review",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1776,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.err_html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "5b6909b3-4ce7-421c-8fd3-156f998b2ad8",
+      "name": "Show What to Fix",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-go",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a828bced-f2d1-41ef-94ba-a8e11fb5a75b",
+      "name": "Link Clicked",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "1a93c978-2370-44a5-bd78-0fa5128ab7f7"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ String($json.query.c || 'none').slice(0, 30) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d328f821-4c88-4823-8634-020062754740",
+      "name": "Find Clicked Link",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        576
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst LM = W + '/xscrowsure?p=livemarket';\nconst ok = !!r.link_code && r.status === 'live';\nlet dest = LM, use_our = false;\nconst clicks = Number(r.clicks || 0) + 1;\nif (ok) {\n  const their = String(r.their_url || ''), our = String(r.our_url || '');\n  const pct = Number(r.share_pct || 0);\n  const every = pct > 0 ? Math.max(2, Math.round(100 / pct)) : 0;\n  if (our && (!their || (every && clicks % every === 0))) { dest = our; use_our = true; } else if (their) dest = their;\n}\nif (!/^https?:\\/\\//i.test(dest)) dest = LM;\nreturn [{ json: { found: ok, link_code: String(r.link_code || ''), dest, use_our, clicks, our_clicks: Number(r.our_clicks || 0) + (use_our ? 1 : 0) } }];\n"
+      },
+      "id": "fe819644-0aac-442c-a9ed-688f64cd4946",
+      "name": "Pick Destination",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.dest }}",
+        "options": {}
+      },
+      "id": "69673dcc-e28a-4400-801b-76a8f1003c52",
+      "name": "Send Buyer to Store",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "kn1",
+              "leftValue": "={{ $('Pick Destination').item.json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "de8867a3-6cc3-4889-aca9-176aaf5b4644",
+      "name": "Known Link?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ $('Pick Destination').item.json.link_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "clicks": "={{ $('Pick Destination').item.json.clicks }}",
+            "our_clicks": "={{ $('Pick Destination').item.json.our_clicks }}",
+            "last_click_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "dd93dbcc-0eb1-4df3-b256-fe2a6d78185e",
+      "name": "Count the Click",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-aff-postback",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a997a63b-5625-49de-87f5-fa683ef1eccf",
+      "name": "Sale Reported",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        672
+      ],
+      "webhookId": "c7dc2829-fff6-4366-81c5-97ed98c0f9a1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ String($json.query.c || 'none').slice(0, 30) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d14d9122-e373-4e38-be81-85619c36868c",
+      "name": "Find Sold Link",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        896
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = ($('Sale Reported').first().json || {}).query || {};\nconst r = $input.first().json || {};\nconst amt = Number(String(q.amount || q.commission || q.payout || '0').replace(/[^0-9.]/g, '')) || 0;\nconst key = String(q.k || '');\nconst ok = !!r.link_code && key.length >= 8 && key === String(r.postback_key || '') && amt >= 0 && amt < 100000;\nreturn [{ json: { ok, link_code: String(r.link_code || ''), sales: Number(r.sales || 0) + 1, commission_usd: Math.round((Number(r.commission_usd || 0) + amt) * 100) / 100 } }];\n"
+      },
+      "id": "b3d28092-9af6-4192-b28f-32a584818dd9",
+      "name": "Check the Sale",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "sg1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e9a3186d-25cf-4c60-a368-f1664fba6755",
+      "name": "Sale Genuine?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ $('Check the Sale').item.json.link_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sales": "={{ $('Check the Sale').item.json.sales }}",
+            "commission_usd": "={{ $('Check the Sale').item.json.commission_usd }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "5c3624ca-6d36-4915-8e4e-b0e9d15619f3",
+      "name": "Record the Sale",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "ok",
+        "options": {}
+      },
+      "id": "11bdafb8-2b75-45bb-af59-c356a7f5d783",
+      "name": "Reply OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1168,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "refused",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "fad3f241-39c7-4259-920c-d377e6fac97f",
+      "name": "Reply Refused",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Xs admin: add our affiliate key",
+        "formDescription": "Add Xs's own affiliate account for a store. Any link for that store then earns for Xs: fully for products people found, and 1 in 5 clicks on partner links (as the free plan says).",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Store or network name (e.g. Amazon US, Jumia NG, Awin)",
+              "fieldName": "network",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Store web address (e.g. amazon.com)",
+              "fieldName": "domain_match",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "How does our link work?",
+              "fieldType": "dropdown",
+              "fieldName": "method",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Add a tag to the store link (Amazon tag=...)"
+                  },
+                  {
+                    "option": "Wrap the store link in our network link"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tag name (e.g. tag)",
+              "fieldName": "param_name"
+            },
+            {
+              "fieldLabel": "Tag value (e.g. xsshop24-20)",
+              "fieldName": "param_value"
+            },
+            {
+              "fieldLabel": "Network link with {url} where the store link goes",
+              "fieldName": "link_template",
+              "placeholder": "https://www.awin1.com/cread.php?awinmid=123&awinaffid=456&ued={url}"
+            },
+            {
+              "fieldLabel": "Commission note (optional)",
+              "fieldName": "commission_note"
+            }
+          ]
+        },
+        "options": {
+          "path": "xs-add-affiliate-key",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Saved. New links for this store now earn for Xs."
+            }
+          }
+        }
+      },
+      "id": "b96cc225-b046-4dd2-931f-e22902371a4e",
+      "name": "Add Our Store Key",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        896
+      ],
+      "webhookId": "10a890ba-d0c7-46f9-91c1-580c4a8246b1",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const f = $input.first().json || {};\nconst t = v => String(v == null ? '' : v).trim();\nconst dom = t(f.domain_match).toLowerCase().replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0];\nconst method = /wrap/i.test(t(f.method)) ? 'template' : 'param';\nreturn [{ json: { network: t(f.network).slice(0, 60), domain_match: dom, method, param_name: t(f.param_name).slice(0, 40), param_value: t(f.param_value).slice(0, 160), link_template: t(f.link_template).slice(0, 800), commission_note: t(f.commission_note).slice(0, 200), status: 'active' } }];\n"
+      },
+      "id": "a5f185a2-5355-4c8f-93a9-db4db09f9063",
+      "name": "Tidy the Key",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dEB5MjQirdE9oWZc",
+          "cachedResultName": "xs_affiliate_keys"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "network": "={{ $json.network }}",
+            "domain_match": "={{ $json.domain_match }}",
+            "method": "={{ $json.method }}",
+            "param_name": "={{ $json.param_name }}",
+            "param_value": "={{ $json.param_value }}",
+            "link_template": "={{ $json.link_template }}",
+            "commission_note": "={{ $json.commission_note }}",
+            "status": "active"
+          }
+        },
+        "options": {}
+      },
+      "id": "2c77551d-a060-4b3f-9a80-2b99d1fcc155",
+      "name": "Save Our Key",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 11,18 * * *"
+            }
+          ]
+        }
+      },
+      "id": "9afa1556-972f-47f7-b632-af51f807bb32",
+      "name": "Twice a Day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "c79316ff-4edf-4c6d-ab7b-48a7b9dd536e",
+      "name": "Get Live Affiliate Links",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        1248
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "social_profile",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "baa9aa16-0e8c-4ded-9663-84ceea0faf02",
+      "name": "Get Store Profiles",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        1248
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c2849d75-2ed9-4125-ba55-fa4cbf86a3c0",
+      "name": "Get Our Upload Profiles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        1248
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const L = $('Get Live Affiliate Links').all().map(i => i.json).filter(r => r && r.link_code && /^https?:\\/\\//.test(String(r.image_url || '')));\nconst storeProfiles = new Set($('Get Store Profiles').all().map(i => String((i.json || {}).social_profile || '').toLowerCase()).filter(Boolean));\nlet up = {};\ntry { up = $('Get Our Upload Profiles').first().json || {}; } catch (e) { up = {}; }\nconst profiles = Array.isArray(up.profiles) ? up.profiles : [];\nconst POSTP = ['instagram', 'facebook', 'x', 'threads', 'linkedin', 'bluesky'];\nconst linked = p => { const sa = (p && p.social_accounts) || {}; return Object.keys(sa).filter(k => POSTP.indexOf(k) >= 0 && sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required); };\nconst ours = profiles.find(p => /^(xs|xscrowsure|xsshop|aster)/i.test(String(p.username || '')) && !storeProfiles.has(String(p.username || '').toLowerCase()) && linked(p).length);\nif (!ours || !L.length) return [];\nconst plats = linked(ours);\nconst t = r => r.last_promoted_at ? new Date(r.last_promoted_at).getTime() : 0;\nconst score = r => (Number(r.clicks || 0) + 1) / (Number(r.posts || 0) + 1);\nconst pick = L.filter(r => Date.now() - t(r) > 20 * 3600000).sort((a, b) => (t(a) - t(b)) || (score(b) - score(a))).slice(0, 3);\nconst out = [];\nfor (const r of pick) {\n  let p = {};\n  try { p = JSON.parse(r.ad_pack || '{}'); } catch (e) { p = {}; }\n  const link = 'https://astersystem.app.n8n.cloud/webhook/xs-go?c=' + r.link_code;\n  for (const pl of plats) {\n    const short = pl === 'x' || pl === 'bluesky' || pl === 'threads';\n    let cap = short ? String(p.x || r.title || '') : String(p.instagram || p.facebook || r.title || '');\n    if (cap.indexOf(link) < 0) cap = (short ? cap.slice(0, 200) : cap) + ' ' + link;\n    if (!/#ad\\b/i.test(cap)) cap += ' #ad';\n    out.push({ json: { link_code: r.link_code, posts: Number(r.posts || 0), user: ours.username, platform: pl, title: cap.slice(0, short ? 280 : 2000), description: cap.slice(0, 2000), photo: r.image_url } });\n  }\n}\nreturn out;\n"
+      },
+      "id": "0f9cf193-fd36-418a-9aba-a24569aaa1ad",
+      "name": "Pick Deals to Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "photos[]",
+              "value": "={{ $json.photo }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "6b6a3820-bc49-4e38-aeed-47ffadb3a2a9",
+      "name": "Post the Deal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1168,
+        1248
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ins = $input.all();\nconst picks = $('Pick Deals to Post').all();\nconst m = {};\nins.forEach((it, i) => {\n  const pi = it.pairedItem; const idx = pi && typeof pi.item === 'number' ? pi.item : i;\n  const p = (picks[idx] || {}).json || {};\n  const r = it.json || {};\n  if (!p.link_code) return;\n  const good = r.success === true || !!r.request_id || (r.results && Object.keys(r.results).some(k => r.results[k] && r.results[k].success));\n  m[p.link_code] = m[p.link_code] || { link_code: p.link_code, posts: p.posts, ok: 0 };\n  if (good) m[p.link_code].ok++;\n});\nreturn Object.values(m).filter(x => x.ok > 0).map(x => ({ json: { link_code: x.link_code, posts: Number(x.posts || 0) + 1 } }));\n"
+      },
+      "id": "c1b48950-65da-449b-821c-ab3598769847",
+      "name": "Tally Deal Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "link_code",
+              "keyValue": "={{ $json.link_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "posts": "={{ $json.posts }}",
+            "last_promoted_at": "={{ $now.toISO() }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "daa836fe-568c-4464-8de5-5d6b41529b3f",
+      "name": "Mark Deal Promoted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "f131e699-1f12-47f7-8022-e1808d331ee1",
+      "name": "Every Monday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1344
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "MRk9snEicWmNflhf",
+          "cachedResultName": "xs_affiliate_links"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "condition": "neq",
+              "keyValue": "deleted"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "ea567ec3-89ae-447d-a290-953b219699d4",
+      "name": "Get All Affiliate Links",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        1568
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst page = (title, inner) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + ' | Xs by Xscrowsure</title><style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f8fafc;color:#111827}header{background:#0d0d0d;color:#fff;padding:14px 18px}header b{color:#f97316}header a{color:#fdba74;text-decoration:none}main{max-width:900px;margin:auto;padding:18px}.box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin:12px 0}.btn,button{display:inline-block;background:#f97316;color:#fff;border:0;border-radius:22px;padding:11px 18px;font-weight:700;text-decoration:none;cursor:pointer;font-size:1rem}input,select,textarea{width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border:1px solid #d1d5db;border-radius:10px;font:inherit}.muted{color:#6b7280}.small{font-size:.85rem}textarea.copy{font-size:.85rem;background:#f9fafb}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.k{font-size:1.7rem;font-weight:800;color:#f97316}.hero{background:linear-gradient(90deg,#7c2d12,#f97316);color:#fff;border-radius:16px;padding:22px}.hero h1{margin:.2em 0}.chk{display:block;font-size:.85rem;margin:6px 0}.chk input{width:auto;margin-right:6px}.bad{background:#fef2f2;border-color:#fecaca}</style></head><body><header><b>Xs</b> by Xscrowsure &middot; <a href=\"' + W + '/xscrowsure?p=livemarket\">Live Market</a> &middot; <a href=\"' + W + '/xs-promote\">Add your link</a> &middot; <a href=\"' + W + '/xscrowsure\">Home</a></header><main>' + inner + '</main></body></html>';\nconst form = (pre) => { pre = pre || {}; const sel = (v) => (pre.kind === v ? ' selected' : '');\n  return '<form method=\"POST\" action=\"' + W + '/xs-promote\">' +\n  '<select name=\"kind\" required><option value=\"affiliate\"' + sel('affiliate') + '>I have an affiliate link</option><option value=\"own\"' + sel('own') + '>This is my own product (video or page)</option><option value=\"found\"' + sel('found') + '>I found a product: sell it for me</option></select>' +\n  '<input name=\"link\" type=\"url\" required placeholder=\"Paste the link (https://...)\" value=\"' + esc(pre.link || '') + '\"><input name=\"name\" required placeholder=\"Your name\" value=\"' + esc(pre.name || '') + '\"><input name=\"email\" type=\"email\" required placeholder=\"Your email (your report comes here)\" value=\"' + esc(pre.email || '') + '\"><input name=\"phone\" placeholder=\"WhatsApp (optional)\" value=\"' + esc(pre.phone || '') + '\">' +\n  '<div style=\"display:flex;gap:6px\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price (optional)\"><select name=\"currency\" style=\"max-width:110px\"><option>USD</option><option>NGN</option><option>GBP</option><option>EUR</option><option>KES</option><option>ZAR</option><option>GHS</option><option>AED</option><option>INR</option></select></div>' +\n  '<textarea name=\"notes\" rows=\"2\" placeholder=\"Anything buyers should know (optional)\">' + esc(pre.notes || '') + '</textarea>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"share\" value=\"yes\" required>Free plan: Xs promotes my link at no cost. In return, where Xs has its own affiliate account with the same store, 1 in 5 clicks may use the Xs link.</label>' +\n  '<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>I own this link or product, it is legal to sell, and I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Every post is marked as an ad.</label>' +\n  '<button>Make my ad and start selling</button></form>'; };\n\nconst L = $input.all().map(i => i.json).filter(r => r && r.link_code && r.owner_email);\nif (!L.length) return [];\nconst by = {};\nfor (const r of L) { const k = String(r.owner_email).toLowerCase(); (by[k] = by[k] || []).push(r); }\nlet md = '', T = { c: 0, o: 0, s: 0, m: 0, live: 0 };\nconst out = [];\nfor (const em of Object.keys(by)) {\n  const rs = by[em].sort((a, b) => Number(b.clicks || 0) - Number(a.clicks || 0));\n  const name = String(rs[0].owner_name || '').split(' ')[0] || 'there';\n  let c = 0, s = 0, m = 0;\n  const rows = rs.map(r => { c += Number(r.clicks || 0); s += Number(r.sales || 0); m += Number(r.commission_usd || 0); T.o += Number(r.our_clicks || 0); if (r.status === 'live') T.live++;\n    return '<tr><td style=\"padding:6px;border-bottom:1px solid #eee\">' + esc(r.title || r.link_code) + '<br><span style=\"color:#6b7280;font-size:12px\">' + esc(r.status) + '</span></td><td style=\"padding:6px;border-bottom:1px solid #eee\">' + Number(r.clicks || 0) + '</td><td style=\"padding:6px;border-bottom:1px solid #eee\">' + Number(r.posts || 0) + '</td><td style=\"padding:6px;border-bottom:1px solid #eee\">' + Number(r.sales || 0) + '</td><td style=\"padding:6px;border-bottom:1px solid #eee\"><a href=\"' + W + '/xs-promote?p=stats&c=' + r.link_code + '&k=' + esc(r.postback_key) + '\">report</a></td></tr>'; }).join('');\n  T.c += c; T.s += s; T.m += m;\n  md += '<tr><td>' + esc(rs[0].owner_name) + '</td><td>' + esc(em) + '</td><td>' + rs.length + '</td><td>' + c + '</td><td>' + s + '</td></tr>';\n  const html = '<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto\"><h2 style=\"color:#f97316\">Your Xs links this week, ' + esc(name) + '</h2><p><b>' + c + '</b> clicks so far, <b>' + s + '</b> sales reported by your networks.</p><table style=\"border-collapse:collapse;width:100%\"><tr><th align=\"left\">Product</th><th>Clicks</th><th>AI posts</th><th>Sales</th><th></th></tr>' + rows + '</table><p>Tip: share your Xs link in one WhatsApp group and your status today. Links that get shared by people sell 3 to 5 times better than ads alone.</p><p><a href=\"' + W + '/xs-promote\" style=\"background:#f97316;color:#fff;padding:10px 16px;border-radius:20px;text-decoration:none\">Add another link</a></p></div>';\n  out.push({ email: em, subject: c ? ('Your Xs links got ' + c + ' clicks') : 'Your Xs links: weekly report', html });\n}\nconst md_html = '<div style=\"font-family:Arial,sans-serif\"><h2>Affiliate Hub weekly</h2><p>' + L.length + ' links from ' + Object.keys(by).length + ' people. ' + T.live + ' live. ' + T.c + ' clicks so far (' + T.o + ' went through our own affiliate keys). ' + T.s + ' sales reported, ' + T.m.toFixed(2) + ' commission reported to partners.</p><table border=\"1\" cellpadding=\"5\" style=\"border-collapse:collapse\"><tr><th>Name</th><th>Email</th><th>Links</th><th>Clicks</th><th>Sales</th></tr>' + md + '</table><p>Add our own store keys (Amazon tag, Awin, Impact...) so more clicks earn for Xs: ' + 'https://astersystem.app.n8n.cloud/form/xs-add-affiliate-key</p></div>';\nreturn out.map(o => ({ json: Object.assign(o, { md_html, md_subject: 'Affiliate Hub: ' + T.c + ' clicks, ' + T.s + ' sales reported' }) }));\n"
+      },
+      "id": "5255611d-b834-479f-be9f-d9b95f2071c4",
+      "name": "Build Weekly Reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "dda2901e-b821-4c2d-838d-442f532a17c4",
+      "name": "Email Link Owners",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        1472
+      ],
+      "webhookId": "2745162e-76a1-4da3-b6aa-73f80d371641",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "={{ $json.md_subject }}",
+        "message": "={{ $json.md_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1eaa994d-fea4-4b5f-9c53-880b308c659a",
+      "name": "Email MD Summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        1664
+      ],
+      "webhookId": "f38b4734-e535-472e-8c78-a450645b6f84",
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Promote Page": {
+      "main": [
+        [
+          {
+            "node": "Find Link for Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Link for Report": {
+      "main": [
+        [
+          {
+            "node": "Build Promote Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Promote Page": {
+      "main": [
+        [
+          {
+            "node": "Send Promote Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Submitted": {
+      "main": [
+        [
+          {
+            "node": "Read Submission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Submission": {
+      "main": [
+        [
+          {
+            "node": "Details OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Details OK?": {
+      "main": [
+        [
+          {
+            "node": "Fetch the Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show What to Fix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch the Link": {
+      "main": [
+        [
+          {
+            "node": "Get Our Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Our Keys": {
+      "main": [
+        [
+          {
+            "node": "Pull Page Facts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Page Facts": {
+      "main": [
+        [
+          {
+            "node": "AI Writes the Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Writes the Ad": {
+      "main": [
+        [
+          {
+            "node": "Shape the Listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape the Listing": {
+      "main": [
+        [
+          {
+            "node": "Save the Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save the Link": {
+      "main": [
+        [
+          {
+            "node": "Ready to Go Live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to Go Live?": {
+      "main": [
+        [
+          {
+            "node": "Put on Live Market",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Team to Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Put on Live Market": {
+      "main": [
+        [
+          {
+            "node": "Email Owner Their Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Owner Their Ad": {
+      "main": [
+        [
+          {
+            "node": "Show Ad Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Team to Check": {
+      "main": [
+        [
+          {
+            "node": "Show Under Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Clicked": {
+      "main": [
+        [
+          {
+            "node": "Find Clicked Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Clicked Link": {
+      "main": [
+        [
+          {
+            "node": "Pick Destination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Destination": {
+      "main": [
+        [
+          {
+            "node": "Send Buyer to Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Buyer to Store": {
+      "main": [
+        [
+          {
+            "node": "Known Link?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Known Link?": {
+      "main": [
+        [
+          {
+            "node": "Count the Click",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sale Reported": {
+      "main": [
+        [
+          {
+            "node": "Find Sold Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Sold Link": {
+      "main": [
+        [
+          {
+            "node": "Check the Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the Sale": {
+      "main": [
+        [
+          {
+            "node": "Sale Genuine?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sale Genuine?": {
+      "main": [
+        [
+          {
+            "node": "Record the Sale",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply Refused",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record the Sale": {
+      "main": [
+        [
+          {
+            "node": "Reply OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Our Store Key": {
+      "main": [
+        [
+          {
+            "node": "Tidy the Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy the Key": {
+      "main": [
+        [
+          {
+            "node": "Save Our Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twice a Day": {
+      "main": [
+        [
+          {
+            "node": "Get Live Affiliate Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Affiliate Links": {
+      "main": [
+        [
+          {
+            "node": "Get Store Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Store Profiles": {
+      "main": [
+        [
+          {
+            "node": "Get Our Upload Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Our Upload Profiles": {
+      "main": [
+        [
+          {
+            "node": "Pick Deals to Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Deals to Post": {
+      "main": [
+        [
+          {
+            "node": "Post the Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post the Deal": {
+      "main": [
+        [
+          {
+            "node": "Tally Deal Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Deal Posts": {
+      "main": [
+        [
+          {
+            "node": "Mark Deal Promoted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday 9am": {
+      "main": [
+        [
+          {
+            "node": "Get All Affiliate Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Affiliate Links": {
+      "main": [
+        [
+          {
+            "node": "Build Weekly Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Weekly Reports": {
+      "main": [
+        [
+          {
+            "node": "Email Link Owners",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email MD Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "61fd4615-93d2-4781-89b8-635f94fa51ef",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "1da5ec43-b36b-4ed4-accb-b4ecf0a63694",
+      "name": "Show promote page",
+      "nodeIds": [
+        "ca8ec994-a51f-4a1b-9d35-e05775dd7cad",
+        "61a279c1-1a28-4534-9477-f0b622926017",
+        "8661ecfe-2d3d-4222-81f1-01b765aca1c9"
+      ],
+      "description": "Public page where anyone adds a link, plus each owner's private click and sales report"
+    },
+    {
+      "id": "8a3cf566-06b9-4828-8711-048c6138367f",
+      "name": "Read the product link",
+      "nodeIds": [
+        "a6f45159-a2c5-48dd-98d1-c3f02714fb23",
+        "ac3899d8-b945-4d0b-b093-ffd485621891",
+        "5b6909b3-4ce7-421c-8fd3-156f998b2ad8",
+        "635578b6-c52a-41b5-b7a1-ada0c226f316",
+        "c99adf0c-f9c8-43fa-a3c9-9eadd2b170d0",
+        "6dbdf114-0f1d-4fec-a8ea-ba9c230e2c4d"
+      ],
+      "description": "Checks the form, reads the page or YouTube/TikTok video, and finds our own store key if we have one"
+    },
+    {
+      "id": "4e671d09-58c3-45ac-83bf-fc4e6cccb8ad",
+      "name": "Write and check the ad",
+      "nodeIds": [
+        "6f78424d-79e3-49c8-942d-07256026136f",
+        "0bff7337-3398-4062-bb7e-212a4b70f927",
+        "b0bc4def-19bf-4903-ba9e-490c04f62e6f"
+      ],
+      "description": "AI writes posts for every channel, blocks banned goods, adds #ad, and creates the tracked link"
+    },
+    {
+      "id": "8baf99d4-2094-4528-a1bc-952af14c5e12",
+      "name": "Publish or hold",
+      "nodeIds": [
+        "b7563de1-14ca-4e04-ba90-903ea83a26cb",
+        "3f12c5bb-d3f3-4908-9302-59a2efb8b5b4",
+        "3f058e84-add5-4eb4-8d2e-0ff7c165c5e2",
+        "f8d7934a-94e7-408d-ad1e-f5ba6c284949",
+        "e0d16bf2-4354-4fab-9519-dbe800f6b54f",
+        "ecb0bb8d-e061-422e-9c9f-f074788708bb"
+      ],
+      "description": "Safe deals go straight onto the Live Market with the owner emailed; unclear ones go to the team"
+    },
+    {
+      "id": "fe08d052-7377-46db-885d-4c785b7970f0",
+      "name": "Count every click",
+      "nodeIds": [
+        "d328f821-4c88-4823-8634-020062754740",
+        "fe819644-0aac-442c-a9ed-688f64cd4946",
+        "69673dcc-e28a-4400-801b-76a8f1003c52",
+        "de8867a3-6cc3-4889-aca9-176aaf5b4644",
+        "dd93dbcc-0eb1-4df3-b256-fe2a6d78185e"
+      ],
+      "description": "Sends the buyer to the store instantly, counting the click; 1 in 5 uses our key where we have one"
+    },
+    {
+      "id": "e114e852-fd75-4b18-b1fc-bef2aefe55b7",
+      "name": "Record reported sales",
+      "nodeIds": [
+        "d14d9122-e373-4e38-be81-85619c36868c",
+        "b3d28092-9af6-4192-b28f-32a584818dd9",
+        "e9a3186d-25cf-4c60-a368-f1664fba6755",
+        "5c3624ca-6d36-4915-8e4e-b0e9d15619f3",
+        "11bdafb8-2b75-45bb-af59-c356a7f5d783",
+        "fad3f241-39c7-4259-920c-d377e6fac97f"
+      ],
+      "description": "Networks call this when a sale lands; only calls with the link's private key are counted"
+    },
+    {
+      "id": "b37129db-8159-45c0-8685-bfe354b4b61c",
+      "name": "Save our store key",
+      "nodeIds": [
+        "a5f185a2-5355-4c8f-93a9-db4db09f9063",
+        "2c77551d-a060-4b3f-9a80-2b99d1fcc155"
+      ],
+      "description": "Admin-only form stores Xs affiliate tags so found products and shared clicks earn for Xs"
+    },
+    {
+      "id": "4efe25e7-44bb-426c-81e7-16d68e4265f2",
+      "name": "Post deals to socials",
+      "nodeIds": [
+        "c79316ff-4edf-4c6d-ab7b-48a7b9dd536e",
+        "baa9aa16-0e8c-4ded-9663-84ceea0faf02",
+        "c2849d75-2ed9-4125-ba55-fa4cbf86a3c0",
+        "0f9cf193-fd36-418a-9aba-a24569aaa1ad",
+        "6b6a3820-bc49-4e38-aeed-47ffadb3a2a9",
+        "c1b48950-65da-449b-821c-ab3598769847",
+        "daa836fe-568c-4464-8de5-5d6b41529b3f"
+      ],
+      "description": "At 11am and 6pm, posts the 3 freshest deals with photos on the Xs social pages, never on sellers' pages"
+    },
+    {
+      "id": "46fb22d3-5553-4c6e-95e7-cfdf47216f07",
+      "name": "Send weekly reports",
+      "nodeIds": [
+        "ea567ec3-89ae-447d-a290-953b219699d4",
+        "5255611d-b834-479f-be9f-d9b95f2071c4",
+        "dda2901e-b821-4c2d-838d-442f532a17c4",
+        "1eaa994d-fea4-4b5f-9c53-880b308c659a"
+      ],
+      "description": "Mondays: each link owner gets clicks and sales; the MD gets the totals and what earned for Xs"
+    }
+  ],
+  "id": "h1rPV7KZgNxm091s",
+  "tags": []
+}

@@ -1,0 +1,157 @@
+{
+  "name": "Xs - One-off: Lower Shop Prices to Fair",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "aa635f6a-b541-4671-860d-ec533f034e6a",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "sold_by",
+              "keyValue": "inhouse"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "efa77886-2615-4261-afd6-1a446b4a6b8d",
+      "name": "Get Xs Shop Items",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lower only. Fair price = landed cost + 25% margin after 15% fees and ads.\nconst out = [];\nfor (const it of $input.all()) {\n  const r = it.json || {};\n  const cost = Number(r.cost_usd || 0), price = Number(r.price || 0);\n  if (String(r.currency || 'USD').toUpperCase() !== 'USD' || cost <= 0 || price <= 0) continue;\n  const fair = Math.max(1, Math.ceil(cost / 0.6) - 0.01);\n  if (fair < price * 0.97) out.push({ json: { listing_code: r.listing_code, old_price: price, new_price: Math.round(fair * 100) / 100 } });\n}\nreturn out;"
+      },
+      "id": "28c1e824-3818-4eee-9454-2f71d6ac627e",
+      "name": "Work Out Fair Prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "keyValue": "={{ $json.listing_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "price": "={{ $json.new_price }}"
+          },
+          "schema": [
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26418520-a9b3-4f44-80f5-d91ab60c988e",
+      "name": "Save Lower Price",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Get Xs Shop Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Xs Shop Items": {
+      "main": [
+        [
+          {
+            "node": "Work Out Fair Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work Out Fair Prices": {
+      "main": [
+        [
+          {
+            "node": "Save Lower Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "4ce9f0cd-562c-409e-a8a7-bf54d38a4452",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [],
+  "id": "XA5CX0YQK7KdVVpX",
+  "tags": []
+}

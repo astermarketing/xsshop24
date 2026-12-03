@@ -1,0 +1,580 @@
+{
+  "name": "Sites - Work Photo Uploads (CBS, ScanMarin)",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Upload work photos",
+        "formDescription": "Private page. Photos you upload here appear on the Work done section of the sites you tick, within a minute. Flyers, event photos and site visits all work. JPG, PNG or WEBP, up to 4.5 MB each.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Photos",
+              "fieldType": "file",
+              "fieldName": "photos",
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Caption",
+              "fieldName": "caption",
+              "placeholder": "e.g. Environmental CSR Days flyer, M.A.N. Ikeja Branch and LASEPA",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Show on these sites",
+              "fieldType": "checkbox",
+              "fieldName": "sites",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "CBS Environmental"
+                  },
+                  {
+                    "option": "ScanMarin Nigeria"
+                  },
+                  {
+                    "option": "ScanMarine AB (Sweden)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Date of the event (optional)",
+              "fieldType": "date",
+              "fieldName": "event_date"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Upload",
+          "path": "cbs-site-photos",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Uploaded. Your photos will show on the Work done pages within a minute. If you tick no site, they go on all three."
+            }
+          }
+        }
+      },
+      "id": "e2f788dc-ef13-452e-81e9-90e21ae5d7d3",
+      "name": "Photos Uploaded",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5bc21959-a107-4c5c-ac4e-c99f51ade47f",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const it = $input.first();\nconst j = it.json || {};\nconst bin = it.binary || {};\nconst pick = (keys) => { for (const k of keys) { if (j[k] !== undefined && j[k] !== null && j[k] !== '') return j[k]; } return ''; };\nconst raw = pick(['sites', 'Show on these sites']);\nconst arr = Array.isArray(raw) ? raw : String(raw || '').split(',');\nconst code = s => /cbs/i.test(s) ? 'cbs' : (/scanmarine ab|sweden/i.test(s) ? 'smab' : (/scanmarin/i.test(s) ? 'smn' : ''));\nlet sites = Array.from(new Set(arr.map(x => code(String(x))).filter(Boolean)));\nif (!sites.length) sites = ['cbs', 'smn', 'smab'];\nconst caption = String(pick(['caption', 'Caption']) || '').trim().slice(0, 240);\nconst eventDate = String(pick(['event_date', 'Date of the event (optional)']) || '').slice(0, 10);\nconst out = [];\nlet n = 0;\nfor (const key of Object.keys(bin)) {\n  const b = bin[key] || {};\n  const mime = String(b.mimeType || '');\n  if (mime.indexOf('image/') !== 0) continue;\n  const buf = await this.helpers.getBinaryDataBuffer(0, key);\n  if (!buf || buf.length > 4.5 * 1024 * 1024) continue;\n  out.push({ json: {\n    photo_code: 'PH-' + Date.now().toString(36).toUpperCase() + '-' + (n++),\n    caption: caption,\n    sites: ',' + sites.join(',') + ',',\n    event_date: eventDate,\n    mime: mime,\n    size_kb: Math.round(buf.length / 1024),\n    data_b64: buf.toString('base64'),\n    status: 'live',\n    uploaded_at: new Date().toISOString()\n  } });\n}\nif (!out.length) throw new Error('No photo found. Upload JPG, PNG or WEBP files under 4.5 MB.');\nreturn out;"
+      },
+      "id": "f487631a-f1fa-4345-aab0-1ac466ef969b",
+      "name": "Prepare Photos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TixB9bJ7ttCiQvqq",
+          "cachedResultName": "site_photo_files"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "photo_code": "={{ $json.photo_code }}",
+            "mime": "={{ $json.mime }}",
+            "data_b64": "={{ $json.data_b64 }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "photo_code",
+              "displayName": "photo_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mime",
+              "displayName": "mime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "data_b64",
+              "displayName": "data_b64",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dd981bcd-5cda-4af3-941d-e86b857a9365",
+      "name": "Save Photo File",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d2Dwq0KmcXNod9t1",
+          "cachedResultName": "site_photos"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "photo_code": "={{ $('Prepare Photos').item.json.photo_code }}",
+            "caption": "={{ $('Prepare Photos').item.json.caption }}",
+            "sites": "={{ $('Prepare Photos').item.json.sites }}",
+            "event_date": "={{ $('Prepare Photos').item.json.event_date }}",
+            "mime": "={{ $('Prepare Photos').item.json.mime }}",
+            "size_kb": "={{ $('Prepare Photos').item.json.size_kb }}",
+            "status": "live",
+            "uploaded_at": "={{ $('Prepare Photos').item.json.uploaded_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "photo_code",
+              "displayName": "photo_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sites",
+              "displayName": "sites",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event_date",
+              "displayName": "event_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mime",
+              "displayName": "mime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "size_kb",
+              "displayName": "size_kb",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "uploaded_at",
+              "displayName": "uploaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "optimizeBulk": true
+        }
+      },
+      "id": "522eb971-6003-44c2-80f0-f6968c50bd17",
+      "name": "Save Photo Details",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "path": "site-photo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a314fcf5-179d-4dcd-9ed8-04df106fbbb9",
+      "name": "Photo Requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "379e2af1-e42e-44dd-a2a1-a053d4efd862"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TixB9bJ7ttCiQvqq",
+          "cachedResultName": "site_photo_files"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "photo_code",
+              "keyValue": "={{ String($json.query.c || \"none\").slice(0, 40) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "4255363d-da79-4648-be33-3dcd4f3f8a44",
+      "name": "Get Photo File",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        352
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nlet buf, mime;\nif (r.data_b64) { buf = Buffer.from(String(r.data_b64), 'base64'); mime = r.mime || 'image/jpeg'; }\nelse { buf = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'); mime = 'image/gif'; }\nconst ext = mime.split('/')[1] || 'jpg';\nconst data = await this.helpers.prepareBinaryData(buf, 'photo.' + ext, mime);\nreturn [{ json: { found: !!r.data_b64 }, binary: { data: data } }];"
+      },
+      "id": "ef0c6c61-c293-4bdf-8cd3-80b8fbb8827c",
+      "name": "Make Image",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=604800"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f47937c9-0caa-4a93-962b-315b8c512222",
+      "name": "Send Image",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "path": "site-photos.js",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "3163da3b-816c-4fc5-be39-be01afab5216",
+      "name": "Gallery Script Requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "465b476b-df2a-4722-bc47-8bff22a5bced"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "d2Dwq0KmcXNod9t1",
+          "cachedResultName": "site_photos"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true
+      },
+      "id": "3b01cdab-96ae-4b8a-a1cd-4db8e4c9e244",
+      "name": "Get Live Photos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        576
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "let q = {};\ntry { q = $('Gallery Script Requested').first().json.query || {}; } catch (e) { q = {}; }\nconst site = String(q.site || 'cbs').toLowerCase().replace(/[^a-z]/g, '').slice(0, 8) || 'cbs';\nconst rows = $input.all().map(i => i.json || {})\n  .filter(r => r.photo_code && String(r.sites || '').indexOf(',' + site + ',') >= 0)\n  .slice(0, 24)\n  .map(r => ({ c: String(r.photo_code), t: String(r.caption || ''), d: String(r.event_date || '').slice(0, 10) }));\nconst css = '.sph{margin:18px 0 6px}.sph h4{margin:0 0 10px;font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:#b8912a}.sphg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.sphg figure{margin:0;background:#f3f7f5;border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid #dfe9e5}.sphg img{display:block;width:100%;height:190px;object-fit:cover}.sphg figcaption{font-size:12.5px;line-height:1.35;color:#2c443d;padding:7px 9px}.sphx{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;cursor:zoom-out}.sphx img{max-width:96vw;max-height:84vh;border-radius:8px}.sphx p{color:#fff;font:14px/1.4 system-ui,sans-serif;margin:10px 0 0;text-align:center;max-width:720px}';\nconst js = '(function(){if(window.__sph)return;window.__sph=1;'\n  + 'var P=' + JSON.stringify(rows) + ',B=\"https://astersystem.app.n8n.cloud/webhook/site-photo?c=\";'\n  + 'function run(){var els=document.querySelectorAll(\".sphotos\");if(!P.length||!els.length)return;'\n  + 'var st=document.createElement(\"style\");st.textContent=' + JSON.stringify(css) + ';document.head.appendChild(st);'\n  + 'for(var e=0;e<els.length;e++){var box=els[e];if(box.getAttribute(\"data-done\"))continue;box.setAttribute(\"data-done\",\"1\");'\n  + 'var w=document.createElement(\"div\");w.className=\"sph\";var h=document.createElement(\"h4\");h.textContent=\"Photos from the field\";w.appendChild(h);'\n  + 'var g=document.createElement(\"div\");g.className=\"sphg\";'\n  + 'P.forEach(function(p){var f=document.createElement(\"figure\");var i=document.createElement(\"img\");i.loading=\"lazy\";i.src=B+encodeURIComponent(p.c);i.alt=p.t||\"Work photo\";f.appendChild(i);'\n  + 'if(p.t||p.d){var c=document.createElement(\"figcaption\");c.textContent=(p.t||\"\")+(p.d?\" (\"+p.d+\")\":\"\");f.appendChild(c);}'\n  + 'f.onclick=function(){var x=document.createElement(\"div\");x.className=\"sphx\";var bi=document.createElement(\"img\");bi.src=i.src;bi.alt=i.alt;x.appendChild(bi);if(p.t){var t=document.createElement(\"p\");t.textContent=p.t;x.appendChild(t);}x.onclick=function(){x.remove();};document.body.appendChild(x);};'\n  + 'g.appendChild(f);});w.appendChild(g);box.appendChild(w);}}'\n  + 'if(document.readyState===\"loading\")document.addEventListener(\"DOMContentLoaded\",run);else run();})();';\nreturn [{ json: { js: js, count: rows.length } }];"
+      },
+      "id": "8d51ea47-ee3c-42a9-be83-fc144cd69b87",
+      "name": "Build Gallery Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.js }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/javascript; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=120"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a124bbe2-8e3b-423d-a138-08e09db0adb9",
+      "name": "Send Gallery Script",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        576
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Photos Uploaded": {
+      "main": [
+        [
+          {
+            "node": "Prepare Photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Photos": {
+      "main": [
+        [
+          {
+            "node": "Save Photo File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Photo File": {
+      "main": [
+        [
+          {
+            "node": "Save Photo Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Requested": {
+      "main": [
+        [
+          {
+            "node": "Get Photo File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Photo File": {
+      "main": [
+        [
+          {
+            "node": "Make Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Image": {
+      "main": [
+        [
+          {
+            "node": "Send Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gallery Script Requested": {
+      "main": [
+        [
+          {
+            "node": "Get Live Photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Photos": {
+      "main": [
+        [
+          {
+            "node": "Build Gallery Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Gallery Script": {
+      "main": [
+        [
+          {
+            "node": "Send Gallery Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8883e0a8-9b46-4aeb-86ae-cd4f54e5a68b",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "3f868be1-dcd2-49d3-bf58-18807a2893b5",
+      "name": "Store uploaded photos",
+      "nodeIds": [
+        "f487631a-f1fa-4345-aab0-1ac466ef969b",
+        "dd981bcd-5cda-4af3-941d-e86b857a9365",
+        "522eb971-6003-44c2-80f0-f6968c50bd17"
+      ],
+      "description": "Private upload page: keeps each image file and its caption, date and target sites so the pages can show it."
+    },
+    {
+      "id": "e0e7fbb2-d2b4-4eba-b4ff-639588c1e6b0",
+      "name": "Serve one photo",
+      "nodeIds": [
+        "4255363d-da79-4648-be33-3dcd4f3f8a44",
+        "ef0c6c61-c293-4bdf-8cd3-80b8fbb8827c",
+        "f47937c9-0caa-4a93-962b-315b8c512222"
+      ],
+      "description": "Each image on the sites loads from here by its photo code, cached for a week."
+    },
+    {
+      "id": "e4958076-8053-48de-a381-f22061f2f3fb",
+      "name": "Serve site gallery",
+      "nodeIds": [
+        "3b01cdab-96ae-4b8a-a1cd-4db8e4c9e244",
+        "8d51ea47-ee3c-42a9-be83-fc144cd69b87",
+        "a124bbe2-8e3b-423d-a138-08e09db0adb9"
+      ],
+      "description": "Each site loads a small script that shows its latest 24 photos in the Work done box, with click-to-enlarge."
+    }
+  ],
+  "id": "gXx0RgvVSpcDK45C",
+  "tags": []
+}

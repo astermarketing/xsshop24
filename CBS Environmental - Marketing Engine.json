@@ -1,0 +1,2191 @@
+{
+  "name": "CBS Environmental - Marketing Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "d3f6b599-7bf8-414d-9354-7635ae209bfa",
+      "name": "Weekly Campaign Planning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "returnAll": true
+      },
+      "id": "3f66a3ca-7f2f-4e67-bb3b-2e9cde9722a8",
+      "name": "Read Donations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        224
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "returnAll": true
+      },
+      "id": "f4f57592-938d-4e7d-826f-9af9efbdaf1f",
+      "name": "Read Grant Pipeline",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        224
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const real = arr => arr.map(i => i.json).filter(j => j && Object.keys(j).length > 0);\nconst dons = real($('Read Donations').all());\nconst pipe = real($('Read Grant Pipeline').all());\nconst sum = (a, f) => a.reduce((s, x) => s + (Number(x[f]) || 0), 0);\nconst byProg = p => dons.filter(d => d.programme === p);\nconst raisedUsd = sum(dons, 'amount_usd');\nconst stats = {\n  donations_count: dons.length,\n  raised_usd: Math.round(raisedUsd),\n  raised_ngn: Math.round(sum(dons, 'amount_ngn')),\n  icdi_donations: byProg('icdi').length,\n  ocean_donations: byProg('ocean').length,\n  pipeline_opportunities: pipe.length,\n  pipeline_value_usd: Math.round(sum(pipe, 'amount_usd')),\n  outreach_sent: pipe.filter(p => p.status === 'sent').length,\n  funders_replied: pipe.filter(p => p.status === 'replied').length,\n  target_usd: 100000000,\n};\nconst week = $now.toFormat('yyyy-LL-dd');\nconst profile = 'ORGANISATION: CBS Environmental Services, Lagos, Nigeria. Backed by NIMASA, Manufacturers Association of Nigeria (MAN), the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria. Endorsed by LASEPA. International partners: ScanMarin Nigeria (MCPII owner) and ScanMarine AB Stockholm (Sweden, interceptor and algae technology, contact Mr. Nils). ' +\n 'POSITIONING (most important): the LEAD initiative we market to grant organisations, Swedish and European partners, DFIs, embassies, corporates and international media is NCWPII (programme code \"ocean\"): solar-powered river interceptors at the Commodore Channel and Lagos Lagoon capturing up to 50,000 kg of plastic per day before it reaches the Atlantic, built with Swedish technology. Lead with measurable tonnes intercepted, Swedish technology partnership, backing from NIMASA, MAN, the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria, LASEPA endorsement, and scalability to other West African rivers. ' +\n 'SUPPORTING arm: ICDI (programme code \"icdi\", ICDI Lagos - Lagos Integrated Clean-Up & Community Development Initiative (pilot: Adeniyi Jones Community)) is the community arm. Use it as PROOF of our footprint on the ground and our daily contact with the real people of the clean-up communities: local jobs, waste pickers, schools, health, circular income. TARGETS: NCWPII USD 100M programme (4 large solar interceptors + 12 smaller barrier systems + waste-to-energy over 5 years); ICDI NGN 18.7B Lagos State clean-up. INTERCEPTOR COSTS (published): The Ocean Cleanup Interceptor unit about EUR 700k (~$750k-800k); full site at Ballona Creek, Los Angeles about $1.3M design and permitting plus $1.5M moorings and installation, about $650k/yr to operate. Smaller systems (Interceptor Barrier + Tender, Barricade, Guard) have no public price. NCWPII plan: 4 large solar interceptors + 12 smaller barrier systems over 5 years. ICDI corporate sponsor tiers: Pinnacle NGN 250M, Platinum 200M, Gold 100M, Silver 50M (partnership deadline 13 Dec 2026). ' +\n 'Roughly 70% of content should push NCWPII; ICDI content should be framed as community proof that strengthens the NCWPII case, not as a separate ask to international funders. ' +\n 'CIRCULAR ENERGY: the interceptors are solar-powered, and recovered waste that cannot be recycled is converted into energy for the clean-up communities (biogas, plastic-to-fuel, solar mini-grids powering clinics, schools, fish cold storage and street lighting, clean cooking). Message: we clean the water AND turn the waste into energy for the community. Use this angle for climate, clean-energy and ESG audiences; describe it as planned and in feasibility, never as already operating. ' +\n 'TRANSPARENCY: one shared USD 100M MCPII budget in five phases (Phase 1 $16.8M, Phase 2 $24.0M, Phase 3 $25.0M, Phase 4 $24.2M, Phase 5 $10.0M), raised in three gated tranches starting with USD 16.8M; staff and office capped at 12%; first interceptor 2028 H1. Never quote the old 40/20/15 split or 2027 Q2.' +\n 'NCWPII donor tiers: Ocean Guardian NGN 25M, Ocean Steward 10M, Reef Champion 2.5M, Wave Maker 500K, Friend of the Ocean 50K. Donate link: https://astersystem.app.n8n.cloud/webhook/cbs?page=donate . Bank transfer: Asset Matrix MFB, account number 5000400212 (put this in every newsletter and Facebook/Instagram/LinkedIn post). ' +\n 'Website https://astersystem.app.n8n.cloud/webhook/cbs . Contact sponsorships@cbsenvironmental.ng . Overall goal: raise USD 100M. Write the programme name as NCWPII (never invent what the acronym stands for).';\nreturn [{ json: { week, profile, stats, stats_text: JSON.stringify(stats) } }];"
+      },
+      "id": "5c470bc9-c469-4985-b4b7-fec3a1ea9188",
+      "name": "Build Proof Points",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are the head of marketing and fundraising communications for this organisation. Today is {{ $now.toFormat('yyyy-MM-dd') }}.\n\n{{ $json.profile }}\n\nCURRENT PROOF POINTS (from our own records): {{ $json.stats_text }}\n\nUse web search to research: this week's trending environmental, ocean-plastic and climate topics; ESG, EPR and plastics-policy news in Nigeria and West Africa; international days or events in the next 14 days; Swedish, Nordic and EU news on ocean plastics, Global Gateway, development finance and Sweden-Nigeria trade; and which audiences (Swedish and European partners and funders, Nordic embassies in Nigeria, DFIs, ocean-plastic foundations, corporates with EPR obligations, banks, oil and gas, telecoms, FMCG, diaspora) are most likely to respond now.\n\nWrite this week's campaign plan. Lead with NCWPII (code ocean) on LinkedIn, X and press; use ICDI (code icdi) mainly as community proof on Facebook and Instagram. Decide which programme each channel pushes this week and why. Recommend additional channels and actions beyond our current ones (for example TikTok, YouTube, podcasts, Devex or GlobalGiving listings, awards, conferences, speaking slots, partnerships with influencers), each with one concrete next step.\n\nReply with ONLY a JSON object, no markdown fences:\n{\"campaign\":\"short campaign name\",\"theme\":\"one sentence\",\"audiences\":[\"...\"],\"key_messages\":[\"...\"],\"programme_focus\":{\"linkedin\":\"icdi|ocean\",\"x\":\"icdi|ocean\",\"facebook\":\"icdi|ocean\",\"instagram\":\"icdi|ocean\",\"newsletter\":\"icdi|ocean|both\"},\"hooks\":[\"timely news hooks with source URLs\"],\"additional_channels\":[{\"channel\":\"\",\"why\":\"\",\"next_step\":\"\"}],\"kpis\":[\"...\"]}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "webSearch": true,
+          "maxUses": 6,
+          "maxTokens": 6000
+        }
+      },
+      "id": "37e2a860-91f2-4884-83e0-129c69e6f188",
+      "name": "Plan Weekly Strategy",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        944,
+        224
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You write high-converting fundraising content for this organisation.\n\n{{ $('Build Proof Points').first().json.profile }}\n\nPROOF POINTS: {{ $('Build Proof Points').first().json.stats_text }}\n\nTHIS WEEK'S PLAN: {{ $json.merged_response || '' }}\n\nWrite exactly: 3 LinkedIn posts, 3 X posts, 2 Facebook posts, 2 Instagram captions and 1 donor/sponsor email newsletter. Rules: each item belongs to ONE programme (\"icdi\" or \"ocean\"; the newsletter may be \"both\"). At least 7 of the 11 items must lead with NCWPII (programme ocean); ICDI items show community footprint as proof for NCWPII. Mention the Swedish technology partner ScanMarin in at least 2 items and our Nigerian backers (NIMASA, MAN, Royal House of Adekunle, Adeniyi Jones Community, National Waste Pickers Association of Nigeria) in at least 3 items. Never claim EKN backing. Each item must include the matching donate link and the website https://astersystem.app.n8n.cloud/webhook/cbs . X posts must be at most 270 characters including links. LinkedIn: credible, sponsor-facing, tiers and impact numbers. Facebook and Instagram: emotional, community, local impact, hashtags. Instagram items also need an image_prompt describing the photo to use. Newsletter: body in simple HTML (p, ul, strong, a tags only), 250-400 words, warm, with a clear ask. Never invent statistics beyond the profile and proof points.\n\nReply with ONLY a JSON array, no markdown fences. Each element:\n{\"channel\":\"linkedin|x|facebook|instagram|newsletter\",\"programme\":\"icdi|ocean|both\",\"title\":\"short internal title (newsletter: email subject)\",\"body\":\"the full post text or newsletter HTML\",\"call_to_action\":\"one line\",\"image_prompt\":\"instagram only, else empty\"}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "maxTokens": 12000
+        }
+      },
+      "id": "272b60f7-e2b2-4357-9759-5703bc26200b",
+      "name": "Draft Social & Newsletter",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        224
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a PR specialist pitching environmental journalists.\n\n{{ $('Build Proof Points').first().json.profile }}\n\nTHIS WEEK'S PLAN: {{ $('Plan Weekly Strategy').first().json.merged_response || '' }}\n\nUse web search to find 4 journalists or editors who cover environment, climate, ocean plastics or ESG, including at least one Swedish/Nordic or European outlet (for example Dagens Nyheter, Svenska Dagbladet, Euractiv, Mongabay, The Guardian, Devex, Reuters sustainability) and Nigerian outlets (The Guardian Nigeria, TheCable, Premium Times, BusinessDay). Pitch NCWPII as the story (Swedish technology stopping Lagos plastic reaching the Atlantic), with ICDI community impact as the human angle. For each, find their email address ONLY as published on the outlet's own website or their own published author or contact page. Never guess or construct an email. If you cannot find a published email for someone, choose a different journalist. Write a short, newsworthy pitch (120-180 words) tailored to their recent coverage, with one programme focus, a 'Fund now on our website' link to https://astersystem.app.n8n.cloud/webhook/cbs?page=ncwpii or ?page=icdi, and the website https://astersystem.app.n8n.cloud/webhook/cbs .\n\nReply with ONLY a JSON array, no markdown fences. Each element:\n{\"programme\":\"icdi|ocean\",\"journalist\":\"name\",\"outlet\":\"\",\"email\":\"published email\",\"source_url\":\"page where the email is published\",\"title\":\"email subject line\",\"body\":\"pitch text\"}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "webSearch": true,
+          "maxUses": 8,
+          "maxTokens": 6000
+        }
+      },
+      "id": "850ceec4-d688-401e-bfb4-5a500a3d2796",
+      "name": "Draft Press Pitches",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        224
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const NL = String.fromCharCode(10);\nconst textOf = name => {\n  try {\n    const j = $(name).first().json || {};\n    return String(j.merged_response || (j.content || []).filter(c => c.type === 'text').map(c => c.text).join(NL) || '');\n  } catch (e) { return ''; }\n};\nconst slice = (t, o, c) => { const s = t.indexOf(o); const e = t.lastIndexOf(c); if (s === -1 || e === -1 || e < s) return null; try { return JSON.parse(t.slice(s, e + 1)); } catch (err) { return null; } };\nconst week = $('Build Proof Points').first().json.week;\nconst stamp = $now.toFormat('yyyyLLddHHmm');\nconst donate = p => 'https://astersystem.app.n8n.cloud/webhook/cbs?page=donate';\nconst rows = [];\nconst strategy = slice(textOf('Plan Weekly Strategy'), '{', '}');\nconst campaign = (strategy && strategy.campaign) ? String(strategy.campaign) : 'Week of ' + week;\nif (strategy) {\n  rows.push({ content_id: stamp + '-strategy-0', channel: 'strategy', programme: 'both', campaign, title: 'Campaign plan: ' + campaign, body: JSON.stringify(strategy, null, 2), call_to_action: '', target_list: '', status: 'plan', scheduled_for: $now.toISO(), last_error: '' });\n} else {\n  rows.push({ content_id: stamp + '-strategy-0', channel: 'strategy', programme: 'both', campaign, title: 'Strategy output could not be parsed', body: textOf('Plan Weekly Strategy').slice(0, 4000), call_to_action: '', target_list: '', status: 'failed', scheduled_for: $now.toISO(), last_error: 'Unparseable AI output' });\n}\n// spread across the week at 09:00 Lagos (08:00 UTC)\nconst monday = $now.setZone('Africa/Lagos').startOf('week');\nconst slotFor = (i, n) => { let d = monday.plus({ days: Math.min(6, Math.floor((i * 7) / Math.max(n, 1))) }).set({ hour: 9, minute: 0 }); if (d < $now) d = $now.plus({ hours: 1 }); return d.toUTC().toISO(); };\nconst content = slice(textOf('Draft Social & Newsletter'), '[', ']');\nconst allowed = ['linkedin', 'x', 'facebook', 'instagram', 'newsletter'];\nif (Array.isArray(content)) {\n  const items = content.filter(c => c && allowed.includes(String(c.channel).toLowerCase()) && c.body);\n  const counters = {};\n  items.forEach((c, i) => {\n    const ch = String(c.channel).toLowerCase();\n    counters[ch] = (counters[ch] || 0) + 1;\n    const prog = ['icdi', 'ocean', 'both'].includes(c.programme) ? c.programme : 'ocean';\n    let body = String(c.body);\n    if (ch !== 'newsletter' && !body.includes('page=donate')) body += ' ' + donate(prog);\n    if (ch === 'x' && body.length > 280) body = body.slice(0, 277) + '...';\n    rows.push({ content_id: stamp + '-' + ch + '-' + counters[ch], channel: ch, programme: prog, campaign, title: String(c.title || ''), body, call_to_action: String(c.call_to_action || '') + (c.image_prompt ? ' | IMAGE: ' + c.image_prompt : ''), target_list: ch === 'newsletter' ? 'all_donors' : '', status: 'draft', scheduled_for: slotFor(i, items.length), last_error: '' });\n  });\n} else {\n  rows.push({ content_id: stamp + '-content-failed', channel: 'social', programme: 'both', campaign, title: 'Social content could not be parsed', body: textOf('Draft Social & Newsletter').slice(0, 4000), call_to_action: '', target_list: '', status: 'failed', scheduled_for: $now.toISO(), last_error: 'Unparseable AI output' });\n}\nconst press = slice(textOf('Draft Press Pitches'), '[', ']');\nconst emailOk = e => /^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(String(e || '').trim());\nif (Array.isArray(press)) {\n  press.filter(p => p && emailOk(p.email) && p.body).forEach((p, i) => {\n    const prog = p.programme === 'icdi' ? 'icdi' : 'ocean';\n    rows.push({ content_id: stamp + '-press-' + (i + 1), channel: 'press', programme: prog, campaign, title: String(p.title || 'Story idea: Lagos plastic cleanup'), body: String(p.body) + NL + NL + 'Journalist: ' + (p.journalist || '') + ', ' + (p.outlet || '') + ' (email source: ' + (p.source_url || 'n/a') + ')', call_to_action: 'Interview / site visit', target_list: String(p.email).trim(), status: 'draft', scheduled_for: slotFor(i + 1, 4), last_error: '', email_source_url: String(p.source_url || '') });\n  });\n} else {\n  rows.push({ content_id: stamp + '-press-failed', channel: 'press', programme: 'both', campaign, title: 'Press pitches could not be parsed', body: textOf('Draft Press Pitches').slice(0, 4000), call_to_action: '', target_list: '', status: 'failed', scheduled_for: $now.toISO(), last_error: 'Unparseable AI output' });\n}\nreturn rows.map(r => ({ json: r }));"
+      },
+      "id": "d0408a23-da84-4366-8342-b4c31dec41ad",
+      "name": "Parse Content Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fidCfSUDTL15QFJg",
+          "cachedResultName": "CBS Environmental - Verify Contact Email"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "organisation": "={{ $json.channel === \"press\" ? $json.body.split(\"Journalist:\").pop().trim() : \"\" }}",
+            "email": "={{ $json.channel === \"press\" ? $json.target_list : \"\" }}",
+            "source_url": "={{ $json.channel === \"press\" ? ($json.email_source_url || \"\") : \"\" }}",
+            "fallback_url": "",
+            "ref": "={{ $json.content_id }}",
+            "carry": ""
+          },
+          "schema": [
+            {
+              "id": "organisation",
+              "displayName": "organisation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fallback_url",
+              "displayName": "fallback_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "carry",
+              "displayName": "carry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "2d0f8543-1cbc-4f01-9c75-4309d1b9242f",
+      "name": "Verify Press Emails",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2224,
+        416
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Parse Content Plan').all().map(i => i.json);\nconst res = {};\n$input.all().forEach(i => { const r = i.json || {}; if (r.ref) res[r.ref] = r; });\nreturn rows.map(r => {\n  if (r.channel !== 'press' || r.status !== 'draft') return { json: r };\n  const v = res[r.content_id] || {};\n  if (v.verified === true) return { json: { ...r, body: r.body.replace(/[(]email source: [^)]*[)]/, '(email verified live on ' + v.source_url + ')') } };\n  return { json: { ...r, status: 'needs_contact', target_list: '', last_error: 'UNVERIFIED journalist email - ' + (v.reason || 'verification did not run') + '. Add a verified address before approving.' } };\n});"
+      },
+      "id": "f72e3c56-b1e6-44a4-9299-652455243eae",
+      "name": "Apply Press Verification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "content_id": "={{ $json.content_id }}",
+            "channel": "={{ $json.channel }}",
+            "programme": "={{ $json.programme }}",
+            "campaign": "={{ $json.campaign }}",
+            "title": "={{ $json.title }}",
+            "body": "={{ $json.body }}",
+            "call_to_action": "={{ $json.call_to_action }}",
+            "target_list": "={{ $json.target_list }}",
+            "status": "={{ $json.status }}",
+            "scheduled_for": "={{ $json.scheduled_for }}",
+            "last_error": "={{ $json.last_error }}"
+          },
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "call_to_action",
+              "displayName": "call_to_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "target_list",
+              "displayName": "target_list",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scheduled_for",
+              "displayName": "scheduled_for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3563e2f6-2edc-49d4-b98e-e89d78270f31",
+      "name": "Save Drafts",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2224,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $('Apply Press Verification').all().map(i => i.json);\nconst drafts = rows.filter(r => r.status === 'draft');\nconst unverified = rows.filter(r => r.status === 'needs_contact');\nconst failed = rows.filter(r => r.status === 'failed');\nconst campaign = rows.length ? rows[0].campaign : '';\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst counts = {};\ndrafts.forEach(d => { counts[d.channel] = (counts[d.channel] || 0) + 1; });\nconst list = drafts.map(d => '<li><strong>' + esc(d.channel) + '</strong> [' + esc(d.programme) + '] ' + esc(d.title) + '</li>').join('');\nconst dash = 'https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8';\nconst html = '<h2>Marketing drafts ready for approval</h2><p>Campaign: <strong>' + esc(campaign) + '</strong></p>' +\n  '<p>' + drafts.length + ' drafts waiting: ' + Object.keys(counts).map(k => k + ' ' + counts[k]).join(', ') + '</p><ul>' + list + '</ul>' +\n  (unverified.length ? '<p style=\"color:#b45309\">' + unverified.length + ' press pitch(es) held back: the journalist email could not be found on a live official page.</p>' : '') +\n  (failed.length ? '<p style=\"color:#b00\">' + failed.length + ' item(s) could not be generated and were logged as failed.</p>' : '') +\n  '<p>Nothing is published until you approve it. <a href=\"' + dash + '\">Open the dashboard to review and approve</a></p>';\nreturn [{ json: { subject: 'CBS marketing: ' + drafts.length + ' drafts waiting for approval (' + campaign + ')', html, campaign, drafts: drafts.length, failed: failed.length } }];"
+      },
+      "id": "5c51b39b-e377-49ae-9ddb-9ec1bbb40e8d",
+      "name": "Build Weekly Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "sponsorships@cbsenvironmental.ng",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Marketing Engine"
+        }
+      },
+      "id": "5f73a2aa-d954-444d-949c-21cdea37be83",
+      "name": "Email Weekly Digest",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2672,
+        128
+      ],
+      "webhookId": "41b25343-de93-443f-b882-2d3eab51b6e2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_at": "={{ $now.toISO() }}",
+            "workflow": "Marketing Engine",
+            "action": "weekly_content_drafted",
+            "programme": "both",
+            "ref": "={{ $json.campaign }}",
+            "detail": "={{ $json.drafts }} drafts created, {{ $json.failed }} failed. Waiting for approval on the dashboard.",
+            "needs_human": "={{ $json.drafts > 0 }}",
+            "severity": "={{ $json.failed > 0 ? 'warning' : 'info' }}",
+            "resolved": false
+          },
+          "schema": [
+            {
+              "id": "event_at",
+              "displayName": "event_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "needs_human",
+              "displayName": "needs_human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a157c163-7d0b-42b3-b12e-59ac32710b1d",
+      "name": "Log Weekly Activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2672,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "id": "71e1ee3a-612f-46c0-8d1d-da7bdf69c1d2",
+      "name": "Every 30 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "approved"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "1a7b6a9a-0685-4879-a989-7b33ea33195c",
+      "name": "Get Approved Items",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ !$json.scheduled_for || DateTime.fromISO(String($json.scheduled_for)) <= $now }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "086b79be-d2b3-4bb1-9366-f9279d6b039b",
+      "name": "Due Now",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "linkedin",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "linkedin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "x",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "x"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "facebook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "facebook"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "instagram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "instagram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "newsletter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "newsletter"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ String($json.channel).toLowerCase() }}",
+                    "rightValue": "press",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "press"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50241b8d-ab1c-4644-a48f-953d0e96ef01",
+      "name": "Route By Channel",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        800,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "postAs": "organization",
+        "organization": "<__PLACEHOLDER_VALUE__LinkedIn organization ID (numbers only, from your company page admin URL)__>",
+        "text": "={{ $json.body }}",
+        "additionalFields": {}
+      },
+      "id": "791f14fd-3d25-45b9-be59-e797f5ce8e24",
+      "name": "Post To LinkedIn Page",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        448
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "content_id",
+              "value": "={{ $('Route By Channel').item.json.content_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "channel",
+              "value": "linkedin",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "post_ref",
+              "value": "={{ $json.urn || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "error",
+              "value": "={{ (() => { const e = $input.item.json['error']; return e ? (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 500) : ''; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7379871b-475f-435c-a0a0-4a7df520ac47",
+      "name": "LinkedIn Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ !$json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "19e6bebe-eaeb-4ac3-92d2-9cb6c8c7b1c3",
+      "name": "Published OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $json.content_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "published",
+            "published_at": "={{ $now.toISO() }}",
+            "post_ref": "={{ $json.post_ref }}",
+            "last_error": ""
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_ref",
+              "displayName": "post_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "06c87faf-3488-495b-b70b-ff111a337911",
+      "name": "Mark Published",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2144,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_at": "={{ $now.toISO() }}",
+            "workflow": "Marketing Engine",
+            "action": "={{ $('Published OK?').item.json.error ? 'publish_failed' : 'published' }}",
+            "programme": "",
+            "ref": "={{ $('Published OK?').item.json.content_id }}",
+            "detail": "={{ $('Published OK?').item.json.channel }}: {{ $('Published OK?').item.json.error || $('Published OK?').item.json.post_ref }}",
+            "needs_human": "={{ !!$('Published OK?').item.json.error }}",
+            "severity": "={{ $('Published OK?').item.json.error ? 'error' : 'info' }}",
+            "resolved": false
+          },
+          "schema": [
+            {
+              "id": "event_at",
+              "displayName": "event_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "needs_human",
+              "displayName": "needs_human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dbf16c6b-1e1e-4ffb-85d9-f9358a796124",
+      "name": "Log Publish Activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        928
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $json.content_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "failed",
+            "last_error": "={{ $json.error }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "published_at",
+              "displayName": "published_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_ref",
+              "displayName": "post_ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7afff811-748c-44ed-94e2-ead6a99d07d8",
+      "name": "Mark Failed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2144,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ String($json.body).slice(0, 280) }}",
+        "additionalFields": {}
+      },
+      "id": "e7f9e9e8-2ebd-40ac-bb10-e508b6863cfc",
+      "name": "Post To X",
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        640
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "content_id",
+              "value": "={{ $('Route By Channel').item.json.content_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "channel",
+              "value": "x",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "post_ref",
+              "value": "={{ $json.id || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "error",
+              "value": "={{ (() => { const e = $input.item.json['error']; return e ? (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 500) : ''; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "672e84a2-322c-4910-8d94-689be2c1c47a",
+      "name": "X Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "<__PLACEHOLDER_VALUE__Facebook Page ID__>",
+        "edge": "feed",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={{ $json.body }}"
+              },
+              {
+                "name": "link",
+                "value": "https://astersystem.app.n8n.cloud/webhook/cbs"
+              }
+            ]
+          }
+        }
+      },
+      "id": "850cfb2b-b76c-40a2-956a-fa80487b28a5",
+      "name": "Post To Facebook Page",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        832
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "content_id",
+              "value": "={{ $('Route By Channel').item.json.content_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "channel",
+              "value": "facebook",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "post_ref",
+              "value": "={{ $json.id || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "error",
+              "value": "={{ (() => { const e = $input.item.json['error']; return e ? (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 500) : ''; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b001c535-b325-456a-9cbc-c566520691b9",
+      "name": "Facebook Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "<__PLACEHOLDER_VALUE__Instagram Business Account ID__>",
+        "edge": "media",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "image_url",
+                "value": "<__PLACEHOLDER_VALUE__Public image URL used for Instagram posts (e.g. a cleanup photo)__>"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $json.body }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "9166d6a1-b9e7-4afe-8daa-62dbe587e0e5",
+      "name": "Create Instagram Post",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        1024
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v23.0",
+        "node": "<__PLACEHOLDER_VALUE__Instagram Business Account ID__>",
+        "edge": "media_publish",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "creation_id",
+                "value": "={{ $json.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3566ff98-42f1-485f-935d-3d543b1eefad",
+      "name": "Publish Instagram Post",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        1024
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "content_id",
+              "value": "={{ $('Route By Channel').item.json.content_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "channel",
+              "value": "instagram",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "post_ref",
+              "value": "={{ $json.id || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "error",
+              "value": "={{ (() => { const e = $input.item.json['error']; return e ? (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 500) : ''; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ebe18dcb-7f27-427b-b133-148d6a491713",
+      "name": "Instagram Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "returnAll": true
+      },
+      "id": "9c08da59-fef4-4f10-a780-f5c846cc06f9",
+      "name": "Load Donor Emails",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        1216
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const emails = new Set(['sponsorships@cbsenvironmental.ng']);\nfor (const i of $('Load Donor Emails').all()) {\n  const e = String((i.json || {}).donor_email || '').trim().toLowerCase();\n  if (/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(e)) emails.add(e);\n}\nconst letters = $('Route By Channel').all(4).map(i => i.json);\nconst out = [];\nconst foot = '<hr><p style=\"font-size:12px;color:#666\">You are receiving this because you supported or partnered with CBS Environmental Services. To unsubscribe, simply reply with UNSUBSCRIBE and we will remove you.</p>';\nfor (const l of letters) {\n  for (const to of emails) {\n    out.push({ json: { content_id: l.content_id, to, subject: l.title || 'News from CBS Environmental', html: String(l.body || '') + '<p><b>Give now by bank transfer: Asset Matrix MFB, account 5000400212</b><br><a href=\"https://astersystem.app.n8n.cloud/webhook/cbs?page=donate\">Donate now</a> | <a href=\"https://astersystem.app.n8n.cloud/webhook/cbs\">Visit our website</a></p>' + foot } });\n  }\n}\nreturn out;"
+      },
+      "id": "da19a9bd-31ae-4aef-ab1b-3e6c36d13502",
+      "name": "One Email Per Recipient",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "23fb67da-036c-4986-b329-eda6883d5018",
+      "name": "Send Newsletter",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        1216
+      ],
+      "webhookId": "c16976fc-bf99-4a2f-b521-a674ddf5672f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sends = $('One Email Per Recipient').all();\nconst res = $input.all();\nconst agg = {};\nsends.forEach((s, idx) => {\n  const id = s.json.content_id;\n  agg[id] = agg[id] || { ok: 0, fail: 0, lastErr: '' };\n  const r = (res[idx] || {}).json || {};\n  if (r.error || !r.id) { agg[id].fail++; agg[id].lastErr = JSON.stringify(r.error || 'not sent').slice(0, 300); } else agg[id].ok++;\n});\nreturn Object.keys(agg).map(id => ({ json: { content_id: id, channel: 'newsletter', post_ref: 'sent to ' + agg[id].ok + ' recipients' + (agg[id].fail ? ', ' + agg[id].fail + ' failed' : ''), error: agg[id].ok === 0 ? (agg[id].lastErr || 'no recipients reached') : '' } }));"
+      },
+      "id": "38ccfd01-5946-4ca0-91f4-d5ec3a1eb741",
+      "name": "Newsletter Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.target_list }}",
+        "subject": "={{ $json.title }}",
+        "message": "={{ String($json.body).split('Journalist:')[0].replace(/\\n/g, '<br>') }}<p>Best regards,<br>CBS Environmental Services<br>sponsorships@cbsenvironmental.ng | https://astersystem.app.n8n.cloud/webhook/cbs</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "94d330e2-078e-4b08-962e-d6d9378475e5",
+      "name": "Send Press Pitch",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        1408
+      ],
+      "webhookId": "a4bf3f50-ec28-4c54-9a91-6b28b5381ab0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "content_id",
+              "value": "={{ $('Route By Channel').item.json.content_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "channel",
+              "value": "press",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "post_ref",
+              "value": "={{ $json.id || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "error",
+              "value": "={{ (() => { const e = $input.item.json['error']; return e ? (typeof e === 'string' ? e : JSON.stringify(e)).slice(0, 500) : ''; })() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6104a166-9a04-4778-899e-25c9422cb8c7",
+      "name": "Press Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1696,
+        1408
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "content_id"
+            }
+          ]
+        }
+      },
+      "id": "bb65b648-ea51-41d8-ad8a-bb12572c81de",
+      "name": "Publish Now",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $json.content_id }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "79476794-7195-4853-be34-d7aff96e9bec",
+      "name": "Get Requested Item",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "151f3d06-436e-4986-8ed3-0d02ce69567f",
+      "name": "Only If Approved",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        544
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Campaign Planning": {
+      "main": [
+        [
+          {
+            "node": "Read Donations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Donations": {
+      "main": [
+        [
+          {
+            "node": "Read Grant Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Grant Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Build Proof Points",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Proof Points": {
+      "main": [
+        [
+          {
+            "node": "Plan Weekly Strategy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Weekly Strategy": {
+      "main": [
+        [
+          {
+            "node": "Draft Social & Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Social & Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Draft Press Pitches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Press Pitches": {
+      "main": [
+        [
+          {
+            "node": "Parse Content Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Content Plan": {
+      "main": [
+        [
+          {
+            "node": "Verify Press Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Press Emails": {
+      "main": [
+        [
+          {
+            "node": "Apply Press Verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Press Verification": {
+      "main": [
+        [
+          {
+            "node": "Save Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Drafts": {
+      "main": [
+        [
+          {
+            "node": "Build Weekly Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Weekly Digest": {
+      "main": [
+        [
+          {
+            "node": "Email Weekly Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Weekly Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 30 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Items": {
+      "main": [
+        [
+          {
+            "node": "Due Now",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due Now": {
+      "main": [
+        [
+          {
+            "node": "Route By Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Channel": {
+      "main": [
+        [
+          {
+            "node": "Post To LinkedIn Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post To X",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post To Facebook Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Instagram Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load Donor Emails",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Press Pitch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post To LinkedIn Page": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Published OK?": {
+      "main": [
+        [
+          {
+            "node": "Mark Published",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Published": {
+      "main": [
+        [
+          {
+            "node": "Log Publish Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed": {
+      "main": [
+        [
+          {
+            "node": "Log Publish Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post To X": {
+      "main": [
+        [
+          {
+            "node": "X Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post To Facebook Page": {
+      "main": [
+        [
+          {
+            "node": "Facebook Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Instagram Post": {
+      "main": [
+        [
+          {
+            "node": "Publish Instagram Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Instagram Post": {
+      "main": [
+        [
+          {
+            "node": "Instagram Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Instagram Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Donor Emails": {
+      "main": [
+        [
+          {
+            "node": "One Email Per Recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Email Per Recipient": {
+      "main": [
+        [
+          {
+            "node": "Send Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Newsletter": {
+      "main": [
+        [
+          {
+            "node": "Newsletter Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newsletter Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Press Pitch": {
+      "main": [
+        [
+          {
+            "node": "Press Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Press Result": {
+      "main": [
+        [
+          {
+            "node": "Published OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Now": {
+      "main": [
+        [
+          {
+            "node": "Get Requested Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Requested Item": {
+      "main": [
+        [
+          {
+            "node": "Only If Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only If Approved": {
+      "main": [
+        [
+          {
+            "node": "Route By Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "30DXkM0QembylaJO",
+    "timezone": "America/Los_Angeles",
+    "availableInMCP": true
+  },
+  "versionId": "ae8800f0-7415-4427-9628-8b2e7d9ebf75",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "9c4ab080-34ae-4289-bcd2-4c921a17239c",
+      "name": "Plan weekly campaign",
+      "nodeIds": [
+        "3f66a3ca-7f2f-4e67-bb3b-2e9cde9722a8",
+        "f4f57592-938d-4e7d-826f-9af9efbdaf1f",
+        "5c470bc9-c469-4985-b4b7-fec3a1ea9188",
+        "37e2a860-91f2-4884-83e0-129c69e6f188",
+        "272b60f7-e2b2-4357-9759-5703bc26200b",
+        "850ceec4-d688-401e-bfb4-5a500a3d2796",
+        "d0408a23-da84-4366-8342-b4c31dec41ad",
+        "2d0f8543-1cbc-4f01-9c75-4309d1b9242f",
+        "f72e3c56-b1e6-44a4-9299-652455243eae",
+        "3563e2f6-2edc-49d4-b98e-e89d78270f31",
+        "5c51b39b-e377-49ae-9ddb-9ec1bbb40e8d",
+        "5f73a2aa-d954-444d-949c-21cdea37be83",
+        "a157c163-7d0b-42b3-b12e-59ac32710b1d"
+      ],
+      "description": "Mondays: researches trends, drafts a week of posts, newsletter and press pitches, then emails sponsorships@ to approve"
+    },
+    {
+      "id": "cec850a4-e00d-47b3-8a63-966ee388bb5f",
+      "name": "Select due approved items",
+      "nodeIds": [
+        "1a7b6a9a-0685-4879-a989-7b33ea33195c",
+        "086b79be-d2b3-4bb1-9366-f9279d6b039b"
+      ],
+      "description": "Every 30 min: only items you approved whose scheduled time has passed"
+    },
+    {
+      "id": "bfaaa54d-d922-4c16-bd5d-e52fe2e89a3b",
+      "name": "Fetch dashboard request",
+      "nodeIds": [
+        "79476794-7195-4853-be34-d7aff96e9bec",
+        "151f3d06-436e-4986-8ed3-0d02ce69567f"
+      ],
+      "description": "Publish-now requests from the dashboard; skipped unless the item is approved"
+    },
+    {
+      "id": "950ce7e9-571b-4b71-8a98-9493a32404f3",
+      "name": "Publish to each channel",
+      "nodeIds": [
+        "50241b8d-ab1c-4644-a48f-953d0e96ef01",
+        "791f14fd-3d25-45b9-be59-e797f5ce8e24",
+        "e7f9e9e8-2ebd-40ac-bb10-e508b6863cfc",
+        "850cfb2b-b76c-40a2-956a-fa80487b28a5",
+        "9166d6a1-b9e7-4afe-8daa-62dbe587e0e5",
+        "3566ff98-42f1-485f-935d-3d543b1eefad",
+        "9c08da59-fef4-4f10-a780-f5c846cc06f9",
+        "da19a9bd-31ae-4aef-ab1b-3e6c36d13502",
+        "23fb67da-036c-4986-b329-eda6883d5018",
+        "38ccfd01-5946-4ca0-91f4-d5ec3a1eb741",
+        "94d330e2-078e-4b08-962e-d6d9378475e5",
+        "7379871b-475f-435c-a0a0-4a7df520ac47",
+        "672e84a2-322c-4910-8d94-689be2c1c47a",
+        "b001c535-b325-456a-9cbc-c566520691b9",
+        "ebe18dcb-7f27-427b-b133-148d6a491713",
+        "6104a166-9a04-4778-899e-25c9422cb8c7",
+        "19e6bebe-eaeb-4ac3-92d2-9cb6c8c7b1c3",
+        "06c87faf-3488-495b-b70b-ff111a337911",
+        "7afff811-748c-44ed-94e2-ead6a99d07d8",
+        "dbf16c6b-1e1e-4ffb-85d9-f9358a796124"
+      ],
+      "description": "Sends each item to its channel; a failure on one item is recorded and never blocks the others"
+    }
+  ],
+  "id": "aHdj8UI8zooze6yu",
+  "tags": []
+}

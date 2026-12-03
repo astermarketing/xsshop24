@@ -1,0 +1,976 @@
+{
+  "name": "Xs - Auto Video Studio (YouTube, Instagram, Facebook)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "25 8,13,19 * * *"
+            }
+          ]
+        }
+      },
+      "id": "16c80a85-3d40-44c1-8ba8-09afc1ab01b2",
+      "name": "Three Times a Day",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "to film"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "3d2fa413-18a3-4a9d-8fe1-9e2dadcd333d",
+      "name": "Get Next Skit to Make",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        272,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "keyValue": "={{ $json.listing_code || \"none\" }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "0111d751-847b-4dae-b6a7-212c96e00846",
+      "name": "Get Product Photo",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        496,
+        224
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "content_code",
+              "type": "string",
+              "value": "={{ $(\"Get Next Skit to Make\").item.json.content_code }}"
+            },
+            {
+              "id": "a2",
+              "name": "image_url",
+              "type": "string",
+              "value": "={{ $json.image_url || \"\" }}"
+            },
+            {
+              "id": "a3",
+              "name": "prompt",
+              "type": "string",
+              "value": "={{ ($(\"Get Next Skit to Make\").item.json.video_prompt ? String($(\"Get Next Skit to Make\").item.json.video_prompt) + \" Natural phone-camera look, warm light, no text, no logos.\" : \"Realistic vertical social media product ad. Smooth slow camera push in and gentle turn around the \" + String($(\"Get Next Skit to Make\").item.json.product || \"product\").split(\",\")[0].slice(0, 80) + \", bright natural light, clean modern home background, the product is the hero, no text, no logos.\").replace(/[^ -~]/g, \"\").slice(0, 600) }}"
+            },
+            {
+              "id": "a4",
+              "name": "title",
+              "type": "string",
+              "value": "={{ (($(\"Get Next Skit to Make\").item.json.youtube_title || $(\"Get Next Skit to Make\").item.json.product || \"Xs find\").replace(/#shorts/ig, \"\").trim().slice(0, 88) + \" #shorts\") }}"
+            },
+            {
+              "id": "a5",
+              "name": "description",
+              "type": "string",
+              "value": "={{ (($(\"Get Next Skit to Make\").item.json.youtube_description || (\"Shop it: https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=listing&code=\" + $(\"Get Next Skit to Make\").item.json.listing_code)).replace(/(code=[A-Z0-9-]+)(?!&src)/, \"$1&src=yt\")) + \"\\n\\nVideo made with AI. Xs by Xscrowsure. #XsByXscrowsure\" }}"
+            },
+            {
+              "id": "a6",
+              "name": "tags",
+              "type": "string",
+              "value": "={{ $(\"Get Next Skit to Make\").item.json.tags || \"shorts,xs\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e20cedbf-2eac-40e1-9626-e7490da3e500",
+      "name": "Plan the Video",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.image_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6e67700f-fa7f-4604-8d45-faf24aecb3c8",
+      "name": "Has a Photo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "80750e9d-1667-47a7-9380-5213d7ee98f5",
+      "name": "Find My Social Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        608
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all().map(function (i) { return i.json || {}; });\nconst res = all[0] || {};\nlet profiles = [];\nfor (const j of all) { if (Array.isArray(j.profiles)) { profiles = profiles.concat(j.profiles); } else if (j.username && j.social_accounts) { profiles.push(j); } }\nconst want = ['youtube', 'instagram', 'facebook', 'tiktok'];\nlet best = null;\nlet bestList = [];\nfor (const p of profiles) {\n  const sa = p.social_accounts || {};\n  const list = want.filter(function (k) { return sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required; });\n  if (list.length > bestList.length) { best = p; bestList = list; }\n}\nconst fbAcc = best && best.social_accounts && best.social_accounts.facebook;\nreturn [{ json: {\n  profile: best ? best.username : '',\n  platforms: bestList,\n  fb_page_id: best ? String(best.selected_page_id || (fbAcc && fbAcc.selected_page_id) || '') : '',\n  linked: bestList.length > 0,\n  error: String(res.error || res.message || (profiles.length ? '' : 'No Upload-Post profile found')).slice(0, 300)\n} }];"
+      },
+      "id": "d51f7315-70b8-4ac9-9578-cde188b4eb16",
+      "name": "Pick Where to Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "l1",
+              "leftValue": "={{ $json.linked }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "70886ee9-d0af-4397-9ddc-4f4c4d18a50c",
+      "name": "Any Account Linked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1248,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users/facebook-page",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "profile_username",
+              "value": "={{ $json.profile }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "13cfbe94-5a7a-44d7-a31e-ec7a46ee8aac",
+      "name": "Get Facebook Pages",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        608
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $(\"Plan the Video\").first().json.image_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "photo"
+            }
+          }
+        }
+      },
+      "id": "7938f740-790d-4dbf-80f9-41a3304e47c8",
+      "name": "Download Product Photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        224
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "imageToVideo",
+        "imageInputType": "binary",
+        "binaryPropertyName": "photo",
+        "prompt": "={{ $(\"Plan the Video\").first().json.prompt }}",
+        "h3Duration": 8,
+        "h3Resolution": "768P",
+        "options": {}
+      },
+      "id": "bcbe0180-b48f-4695-99a3-a49a7ad48410",
+      "name": "Make AI Video",
+      "type": "@n8n/n8n-nodes-langchain.minimax",
+      "typeVersion": 1.2,
+      "position": [
+        1776,
+        224
+      ],
+      "credentials": {
+        "minimaxApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const plan = $('Plan the Video').first().json;\nconst L = $('Get Product Photo').first().json || {};\nconst vid = $('Make AI Video').first().json || {};\nfunction clean(t) { return String(t || '').replace(/#\\w+/g, '').replace(/[^A-Za-z0-9 .?!-]/g, ' ').replace(/\\s+/g, ' ').trim(); }\nfunction wrap(t, n, max) { const w = t.split(' '); const out = []; let line = ''; for (const x of w) { if ((line + ' ' + x).trim().length > n) { if (line) out.push(line); line = x; } else { line = (line + ' ' + x).trim(); } } if (line) out.push(line); return out.slice(0, max); }\nconst hook = wrap(clean(plan.title), 22, 3);\nconst price = clean((L.currency || 'USD') + ' ' + (L.price || '')) + ' - ships worldwide';\nconst F = 'fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';\nconst parts = ['scale=1080:1080', 'pad=1080:1920:0:440:color=0x0d0d0d'];\nhook.forEach(function (h, i) { parts.push('drawtext=' + F + \":text='\" + h + \"':fontcolor=\" + (i === hook.length - 1 ? '0xf97316' : 'white') + ':fontsize=64:x=(w-text_w)/2:y=' + (110 + i * 95)); });\nparts.push('drawtext=' + F + \":text='\" + price + \"':fontcolor=white:fontsize=56:x=(w-text_w)/2:y=1580\");\nparts.push(\"drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='Link in bio - Xs by Xscrowsure':fontcolor=0xf97316:fontsize=46:x=(w-text_w)/2:y=1680\");\nconst cmd = 'ffmpeg -y -i {input} -vf ' + parts.join(',') + ' -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -r 30 -c:a aac -ar 48000 -ac 2 -b:a 128k -movflags +faststart {output}';\nreturn [{ json: { raw_url: vid.videoUrl || vid.video_url || '', job: { files: [vid.videoUrl || vid.video_url || ''], output_extension: 'mp4', full_command: cmd } } }];"
+      },
+      "id": "cc5ddc7a-2fa2-4128-a32c-20937fad99d9",
+      "name": "Build Edit Command",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/uploadposts/ffmpeg/jobs/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.job) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "97ba9ba3-4233-4dd2-a81f-d9d4bb1aac92",
+      "name": "Polish the Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2224,
+        704
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 45
+      },
+      "id": "c5c176b7-bbda-4914-9223-888498b9817c",
+      "name": "Wait for Edit",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2448,
+        704
+      ],
+      "webhookId": "2c1e76bc-4f72-42ed-a338-ae630d0a8880"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.upload-post.com/api/uploadposts/ffmpeg/jobs/{{ $(\"Polish the Video\").item.json.job_id || \"none\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "53fec0b7-97c5-47de-b677-31e4050644d3",
+      "name": "Get Edited Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2672,
+        704
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pick = $('Pick Where to Post').first().json;\nconst fb = $('Get Facebook Pages').first().json || {};\nconst plan = $('Plan the Video').first().json;\nconst skit = $('Get Next Skit to Make').first().json;\nconst pageId = pick.fb_page_id || fb.selected_page_id || (Array.isArray(fb.pages) && fb.pages[0] ? fb.pages[0].id : '');\nconst ed = $input.first().json || {};\nconst edited = ed.result && ed.result.media_url ? ed.result.media_url : '';\nconst videoUrl = edited || $('Build Edit Command').first().json.raw_url;\nif (!videoUrl) return [];\nconst link = 'https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=listing&code=' + skit.listing_code;\nconst ig = String(skit.instagram_caption || plan.title).slice(0, 2000);\nconst out = [];\nfor (const p of pick.platforms) {\n  if (p === 'facebook' && !pageId) continue;\n  let title = plan.title;\n  let desc = plan.description;\n  if (p === 'instagram' || p === 'tiktok') { title = ig + '\\n\\nLink in bio. Xs by Xscrowsure #XsByXscrowsure'; desc = title; }\n  if (p === 'facebook') { title = String(skit.facebook_post || ig).slice(0, 1500); desc = title + '\\n\\nShop now: ' + link + '&src=fb\\nVideo made with AI. Xs by Xscrowsure'; }\n  out.push({ json: {\n    platform: p,\n    user: pick.profile,\n    title: title,\n    description: desc,\n    extra_name: p === 'facebook' ? 'facebook_page_id' : 'external_id',\n    extra_value: p === 'facebook' ? String(pageId) : String(plan.content_code),\n    content_code: plan.content_code,\n    video_url: videoUrl,\n    edited: !!edited\n  } });\n}\nreturn out;"
+      },
+      "id": "cfcc07c6-ccce-42a9-a621-47f010adec78",
+      "name": "Split per Platform",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "is_ai_generated",
+              "value": "true"
+            },
+            {
+              "name": "={{ $json.extra_name }}",
+              "value": "={{ $json.extra_value }}"
+            },
+            {
+              "name": "video",
+              "value": "={{ $json.video_url }}"
+            },
+            {
+              "name": "selfDeclaredMadeForKids",
+              "value": "false"
+            },
+            {
+              "name": "containsSyntheticMedia",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "8ef8a344-4854-4747-9f51-217e9c4d7699",
+      "name": "Post to My Socials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2224,
+        512
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst sent = $('Split per Platform').all();\nconst res = items.map(function (it, i) {\n  const j = it.json || {};\n  const p = sent[i] ? sent[i].json.platform : 'unknown';\n  const r = (j.results && j.results[p]) || {};\n  const ok = !!(r.success || (j.success && j.request_id && !j.results));\n  return { platform: p, ok: ok, url: r.url || r.post_url || '', note: String(r.error || (j.success === false ? (j.message || j.error) : '') || (j.request_id && !j.results ? 'still processing, request ' + j.request_id : '') || '').slice(0, 240) };\n});\nconst okList = res.filter(function (r) { return r.ok; });\nconst yt = res.find(function (r) { return r.platform === 'youtube' && r.ok; });\nconst reqs = items.map(function (it) { return String((it.json || {}).request_id || ''); }).filter(function (x) { return x; });\nconst urlOf = function (p) { const f = res.find(function (r) { return r.platform === p && r.ok && String(r.url || '').indexOf('http') === 0; }); return f ? f.url : ''; };\nconst ytu = urlOf('youtube'); const ytm = ytu.match(/(?:v=|shorts[/]|youtu[.]be[/])([A-Za-z0-9_-]{6,})/);\nreturn [{ json: {\n  request_ids: reqs.join(','),\n  youtube_url: ytm ? 'https://www.youtube.com/shorts/' + ytm[1] : ytu,\n  youtube_vid: ytm ? ytm[1] : '',\n  instagram_url: urlOf('instagram'),\n  facebook_url: urlOf('facebook'),\n  results: res,\n  any_ok: okList.length > 0,\n  posted_to: okList.map(function (r) { return r.platform; }).join(', '),\n  youtube_ref: yt ? (yt.url || 'processing') : '',\n  summary_html: res.map(function (r) { return '<li><b>' + r.platform + '</b>: ' + (r.ok ? 'posted ' : 'FAILED ') + (r.url ? '<a href=\"' + r.url + '\">' + r.url + '</a> ' : '') + r.note + '</li>'; }).join('')\n} }];"
+      },
+      "id": "ddc50ede-2aa3-483d-9c57-7b1e4a52ef9d",
+      "name": "Collect Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "keyValue": "={{ $(\"Plan the Video\").first().json.content_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.any_ok ? \"posted\" : \"upload failed\" }}",
+            "youtube_id": "={{ $json.youtube_vid || \"\" }}",
+            "posted_at": "={{ $now.toISO() }}",
+            "upload_request_id": "={{ $json.request_ids || \"\" }}",
+            "youtube_url": "={{ $json.youtube_url || \"\" }}",
+            "instagram_url": "={{ $json.instagram_url || \"\" }}",
+            "facebook_url": "={{ $json.facebook_url || \"\" }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "bc395ef0-aee6-4310-9994-8203c74a9a97",
+      "name": "Mark Skit Posted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=Xs video posted: {{ $(\"Plan the Video\").first().json.title }}",
+        "message": "=<div style=\"font-family:system-ui,sans-serif\"><h3>{{ $(\"Plan the Video\").first().json.title }}</h3><p>Posted to: {{ $(\"Collect Results\").first().json.posted_to || \"nowhere yet\" }}</p><ul>{{ $(\"Collect Results\").first().json.summary_html }}</ul><p>Video file: {{ $(\"Split per Platform\").first().json.video_url ? \"<a href=\\\"\" + $(\"Split per Platform\").first().json.video_url + \"\\\">download video</a>\" : \"not available\" }}</p><p>Instagram caption:<br>{{ $(\"Get Next Skit to Make\").first().json.instagram_caption || \"\" }}</p><p>Content code {{ $(\"Plan the Video\").first().json.content_code }}.</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs Content Studio"
+        }
+      },
+      "id": "5fd4e255-713c-4683-a104-acc0f4f6231b",
+      "name": "Email Video Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2448,
+        128
+      ],
+      "webhookId": "73e809ce-8530-41a3-8ccb-eb13b410b887",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "keyValue": "={{ $(\"Plan the Video\").first().json.content_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "video failed"
+          }
+        },
+        "options": {}
+      },
+      "id": "d2c8872f-bb73-44f1-9315-99c3a187777a",
+      "name": "Mark Video Failed",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "Xs video studio: no social account linked on Upload-Post yet",
+        "message": "=<div style=\"font-family:system-ui,sans-serif\"><p>Today's video was not made, so no credits were used.</p><p>Upload-Post has no YouTube, Instagram or Facebook account linked yet. Open <a href=\"https://app.upload-post.com/manage-users\">Upload-Post Manage Users</a>, connect your accounts, and the next run will post.</p><p>Instagram must be a Business or Creator account.</p><p>Details: {{ $json.error || \"none\" }}</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs Content Studio"
+        }
+      },
+      "id": "a4aed187-f7ee-4136-afed-fe6722c71ff9",
+      "name": "Email: Link Your Accounts",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        576
+      ],
+      "webhookId": "09dbf4dd-44f3-4193-a283-1235c1d10c6b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "IHLQyCAMAgLQJhYR",
+          "cachedResultName": "xs_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_code",
+              "keyValue": "={{ $json.content_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "needs photo"
+          }
+        },
+        "options": {}
+      },
+      "id": "b75f6855-88ba-4abd-b0c5-20880106885b",
+      "name": "Skip: No Photo Yet",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        912,
+        192
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Three Times a Day": {
+      "main": [
+        [
+          {
+            "node": "Get Next Skit to Make",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Next Skit to Make": {
+      "main": [
+        [
+          {
+            "node": "Get Product Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Product Photo": {
+      "main": [
+        [
+          {
+            "node": "Plan the Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan the Video": {
+      "main": [
+        [
+          {
+            "node": "Has a Photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a Photo?": {
+      "main": [
+        [
+          {
+            "node": "Find My Social Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip: No Photo Yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find My Social Accounts": {
+      "main": [
+        [
+          {
+            "node": "Pick Where to Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Where to Post": {
+      "main": [
+        [
+          {
+            "node": "Any Account Linked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Account Linked?": {
+      "main": [
+        [
+          {
+            "node": "Get Facebook Pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email: Link Your Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Facebook Pages": {
+      "main": [
+        [
+          {
+            "node": "Download Product Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Product Photo": {
+      "main": [
+        [
+          {
+            "node": "Make AI Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make AI Video": {
+      "main": [
+        [
+          {
+            "node": "Build Edit Command",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Video Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Edit Command": {
+      "main": [
+        [
+          {
+            "node": "Polish the Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Polish the Video": {
+      "main": [
+        [
+          {
+            "node": "Wait for Edit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Edit": {
+      "main": [
+        [
+          {
+            "node": "Get Edited Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Edited Video": {
+      "main": [
+        [
+          {
+            "node": "Split per Platform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split per Platform": {
+      "main": [
+        [
+          {
+            "node": "Post to My Socials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to My Socials": {
+      "main": [
+        [
+          {
+            "node": "Collect Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Results": {
+      "main": [
+        [
+          {
+            "node": "Mark Skit Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Skit Posted": {
+      "main": [
+        [
+          {
+            "node": "Email Video Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3a5deb5d-1d90-42b0-ad61-33e9f3e582af",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "6d37c5bd-4420-4f7f-811a-d6dec3e8771f",
+      "name": "Pick today's skit",
+      "nodeIds": [
+        "3d2fa413-18a3-4a9d-8fe1-9e2dadcd333d",
+        "0111d751-847b-4dae-b6a7-212c96e00846",
+        "e20cedbf-2eac-40e1-9626-e7490da3e500",
+        "6e67700f-fa7f-4604-8d45-faf24aecb3c8"
+      ],
+      "description": "Takes the next written skit and its product photo, then plans the title, scene and shop link"
+    },
+    {
+      "id": "26a777a4-96d0-423d-97eb-dcbd5f923bfb",
+      "name": "Find linked accounts",
+      "nodeIds": [
+        "80750e9d-1667-47a7-9380-5213d7ee98f5",
+        "d51f7315-70b8-4ac9-9578-cde188b4eb16",
+        "70886ee9-d0af-4397-9ddc-4f4c4d18a50c"
+      ],
+      "description": "Asks Upload-Post which YouTube, Instagram, Facebook and TikTok accounts are linked before spending credits"
+    },
+    {
+      "id": "886e5bcd-cfca-47b3-baa3-a6643180ed49",
+      "name": "Make and post video",
+      "nodeIds": [
+        "13cfbe94-5a7a-44d7-a31e-ec7a46ee8aac",
+        "7938f740-790d-4dbf-80f9-41a3304e47c8",
+        "bcbe0180-b48f-4695-99a3-a49a7ad48410",
+        "d2c8872f-bb73-44f1-9315-99c3a187777a",
+        "cc5ddc7a-2fa2-4128-a32c-20937fad99d9",
+        "97ba9ba3-4233-4dd2-a81f-d9d4bb1aac92",
+        "c5c176b7-bbda-4914-9223-888498b9817c",
+        "53fec0b7-97c5-47de-b677-31e4050644d3",
+        "cfcc07c6-ccce-42a9-a621-47f010adec78",
+        "8ef8a344-4854-4747-9f51-217e9c4d7699",
+        "ddc50ede-2aa3-483d-9c57-7b1e4a52ef9d",
+        "bc395ef0-aee6-4310-9994-8203c74a9a97",
+        "5fd4e255-713c-4683-a104-acc0f4f6231b"
+      ],
+      "description": "Makes an 8-second AI clip, turns it into a vertical Short with captions, posts it to every linked account with its own caption and shop link, the"
+    }
+  ],
+  "id": "72RruoZYjRRUbKJ4",
+  "tags": []
+}

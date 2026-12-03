@@ -1,0 +1,1171 @@
+{
+  "name": "CBS Environmental - Donations & Thank-Yous",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "cbs-donate",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true
+        }
+      },
+      "id": "3d6998ae-3acd-49e7-8fc5-78303ab843f8",
+      "name": "Open Donate Page",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "820ae932-7200-4fe2-9759-24f988c4f6f8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $input.first().json.query || {};\nconst sel = q.p === 'icdi' ? 'icdi' : 'ocean';\nconst esc = s => String(s || '').replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\nconst err = q.err ? '<div class=\"err\">' + esc(q.err) + '</div>' : '';\nconst P = {\n  ocean: { title: 'NCWPII', sub: 'Nigerian Coastal & Waterway Plastic Interception Initiative (NCWPII)', text: 'Solar-powered river interceptors at the Commodore Channel / Lagos Lagoon convergence remove up to 50,000 kg of plastic per day before it reaches the Atlantic - with ScanMarin (Sweden), backed by NIMASA, Manufacturers Association of Nigeria (MAN), the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria, endorsed by LASEPA.', tiers: [['Ocean Guardian', 25000000], ['Ocean Steward', 10000000], ['Reef Champion', 2500000], ['Wave Maker', 500000], ['Friend of the Ocean', 50000]] },\n  icdi: { title: 'ICDI', sub: 'Community arm - ICDI Lagos - Lagos Integrated Clean-Up & Community Development Initiative (pilot: Adeniyi Jones Community)', text: 'An NGN 18.7B Lagos State integrated clean-up and community programme: river interception plus green jobs, youth and women empowerment, desilting, healthcare outreach and reverse vending for a circular Lagos.', tiers: [['Pinnacle', 250000000], ['Platinum', 200000000], ['Gold', 100000000], ['Silver', 50000000]] },\n};\nconst fmt = n => 'NGN ' + Number(n).toLocaleString('en-US');\nconst section = k => {\n  const p = P[k];\n  const tiers = p.tiers.map((t, i) => '<label class=\"tier\"><input type=\"radio\" name=\"tier_' + k + '\" value=\"' + esc(t[0]) + '\"' + (i === p.tiers.length - 1 ? ' checked' : '') + '><span><b>' + esc(t[0]) + '</b><em>' + fmt(t[1]) + '</em></span></label>').join('')\n    + '<label class=\"tier\"><input type=\"radio\" name=\"tier_' + k + '\" value=\"custom\"><span><b>Custom amount</b><em>min NGN 1,000</em></span></label>';\n  return '<section class=\"prog\" id=\"sec_' + k + '\"' + (k === sel ? '' : ' hidden') + '><h2>' + p.title + '</h2><p class=\"sub\">' + p.sub + '</p><p>' + p.text + '</p><div class=\"tiers\">' + tiers + '</div></section>';\n};\nconst html = '<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Donate | CBS Environmental Services</title><style>'\n + '*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#06261c;color:#e8f3ee}'\n + '.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}header h1{font-size:28px;margin:0 0 6px;color:#fff}header p{color:#a9cbbd;margin:0 0 22px}'\n + '.switch{display:flex;gap:8px;margin-bottom:18px}.switch button{flex:1;padding:12px;border-radius:12px;border:1px solid #2f6b55;background:#0b3628;color:#cfe7dc;font-weight:600;cursor:pointer}.switch button.on{background:linear-gradient(135deg,#d4af37,#b8912a);color:#06261c;border-color:#d4af37}'\n + '.card{background:#0b3628;border:1px solid #1d5643;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35)}h2{margin:0;color:#d4af37}.sub{color:#9fc4b4;font-size:14px;margin:4px 0 10px}'\n + '.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:16px 0}.tier input{display:none}.tier span{display:block;padding:14px;border-radius:12px;border:1px solid #2f6b55;background:#082d21;cursor:pointer}.tier b{display:block;color:#fff}.tier em{font-style:normal;color:#d4af37;font-size:14px}.tier input:checked+span{border-color:#d4af37;box-shadow:0 0 0 2px #d4af37 inset}'\n + 'label.f{display:block;font-size:13px;color:#a9cbbd;margin:12px 0 4px}input.t,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2f6b55;background:#062019;color:#fff;font-size:15px}'\n + '.go{margin-top:18px;width:100%;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,#d4af37,#b8912a);color:#06261c;font-size:17px;font-weight:700;cursor:pointer}'\n + '.err{background:#5a1d1d;border:1px solid #a33;color:#ffd9d9;padding:12px;border-radius:10px;margin-bottom:14px}.foot{margin-top:22px;font-size:13px;color:#8fb5a5;text-align:center}a{color:#d4af37}'\n + '</style></head><body><div class=\"wrap\"><header><h1>Fund a cleaner Lagos coastline</h1><p>CBS Environmental Services - choose a programme, pick a tier, and pay securely with Paystack.</p></header>'\n + err + '<div class=\"card\" style=\"border:2px solid #d4af37;margin-bottom:16px\"><h2>Pay now by bank transfer</h2><p class=\"sub\">Fastest way to give. Send any amount, then email us for your receipt.</p><p>Bank: <b>Asset Matrix MFB</b><br>Account number: <b style=\"font-size:24px;letter-spacing:2px;color:#fff\">5000400212</b><br>Narration: <b>CBS + your name</b> (add NCWPII or ICDI)</p><p><a href=\"mailto:sponsorships@cbsenvironmental.ng?subject=I%20have%20paid\">I have paid - send my receipt</a></p></div><div class=\"switch\"><button type=\"button\" id=\"b_ocean\" onclick=\"pick(\\'ocean\\')\">NCWPII</button><button type=\"button\" id=\"b_icdi\" onclick=\"pick(\\'icdi\\')\">ICDI</button></div>'\n + '<form class=\"card\" method=\"POST\" action=\"https://astersystem.app.n8n.cloud/webhook/cbs-donate-start\"><input type=\"hidden\" name=\"programme\" id=\"programme\" value=\"' + sel + '\">'\n + section('ocean') + section('icdi')\n + '<label class=\"f\">Custom amount (NGN) - only if you chose Custom</label><input class=\"t\" name=\"amount\" inputmode=\"numeric\" placeholder=\"e.g. 25000\">'\n + '<label class=\"f\">Full name or company</label><input class=\"t\" name=\"donor_name\" required>'\n + '<label class=\"f\">Email (for your receipt and thank-you)</label><input class=\"t\" type=\"email\" name=\"donor_email\" required>'\n + '<label class=\"f\">Message (optional)</label><textarea name=\"message\" rows=\"3\"></textarea>'\n + '<button class=\"go\" type=\"submit\">Continue to secure payment</button></form>'\n + '<p class=\"foot\">Learn more at <a href=\"https://astersystem.app.n8n.cloud/webhook/cbs\">our website</a> - questions: <a href=\"mailto:sponsorships@cbsenvironmental.ng\">sponsorships@cbsenvironmental.ng</a></p></div>'\n + '<script>function pick(k){document.getElementById(\"programme\").value=k;[\"ocean\",\"icdi\"].forEach(function(x){document.getElementById(\"sec_\"+x).hidden=(x!==k);document.getElementById(\"b_\"+x).className=(x===k?\"on\":\"\");});}pick(\"' + sel + '\");</script></body></html>';\nreturn [{ json: { html } }];"
+      },
+      "id": "953f965d-b42a-4c11-96c1-e0e3bddf2cf8",
+      "name": "Build Donate Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d57e45e0-a6c2-4399-acb3-b0c2af010455",
+      "name": "Show Donate Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cbs-donate-start",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7fb3746e-9b01-406d-938b-81da9c427dc3",
+      "name": "Donation Form Submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "3ab73de0-2de1-4ec2-b440-6e0ea471d594"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst TIERS = { icdi: { 'Pinnacle': 250000000, 'Platinum': 200000000, 'Gold': 100000000, 'Silver': 50000000 }, ocean: { 'Ocean Guardian': 25000000, 'Ocean Steward': 10000000, 'Reef Champion': 2500000, 'Wave Maker': 500000, 'Friend of the Ocean': 50000 } };\nconst programme = b.programme === 'icdi' ? 'icdi' : 'ocean';\nconst tierChoice = String(b['tier_' + programme] || b.tier || 'custom');\nconst name = String(b.donor_name || '').trim().slice(0, 120);\nconst email = String(b.donor_email || '').trim().toLowerCase();\nconst message = String(b.message || '').trim().slice(0, 500);\nlet amount = 0; let tier = 'Custom';\nif (TIERS[programme][tierChoice]) { amount = TIERS[programme][tierChoice]; tier = tierChoice; }\nelse { amount = Math.floor(Number(String(b.amount || '').replace(/[^0-9.]/g, '')) || 0); }\nlet error = '';\nif (!name) error = 'Please enter your name.';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) error = 'Please enter a valid email address.';\nelse if (amount < 1000) error = 'The minimum donation is NGN 1,000.';\nconst paystack = { email, amount: amount * 100, currency: 'NGN', callback_url: 'https://astersystem.app.n8n.cloud/webhook/cbs-donate-thanks', metadata: { source: 'engine_page', programme, tier, donor_name: name, message, custom_fields: [{ display_name: 'Programme', variable_name: 'programme', value: programme === 'ocean' ? 'Ocean Cleanup' : 'ICDI' }, { display_name: 'Tier', variable_name: 'tier', value: tier }] } };\nreturn [{ json: { valid: !error, error, programme, tier, amount, paystack } }];"
+      },
+      "id": "79b287cb-10cd-4d83-8e6d-d31834aae841",
+      "name": "Validate Donation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9d149a64-786e-4102-bb89-38f72675c4fa",
+      "name": "Form Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.paystack.co/transaction/initialize",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.paystack) }}",
+        "options": {}
+      },
+      "id": "038bc319-d9b1-4867-a553-228ab38ae112",
+      "name": "Start Paystack Payment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        448
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $json.data.authorization_url }}",
+        "options": {}
+      },
+      "id": "ca2fd82c-e532-43a9-a3a9-cb3080bd5691",
+      "name": "Redirect To Paystack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "=https://astersystem.app.n8n.cloud/webhook/cbs-donate?p={{ $('Validate Donation').first().json.programme }}&err={{ encodeURIComponent('We could not start the payment. Please try again or email sponsorships@cbsenvironmental.ng.') }}",
+        "options": {}
+      },
+      "id": "3cc5fb5e-76f9-4798-8ba0-406472a34fbe",
+      "name": "Back With Payment Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "=https://astersystem.app.n8n.cloud/webhook/cbs-donate?p={{ $json.programme }}&err={{ encodeURIComponent($json.error) }}",
+        "options": {}
+      },
+      "id": "883728b5-da9e-4967-a5fa-3f5c37ca7ff8",
+      "name": "Back With Form Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "path": "cbs-donate-thanks",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true
+        }
+      },
+      "id": "8efc8ce1-c11e-4a1e-bec6-524430b715ca",
+      "name": "Payment Returned",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "c2fce85a-2a7f-4b1c-ac5b-a51324eab277"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Thank you | CBS Environmental Services</title><style>body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#06261c;color:#e8f3ee;display:flex;min-height:100vh;align-items:center;justify-content:center}.c{max-width:560px;margin:20px;background:#0b3628;border:1px solid #1d5643;border-radius:18px;padding:30px;text-align:center}h1{color:#d4af37}a{color:#d4af37}</style></head><body><div class=\"c\"><h1>Thank you!</h1><p>Your gift to CBS Environmental Services is being confirmed with Paystack. A thank-you email with your donation details is on its way.</p><p>Together we are keeping up to 50,000 kg of plastic a day out of the Lagos Lagoon and the Atlantic.</p><p><a href=\"https://astersystem.app.n8n.cloud/webhook/cbs\">Visit our website</a> &middot; <a href=\"https://astersystem.app.n8n.cloud/webhook/cbs-donate\">Give again</a></p></div></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "a1ea7788-bb63-4d98-9d50-5a479ea0249d",
+      "name": "Show Thank-You Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "paystack-events",
+        "options": {}
+      },
+      "id": "a051de8a-192f-4848-8711-ddc0124c65eb",
+      "name": "Paystack Event Received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        672
+      ],
+      "webhookId": "1de4385a-3a6b-4741-b24d-1b5b454dfa1a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "charge.success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "e2",
+              "leftValue": "={{ $json.body.data.reference }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a476ee17-4f30-4707-a2b1-2a92ffc081b8",
+      "name": "Is Successful Charge?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: { reference: String($json.body.data.reference), origin: 'webhook' } };"
+      },
+      "id": "fec4595c-d10b-4670-972c-9004206f5a8f",
+      "name": "Reference From Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        800
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0589c6c1-606f-44c4-83b7-2ab340807975",
+      "name": "Queue Reference",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.paystack.co/transaction/verify/{{ encodeURIComponent($json.reference) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a589c879-4f42-41db-9657-810166a1d0ce",
+      "name": "Verify With Paystack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $json || {};\nconst d = r.data || {};\nconst origin = $('Queue Reference').item.json.origin;\nlet m = d.metadata || {};\nif (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { m = {}; } }\nconst verified = r.status === true && d.status === 'success' && !!d.reference;\nconst TIERS = { icdi: { 'Pinnacle': 250000000, 'Platinum': 200000000, 'Gold': 100000000, 'Silver': 50000000 }, ocean: { 'Ocean Guardian': 25000000, 'Ocean Steward': 10000000, 'Reef Champion': 2500000, 'Wave Maker': 500000, 'Friend of the Ocean': 50000 } };\nconst programme = String(m.programme || '').toLowerCase() === 'icdi' ? 'icdi' : 'ocean';\nconst currency = String(d.currency || 'NGN').toUpperCase();\nconst amount = Number(d.amount || 0) / 100;\nconst amount_ngn = currency === 'NGN' ? amount : (currency === 'USD' ? Math.round(amount * 1550) : amount);\nconst amount_usd = currency === 'USD' ? amount : Math.round((amount_ngn / 1550) * 100) / 100;\nlet tier = m.tier || '';\nif (!tier) { const hit = Object.entries(TIERS[programme]).find(e => e[1] === amount_ngn); tier = hit ? hit[0] : 'Custom'; }\nconst cust = d.customer || {};\nconst donor_name = String(m.donor_name || [cust.first_name, cust.last_name].filter(Boolean).join(' ') || 'Friend of CBS').trim();\nconst donor_email = String(cust.email || '').trim().toLowerCase();\nconst source = origin === 'reconciliation' ? 'reconciliation' : (m.source === 'engine_page' ? 'engine_page' : 'website');\nconst progName = programme === 'ocean' ? 'Ocean Cleanup (NCWPII)' : 'the ICDI Lagos clean-up (ICDI)';\nconst fmt = n => currency + ' ' + Number(amount).toLocaleString('en-US');\nconst impact = programme === 'ocean'\n  ? 'Your gift powers solar-powered interceptors at the Commodore Channel / Lagos Lagoon convergence, built to capture up to 50,000 kg of plastic every day before it reaches the Atlantic - with every kilogram tracked through to recycling.'\n  : 'Your gift drives integrated clean-up across Lagos waterways - interceptors capturing up to 50,000 kg of plastic a day - alongside green jobs, youth and women empowerment, desilting and community health outreach.';\nconst first = donor_name.split(' ')[0];\nconst subject = 'Thank you, ' + first + ' - your gift to ' + (programme === 'ocean' ? 'Ocean Cleanup' : 'ICDI') + ' is confirmed';\nconst thank_html = '<div style=\"font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#12352a\">'\n + '<div style=\"background:#06261c;color:#d4af37;padding:22px;border-radius:12px 12px 0 0\"><h2 style=\"margin:0\">Thank you, ' + first + '!</h2><p style=\"color:#cfe7dc;margin:6px 0 0\">CBS Environmental Services</p></div>'\n + '<div style=\"border:1px solid #d9e7e1;border-top:0;padding:22px;border-radius:0 0 12px 12px\">'\n + '<p>We have received your donation to <b>' + progName + '</b>.</p>'\n + '<table style=\"border-collapse:collapse;margin:12px 0\"><tr><td style=\"padding:4px 14px 4px 0;color:#557\">Tier</td><td><b>' + tier + '</b></td></tr><tr><td style=\"padding:4px 14px 4px 0;color:#557\">Amount</td><td><b>' + fmt() + '</b></td></tr><tr><td style=\"padding:4px 14px 4px 0;color:#557\">Reference</td><td>' + d.reference + '</td></tr></table>'\n + '<p>' + impact + '</p>'\n + '<p>Backed by NIMASA, Manufacturers Association of Nigeria (MAN), the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria, endorsed by LASEPA, in partnership with ScanMarin Limited (Sweden).</p>'\n + '<p><a href=\"https://astersystem.app.n8n.cloud/webhook/cbs\" style=\"background:#d4af37;color:#06261c;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold\">See the project</a></p>'\n + '<p>With gratitude,<br>Office of the Managing Director<br>CBS Environmental Services<br>sponsorships@cbsenvironmental.ng</p></div></div>';\nreturn { json: { verified, reference: String(d.reference || $('Queue Reference').item.json.reference), programme, tier, donor_name, donor_email, amount_ngn, amount_usd, currency, channel: String(d.channel || ''), source, paid_at: d.paid_at || d.paidAt || new Date().toISOString(), message: String(m.message || ''), subject, thank_html } };"
+      },
+      "id": "97a14c77-52a8-4ecd-b4a1-12579b2475ae",
+      "name": "Normalize Donation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $json.verified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4158c5ad-2321-4a38-a553-811af60e43cc",
+      "name": "Payment Verified?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $json.reference }}"
+            }
+          ]
+        }
+      },
+      "id": "70c57c5a-8a32-4cd8-8946-b33c40f341c1",
+      "name": "Not Logged Yet",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $json.reference }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reference": "={{ $json.reference }}",
+            "programme": "={{ $json.programme }}",
+            "tier": "={{ $json.tier }}",
+            "donor_name": "={{ $json.donor_name }}",
+            "donor_email": "={{ $json.donor_email }}",
+            "amount_ngn": "={{ $json.amount_ngn }}",
+            "amount_usd": "={{ $json.amount_usd }}",
+            "currency": "={{ $json.currency }}",
+            "channel": "={{ $json.channel }}",
+            "source": "={{ $json.source }}",
+            "paid_at": "={{ $json.paid_at }}",
+            "thank_you_sent": false,
+            "message": "={{ $json.message }}"
+          },
+          "schema": [
+            {
+              "id": "reference",
+              "displayName": "reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tier",
+              "displayName": "tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donor_name",
+              "displayName": "donor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "donor_email",
+              "displayName": "donor_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_ngn",
+              "displayName": "amount_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_usd",
+              "displayName": "amount_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "displayName": "channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paid_at",
+              "displayName": "paid_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thank_you_sent",
+              "displayName": "thank_you_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c7c34a1-49cf-407b-8f4c-6e975ac1ef6b",
+      "name": "Log Donation",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        992
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c3fe44d9-58de-472e-8994-927072a16931",
+      "name": "Donation Logged",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "h1",
+              "leftValue": "={{ $('Normalize Donation').item.json.donor_email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dcb24767-0c1f-4a78-8880-6fb81656f3f6",
+      "name": "Has Donor Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2368,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalize Donation').item.json.donor_email }}",
+        "subject": "={{ $('Normalize Donation').item.json.subject }}",
+        "message": "={{ $('Normalize Donation').item.json.thank_html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "1b18e7ed-4f93-496c-954d-b5480d750c53",
+      "name": "Send Thank-You",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        896
+      ],
+      "webhookId": "4b3a391d-5518-4c4f-a2a8-695ada4fc1d3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $('Normalize Donation').item.json.reference }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "thank_you_sent": true
+          },
+          "schema": [
+            {
+              "id": "thank_you_sent",
+              "displayName": "thank_you_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7d0755cc-d1a8-4fd0-aa45-3c618ba9d330",
+      "name": "Mark Thank-You Sent",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2816,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "g1",
+              "leftValue": "={{ Number($('Normalize Donation').item.json.amount_ngn) }}",
+              "rightValue": 1000000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "50ece75f-f454-42bf-90a9-094316b098be",
+      "name": "Gift Of NGN 1M+?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2368,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "sponsorships@cbsenvironmental.ng",
+        "subject": "=Major gift: NGN {{ Number($('Normalize Donation').item.json.amount_ngn).toLocaleString('en-US') }} to {{ $('Normalize Donation').item.json.programme === 'ocean' ? 'Ocean Cleanup' : 'ICDI' }}",
+        "message": "=<p>A major donation just landed.</p><ul><li><b>Donor:</b> {{ $('Normalize Donation').item.json.donor_name }} ({{ $('Normalize Donation').item.json.donor_email || 'no email' }})</li><li><b>Programme:</b> {{ $('Normalize Donation').item.json.programme }}</li><li><b>Tier:</b> {{ $('Normalize Donation').item.json.tier }}</li><li><b>Amount:</b> NGN {{ Number($('Normalize Donation').item.json.amount_ngn).toLocaleString('en-US') }} (about USD {{ $('Normalize Donation').item.json.amount_usd }})</li><li><b>Source:</b> {{ $('Normalize Donation').item.json.source }}</li><li><b>Reference:</b> {{ $('Normalize Donation').item.json.reference }}</li><li><b>Message:</b> {{ $('Normalize Donation').item.json.message || '-' }}</li></ul><p>Consider a personal call from the Managing Director.</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Donations Engine"
+        }
+      },
+      "id": "61c5f900-a43c-425f-a7f4-731fa5ebd9dc",
+      "name": "Alert Team Of Major Gift",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        1088
+      ],
+      "webhookId": "44392ade-21a0-493b-bcaa-4fe79619c79b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "b2ea3076-eddf-4a03-9af3-83bac1ec2593",
+      "name": "Daily Reconciliation",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.paystack.co/transaction",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "success"
+            },
+            {
+              "name": "perPage",
+              "value": "100"
+            },
+            {
+              "name": "from",
+              "value": "={{ $now.minus({ days: 2 }).toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b244c806-aaa0-4c08-b5c6-be4aea8bad9b",
+      "name": "List Recent Paystack Payments",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        272,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data || [];\nreturn data.filter(t => t && t.reference && t.status === 'success').map(t => ({ json: { reference: String(t.reference), origin: 'reconciliation' } }));"
+      },
+      "id": "30dd7eca-4618-4593-833c-85e5102f5d82",
+      "name": "References From List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        992
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Donate Page": {
+      "main": [
+        [
+          {
+            "node": "Build Donate Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Donate Page": {
+      "main": [
+        [
+          {
+            "node": "Show Donate Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Donation Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Validate Donation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Donation": {
+      "main": [
+        [
+          {
+            "node": "Form Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form Valid?": {
+      "main": [
+        [
+          {
+            "node": "Start Paystack Payment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Back With Form Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Paystack Payment": {
+      "main": [
+        [
+          {
+            "node": "Redirect To Paystack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Back With Payment Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Returned": {
+      "main": [
+        [
+          {
+            "node": "Show Thank-You Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paystack Event Received": {
+      "main": [
+        [
+          {
+            "node": "Is Successful Charge?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Successful Charge?": {
+      "main": [
+        [
+          {
+            "node": "Reference From Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reference From Event": {
+      "main": [
+        [
+          {
+            "node": "Queue Reference",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Reference": {
+      "main": [
+        [
+          {
+            "node": "Verify With Paystack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify With Paystack": {
+      "main": [
+        [
+          {
+            "node": "Normalize Donation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Donation": {
+      "main": [
+        [
+          {
+            "node": "Payment Verified?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Verified?": {
+      "main": [
+        [
+          {
+            "node": "Not Logged Yet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not Logged Yet": {
+      "main": [
+        [
+          {
+            "node": "Log Donation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Donation": {
+      "main": [
+        [
+          {
+            "node": "Donation Logged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Donation Logged": {
+      "main": [
+        [
+          {
+            "node": "Has Donor Email?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gift Of NGN 1M+?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Donor Email?": {
+      "main": [
+        [
+          {
+            "node": "Send Thank-You",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Thank-You": {
+      "main": [
+        [
+          {
+            "node": "Mark Thank-You Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gift Of NGN 1M+?": {
+      "main": [
+        [
+          {
+            "node": "Alert Team Of Major Gift",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Reconciliation": {
+      "main": [
+        [
+          {
+            "node": "List Recent Paystack Payments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Recent Paystack Payments": {
+      "main": [
+        [
+          {
+            "node": "References From List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "References From List": {
+      "main": [
+        [
+          {
+            "node": "Queue Reference",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "30DXkM0QembylaJO",
+    "timezone": "America/Los_Angeles",
+    "availableInMCP": true
+  },
+  "versionId": "ac23c0a7-4ef2-4116-9664-b66a26c20fa8",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "a9936887-d655-46d0-82d5-ccf86599c88f",
+      "name": "Build donation page",
+      "nodeIds": [
+        "953f965d-b42a-4c11-96c1-e0e3bddf2cf8",
+        "d57e45e0-a6c2-4399-acb3-b0c2af010455"
+      ],
+      "description": "Branded page with both programmes and their own tiers; ?p=icdi or ?p=ocean preselects one"
+    },
+    {
+      "id": "3f917d1b-94aa-4441-844d-e98b44888192",
+      "name": "Start secure payment",
+      "nodeIds": [
+        "79b287cb-10cd-4d83-8e6d-d31834aae841",
+        "9d149a64-786e-4102-bb89-38f72675c4fa",
+        "038bc319-d9b1-4867-a553-228ab38ae112",
+        "ca2fd82c-e532-43a9-a3a9-cb3080bd5691",
+        "883728b5-da9e-4967-a5fa-3f5c37ca7ff8",
+        "3cc5fb5e-76f9-4798-8ba0-406472a34fbe"
+      ],
+      "description": "Checks the form, opens a Paystack checkout, or sends the donor back with a clear error"
+    },
+    {
+      "id": "d87f3360-f82f-4b40-9b4e-fce45d9b165d",
+      "name": "Catch paid events",
+      "nodeIds": [
+        "a476ee17-4f30-4707-a2b1-2a92ffc081b8",
+        "fec4595c-d10b-4670-972c-9004206f5a8f"
+      ],
+      "description": "Keeps only successful charges from Paystack, including gifts made via the website button"
+    },
+    {
+      "id": "05d4b136-f831-4d80-97b5-e140a0839065",
+      "name": "Reconcile missed payments",
+      "nodeIds": [
+        "b244c806-aaa0-4c08-b5c6-be4aea8bad9b",
+        "30dd7eca-4618-4593-833c-85e5102f5d82"
+      ],
+      "description": "Each morning, picks up the last two days of successful payments in case a webhook was missed"
+    },
+    {
+      "id": "82bba1e3-1086-411b-b718-6a4cc330a5bb",
+      "name": "Record and thank donor",
+      "nodeIds": [
+        "0589c6c1-606f-44c4-83b7-2ab340807975",
+        "a589c879-4f42-41db-9657-810166a1d0ce",
+        "97a14c77-52a8-4ecd-b4a1-12579b2475ae",
+        "4158c5ad-2321-4a38-a553-811af60e43cc",
+        "70c57c5a-8a32-4cd8-8946-b33c40f341c1",
+        "9c7c34a1-49cf-407b-8f4c-6e975ac1ef6b",
+        "c3fe44d9-58de-472e-8994-927072a16931",
+        "dcb24767-0c1f-4a78-8880-6fb81656f3f6",
+        "1b18e7ed-4f93-496c-954d-b5480d750c53",
+        "7d0755cc-d1a8-4fd0-aa45-3c618ba9d330",
+        "50ece75f-f454-42bf-90a9-094316b098be",
+        "61c5f900-a43c-425f-a7f4-731fa5ebd9dc"
+      ],
+      "description": "Re-checks each payment with Paystack, records it once by reference, emails a thank-you and flags gifts of NGN 1M+"
+    }
+  ],
+  "id": "tu8cAOezzPXnk0lB",
+  "tags": []
+}

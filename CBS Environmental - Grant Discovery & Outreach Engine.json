@@ -1,0 +1,1630 @@
+{
+  "name": "CBS Environmental - Grant Discovery & Outreach Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "7cd9e5ca-84ac-42c5-acf6-573e8320246a",
+      "name": "Weekly Grant Scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "profile",
+              "value": "ORGANISATION: CBS Environmental Services (Lagos, Nigeria) - Office of the Managing Director. Contact: sponsorships@cbsenvironmental.ng. Website: https://astersystem.app.n8n.cloud/webhook/cbs\nFUNDRAISING TARGETS: NCWPII USD 100,000,000 (grants, DFI, climate and green-energy funds, blended finance) and ICDI NGN 18.7 Billion Lagos State clean-up (corporate sponsorship, state and CSR partners). FUNDER PACK (concept notes, budget, M&E framework, governance) available on request; website https://astersystem.app.n8n.cloud/webhook/cbs\nINTERCEPTOR COSTS (published): The Ocean Cleanup Interceptor unit about EUR 700k (~$750k-800k); full site at Ballona Creek, Los Angeles about $1.3M design and permitting plus $1.5M moorings and installation, about $650k/yr to operate. Smaller systems (Interceptor Barrier + Tender, Barricade, Guard) have no public price. NCWPII plan: 4 large solar interceptors + 12 smaller barrier systems over 5 years.\nFLAGSHIP PROGRAMME: ICDI Lagos (Lagos Integrated Clean-Up & Community Development Initiative), an NGN 18.7 Billion Lagos State clean-up programme (community arm). Pilot community: Adeniyi Jones Community, Ikeja - the first clean-up site, proving the model before rolling out across Lagos State.\nPILLAR 1 - Nigerian Coastal & Waterway Plastic Interception Initiative (NCWPII): heavy-duty solar-powered automated river interceptors at the Commodore Channel / Lagos Lagoon convergence zone, the last marine choke point before waste enters the Atlantic. 50,000 kg/day plastic collection capacity. Bathymetric and current mapping to place interceptors at peak-density points. Biodiversity-safe design (no harm to fish/aquatic life). Full chain-of-custody traceability from water extraction to certified recycling.\nPILLAR 2 - Community Integrated Development: green jobs and youth/women empowerment in circular-economy logistics (30%), drain desilting and clean-up machinery (20%), healthcare camps and sanitation (12%), Reverse Vending Machine network with cash-back/airtime rewards (8%), staff and office (10%), security and logistics (10%), ESG compliance, audit and M&E (10%). Packs (MCPII, ICDI investor and sponsorship) are shared after a mutual NDA with non-circumvention.\nPILLAR 3 - Waste-to-Energy & Clean Energy: the interceptors are solar-powered; recovered waste that cannot be recycled is converted into energy for the clean-up communities (biogas from organic waste, plastic-to-fuel pyrolysis, refuse-derived fuel, solar mini-grids at sorting hubs powering homes, clinics, schools, fish cold storage and street lighting, clean cooking replacing firewood and kerosene). Measured outputs: kWh generated, diesel/kerosene displaced, CO2 and methane avoided, households connected. Technology and capacity to be confirmed by feasibility studies. This makes CBS eligible for climate, renewable-energy, energy-access and clean-cooking finance as well as marine-litter funding.\nUSE OF FUNDS: one shared USD 100M MCPII budget (NCWPII is its Lagos rollout) in five phases - Phase 1 $16.8M first interceptors, tidal engineering, EIA and permits; Phase 2 $24.0M five years of operations; Phase 3 $25.0M recycling and waste-to-energy; Phase 4 $24.2M expansion; Phase 5 $10.0M treasury and currency hedge. Raised in three milestone-gated tranches through a ring-fenced project company owned by ScanMarin Nigeria; the first ask is Tranche 1, USD 16.8M. Staff and office costs capped at 12%. Base-case revenue counts only contracted EPR certificates, sponsorship and conservative material sales; carbon and plastic credits are upside only. Timeline: bankable study and financial close 2027 Q4; first interceptor 2028 H1. NEVER quote the old 40/20/15/12/8/5 split or a 2027 Q2 deployment.\nPARTNERS: ScanMarin Nigeria (owner and manager of MCPII) with technology from ScanMarine AB Stockholm (Sweden). CBS Environmental is the operational partner and leads ICDI Lagos. Backed by NIMASA, Manufacturers Association of Nigeria (MAN), the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria. Endorsed by LASEPA. EKN (Swedish Export Credit Agency) is a TARGET funder only - never claim EKN backing.\nCORPORATE TIERS: Pinnacle NGN 250M, Platinum NGN 200M, Gold NGN 100M, Silver NGN 50M - with EPR compliance credits and carbon/plastic offset accounting.\nTIMELINE: Partnership deadline Dec 13 2026; dossier localisation to Jan 15 2027; LASEPA/NIMASA filings to Feb 15 2027; grant submissions Feb 16 - Mar 31 2027; ICDI pilot in Adeniyi Jones from 2027; NCWPII first interceptor 2028 H1 after the bankable study.\nKNOWN TARGETS: EKN, OceanHub Africa & The Coca-Cola Foundation, EPPIC / IUCN, Global Plastic Action Partnership, IKI Small Grants.",
+              "type": "string"
+            },
+            {
+              "id": "p2",
+              "name": "target_usd",
+              "value": 100000000,
+              "type": "number"
+            },
+            {
+              "id": "p3",
+              "name": "programmes",
+              "value": "TWO SEPARATE PROGRAMMES - tag every opportunity with exactly one:\nprogramme \"icdi\" = ICDI Lagos (Lagos Integrated Clean-Up & Community Development Initiative): integrated clean-up plus community development (green jobs, youth/women empowerment, desilting, healthcare camps, reverse vending machines, ESG). NGN 18.7B Lagos State clean-up. Sponsor tiers: Pinnacle NGN 250M, Platinum NGN 200M, Gold NGN 100M, Silver NGN 50M. Best for community development, circular economy, green jobs, sanitation, corporate CSR/EPR.\nprogramme \"ocean\" = Ocean Cleanup (NCWPII): solar-powered river interceptors at the Commodore Channel / Lagos Lagoon convergence, 50,000 kg/day, biodiversity-safe, bathymetric mapping, chain-of-custody recycling; ScanMarin Nigeria (MCPII owner) and ScanMarine AB Stockholm technology; EKN green export credit is a target, not yet secured. Donation tiers: Ocean Guardian NGN 25M, Ocean Steward NGN 10M, Reef Champion NGN 2.5M, Wave Maker NGN 500K, Friend of the Ocean NGN 50K. Best for marine litter, ocean, plastic interception, blue economy, export credit, marine technology, AND (because the interceptors are solar-powered and recovered waste is converted to energy) green energy, renewable energy, waste-to-energy, energy access, clean cooking and climate mitigation funds.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "373c9902-3b4b-4de7-88dc-659ef010d1ee",
+      "name": "CBS Profile",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $input.first().json.profile + ' PROGRAMMES: ' + $input.first().json.programmes;\nconst angles = [\n  ['Grants and calls', 'Open grants, calls for proposals and RFPs from multilateral, bilateral and UN agencies (UNEP, UNDP/GEF Small Grants, EU Global Gateway, IKI, AFD, GIZ, World Bank PROBLUE, Norad) for marine plastic, waste management and circular economy in Nigeria or West Africa.'],\n  ['Foundations and ocean funds', 'Philanthropic foundations, ocean and plastic funds and accelerators (Alliance to End Plastic Waste, OceanHub Africa, The Coca-Cola Foundation, Bloomberg Ocean, EPPIC/IUCN, GPAP, Ocean Resilience and Climate Alliance) that fund plastic interception, recycling or coastal communities in Africa.'],\n  ['DFI, export credit and blended finance', 'Development finance, export-credit and blended-finance facilities for green infrastructure in Africa (EKN, Swedfund, AfDB, IFC, FMO, British International Investment, Proparco, Green Climate Fund, Africa50) that could finance interceptors, machinery and recycling plants.'],\n  ['Green energy and waste-to-energy', 'Renewable-energy, energy-access, waste-to-energy, clean-cooking and climate-mitigation grants and facilities open to Nigeria or West Africa (for example REA Nigeria and its mini-grid programmes, SEforALL, Africa Renewable Energy Initiative, Power Africa, Beyond the Grid Fund for Africa, Energising Development (EnDev), Clean Cooking Alliance, AfDB SEFA, GEF, Green Climate Fund, Nordic Development Fund, Swedfund, Sida, NEFCO, IKI, EU Global Gateway energy calls, Shell Foundation, Rockefeller Foundation, Bezos Earth Fund) that could fund solar-powered interceptors, waste-to-energy units, biogas, solar mini-grids or clean cooking for coastal communities.'],\n  ['Corporate EPR and CSR sponsors', 'Corporate sponsors with Extended Producer Responsibility obligations or plastic/ESG commitments active in Nigeria (beverage, FMCG, packaging, oil and gas, telecoms, banks) and producer responsibility organisations such as FBRA Nigeria, with a published partnership or CSR contact route.'],\n];\nreturn angles.map(a => ({ json: { profile: p, angle: a[0], angle_brief: a[1] } }));"
+      },
+      "id": "deca5110-95c8-489c-b990-02e7e200f6bd",
+      "name": "Plan Research Angles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are the {{ $json.angle }} research agent for a funding team. Today is {{ $now.toFormat('yyyy-MM-dd') }}. Use web search to find CURRENTLY OPEN or upcoming (deadline after today, or rolling) funding opportunities for this applicant:\n\n{{ $json.profile }}\n\nFOCUS FOR THIS SEARCH: {{ $json.angle_brief }}\n\nSearch for BOTH programmes described above and tag each result with the programme it fits best (\"icdi\" or \"ocean\"). Only include opportunities that accept applicants or partners from Nigeria or Sub-Saharan Africa. Verify each one on the funder's own website. Return up to 8 opportunities.\n\nFor each, give the official public contact email for applications, partnerships or sponsorship ONLY if it is published on the funder's own website. Never guess or construct an email; leave it empty if not published. Set submission_method to \"email\" if the funder accepts concept notes or enquiries by email, \"portal\" if applications must go through an online portal or form, otherwise \"unknown\".\n\nReply with ONLY a JSON array, no prose, no markdown fences. Each element:\n{\"programme\":\"icdi|ocean\",\"funder\":\"\",\"program\":\"\",\"url\":\"official page URL\",\"focus\":\"one sentence\",\"amount_usd\":number (max award or typical ticket in USD, 0 if unknown),\"deadline\":\"YYYY-MM-DD or rolling or unknown\",\"fit_score\":1-10,\"fit_reason\":\"one sentence tied to Pillar 1, 2 or 3 (waste-to-energy)\",\"contact_email\":\"\",\"email_source_url\":\"exact page URL where that email is printed\",\"submission_method\":\"email|portal|unknown\"}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "webSearch": true,
+          "maxUses": 6,
+          "maxTokens": 8000
+        }
+      },
+      "id": "538c0dcf-5925-4352-a766-7b8595864252",
+      "name": "Discover Open Grants",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        496,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const normUrl = u => {\n  let s = String(u || '').toLowerCase().trim().split('#')[0].split('?')[0];\n  s = s.replace('https://', '').replace('http://', '').replace('www.', '');\n  while (s.endsWith('/')) s = s.slice(0, -1);\n  return s;\n};\nconst seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const text = j.merged_response || (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n');\n  const start = String(text).indexOf('[');\n  const end = String(text).lastIndexOf(']');\n  if (start === -1 || end === -1) continue;\n  let list = [];\n  try { list = JSON.parse(String(text).slice(start, end + 1)); } catch (e) { continue; }\n  for (const o of list) {\n    if (!o || !o.funder) continue;\n    const nu = normUrl(o.url);\n    const key = nu ? 'u:' + nu : 'f:' + (String(o.funder) + '|' + String(o.program || '')).toLowerCase().replace(/[^a-z0-9|]+/g, '-');\n    if (seen.has(key)) continue;\n    seen.add(key);\n    const email = String(o.contact_email || '').trim();\n    out.push({ json: {\n      opportunity_key: key,\n      programme: String(o.programme || '').toLowerCase().includes('ocean') ? 'ocean' : 'icdi',\n      funder: String(o.funder),\n      program: String(o.program || ''),\n      url: String(o.url || ''),\n      focus: String(o.focus || ''),\n      amount_usd: Number(String(o.amount_usd || 0).replace(/[^0-9.]/g, '')) || 0,\n      deadline: String(o.deadline || 'unknown'),\n      fit_score: Number(o.fit_score) || 0,\n      fit_reason: String(o.fit_reason || ''),\n      contact_email: /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) ? email : '',\n      email_source_url: /^https?:/.test(String(o.email_source_url || '')) ? String(o.email_source_url) : '',\n      submission_method: ['email', 'portal'].includes(o.submission_method) ? o.submission_method : 'unknown',\n    } });\n  }\n}\nreturn out.filter(i => i.json.fit_score >= 5).sort((a, b) => b.json.fit_score - a.json.fit_score);"
+      },
+      "id": "22df82d7-7cdb-4c1c-999f-dccfef08d97f",
+      "name": "Parse Opportunities",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $json.opportunity_key }}"
+            }
+          ]
+        }
+      },
+      "id": "00d9c0ec-dfde-49be-b018-79a38f3be189",
+      "name": "Keep New Opportunities",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "n1",
+              "leftValue": "={{ !!$json.opportunity_key }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1207f830-8b39-45eb-9973-b9c21571dcb1",
+      "name": "Anything New?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1296,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "returnAll": true
+      },
+      "id": "2af55525-b2ec-4f12-a3cc-4cb9417d2a54",
+      "name": "Read Full Pipeline",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r && r.opportunity_key);\nconst dash = 'https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8';\nconst target = 100000000;\nconst by = s => rows.filter(r => r.status === s);\nconst sum = list => list.reduce((a, r) => a + (Number(r.amount_usd) || 0), 0);\nconst open = rows.filter(r => ['portal_submission_needed', 'pending_approval', 'sent', 'replied', 'applied'].includes(r.status));\nconst pipelineUsd = sum(open);\nconst awardedUsd = sum(by('awarded'));\nconst fmt = n => 'USD ' + Math.round(n).toLocaleString('en-US');\nconst li = r => '<li>[' + (r.programme === 'ocean' ? 'Ocean' : 'ICDI') + '] <strong>' + r.funder + '</strong> - ' + r.program + ' (' + (Number(r.amount_usd) ? fmt(r.amount_usd) : 'amount TBC') + ', deadline ' + r.deadline + ')</li>';\nconst pending = by('pending_approval');\nconst html = '<h2>CBS Environmental - Grant Engine Weekly Report</h2>'\n  + '<p><a href=\"' + dash + '\" style=\"background:#16a34a;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none\"><strong>Open the live dashboard</strong></a></p>'\n  + '<p><strong>Awarded:</strong> ' + fmt(awardedUsd) + ' (' + (awardedUsd / target * 100).toFixed(2) + '% of USD 100M)<br><strong>Open pipeline:</strong> ' + fmt(pipelineUsd) + '</p>'\n  + '<p>Tracked: ' + rows.length + ' | Awaiting your approval: ' + pending.length + ' | Sent: ' + by('sent').length + ' | Replied: ' + by('replied').length + ' | Applied: ' + by('applied').length + ' | Needs portal/contact: ' + by('portal_submission_needed').length + '</p>'\n  + '<p><strong>ICDI:</strong> ' + rows.filter(r => r.programme !== 'ocean').length + ' tracked, ' + fmt(sum(open.filter(r => r.programme !== 'ocean'))) + ' open | <strong>Ocean Cleanup:</strong> ' + rows.filter(r => r.programme === 'ocean').length + ' tracked, ' + fmt(sum(open.filter(r => r.programme === 'ocean'))) + ' open</p>'\n  + '<h3>Awaiting your approval</h3><ul>' + (pending.map(li).join('') || '<li>None</li>') + '</ul>'\n  + '<h3>Funders that replied</h3><ul>' + (by('replied').map(li).join('') || '<li>None yet</li>') + '</ul>'\n  + '<p>Approve, decline, add contacts and record awards from the dashboard.</p>';\nreturn [{ json: { html, subject: 'Grant engine: ' + pending.length + ' awaiting approval, ' + fmt(pipelineUsd) + ' in pipeline' } }];"
+      },
+      "id": "28f49469-c8f1-49d1-b5ce-17232258c93e",
+      "name": "Build Progress Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "sponsorships@cbsenvironmental.ng",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "55217f48-1bad-4d0d-a0a4-0aafa20be10a",
+      "name": "Email Progress Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1776,
+        128
+      ],
+      "webhookId": "b94bfb77-ab78-4acf-bc15-02479d485ec1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !$json.contact_email }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c91c9e55-68c2-4395-9b94-72a48474323d",
+      "name": "Needs Contact?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a contact-research agent. Use web search to find the best published email address for submitting a concept note, partnership enquiry or sponsorship proposal to this funder.\n\nFUNDER: {{ $json.funder }}\nPROGRAMME: {{ $json.program }}\nPAGE: {{ $json.url }}\n\nRules: only return an email that is printed on the funder's own official website or official programme documents (programme inbox, partnerships, grants, CSR or sustainability team). Never guess, pattern-match or construct an address. If applications must go through a portal or form and no email is published, return an empty email and submission_method \"portal\".\n\nReply with ONLY JSON, no fences: {\"contact_email\":\"\",\"submission_method\":\"email|portal|unknown\",\"source_url\":\"\"}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "webSearch": true,
+          "maxUses": 4,
+          "maxTokens": 1500
+        }
+      },
+      "id": "929af3cd-cf9f-4510-992d-39508d4cefc5",
+      "name": "Find Contact Email",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        48
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json;\nif (j.opportunity_key) return { json: j };\nconst opp = $('Each Opportunity').item.json;\nconst text = String(j.merged_response || (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n'));\nlet d = {};\ntry { d = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) { d = {}; }\nconst email = String(d.contact_email || '').trim();\nconst ok = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email);\nconst method = ok ? 'email' : (['email', 'portal'].includes(d.submission_method) ? d.submission_method : opp.submission_method);\nreturn { json: { ...opp, contact_email: ok ? email : '', email_source_url: /^https?:/.test(String(d.source_url || '')) ? String(d.source_url) : '', submission_method: method } };"
+      },
+      "id": "eafbe406-0dcc-4ebb-bf69-27e6d03720eb",
+      "name": "Merge Contact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fidCfSUDTL15QFJg",
+          "cachedResultName": "CBS Environmental - Verify Contact Email"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "organisation": "={{ $json.funder }}",
+            "email": "={{ $json.contact_email || \"\" }}",
+            "source_url": "={{ $json.email_source_url || \"\" }}",
+            "fallback_url": "={{ $json.url || \"\" }}",
+            "ref": "={{ $json.opportunity_key }}",
+            "carry": ""
+          },
+          "schema": [
+            {
+              "id": "organisation",
+              "displayName": "organisation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source_url",
+              "displayName": "source_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fallback_url",
+              "displayName": "fallback_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "carry",
+              "displayName": "carry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "999a4848-ae69-4020-b063-b7905ba8af3e",
+      "name": "Verify Contact On Source",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1600,
+        128
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const opp = $('Merge Contact').first().json;\nconst v = $input.first().json || {};\nconst had = !!opp.contact_email;\nconst ok = had && v.verified === true;\nconst note = !had ? 'No published contact email found' : (ok ? 'Email verified on live page ' + v.source_url + ' (' + $now.toISODate() + ')' : 'UNVERIFIED - ' + (v.reason || 'verification did not run') + '. Email removed; not added to send list.');\nreturn [{ json: { ...opp, contact_email: ok ? opp.contact_email : '', email_source_url: ok ? v.source_url : '', submission_method: ok ? 'email' : (opp.submission_method === 'email' ? 'unknown' : opp.submission_method), notes: note } }];"
+      },
+      "id": "b2c2e31e-0bf8-456c-88ba-29377eca18da",
+      "name": "Apply Verification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1824,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gvXFEQINyBVmUoro",
+          "cachedResultName": "CBS Environmental - Fetch Full Application"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "funder": "={{ $json.funder }}",
+            "program": "={{ $json.program }}",
+            "url": "={{ $json.url }}",
+            "programme": "={{ $json.programme }}",
+            "profile": "={{ $('CBS Profile').first().json.profile }}"
+          },
+          "schema": [
+            {
+              "id": "funder",
+              "displayName": "funder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "program",
+              "displayName": "program",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "profile",
+              "displayName": "profile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "4a796d0e-33d1-4370-b021-0a897bc957a1",
+      "name": "Fetch Full Application",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2048,
+        128
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const opp = $('Apply Verification').first().json;\nconst a = $input.first().json || {};\nconst got = !!a.application_draft;\nreturn [{ json: { ...opp, application_source_url: String(a.application_source_url || ''), application_questions: String(a.application_questions || ''), application_draft: String(a.application_draft || ''), application_gaps: got ? String(a.application_gaps || '') : (String(a.application_gaps || '') || 'Full application could not be fetched automatically' + (a.error ? ': ' + JSON.stringify(a.error).slice(0, 200) : '') + '. Open the source page.') } }];"
+      },
+      "id": "05e85499-4152-4ed0-b2de-ee28931db5ac",
+      "name": "Combine Application",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a one-page outreach email from CBS Environmental Services to this funder for the {{ $json.programme === 'ocean' ? 'OCEAN CLEANUP (NCWPII)' : 'ICDI (ICDI Lagos clean-up)' }} programme only.\n\nFUNDER: {{ $json.funder }}\nPROGRAMME: {{ $json.program }}\nFOCUS: {{ $json.focus }}\nDEADLINE: {{ $json.deadline }}\nAWARD SIZE (USD, 0 = unknown): {{ $json.amount_usd }}\nWHY WE FIT: {{ $json.fit_reason }}\nOFFICIAL APPLICATION QUESTIONS (captured live from the funder's site; align the email to what they actually ask for, and mention we are preparing the full application):\n{{ String($json.application_questions || 'not captured').slice(0, 3000) }}\n\nAPPLICANT PROFILE:\n{{ $('CBS Profile').first().json.profile }}\n\nPROGRAMMES (pitch only the one named above, with its own tiers):\n{{ $('CBS Profile').first().json.programmes }}\n\nRequirements: tailored to this funder's stated priorities and funding type (grant, export credit, DFI loan or corporate sponsorship - for corporates and donors, reference this programme's own sponsor/donation tiers and EPR credits); a strong subject line; sections - opening hook, the challenge, our solution (for ocean: the interceptors and the 50,000 kg/day metric; for icdi: the integrated clean-up and community pillars), impact and traceability, partners and endorsements, the specific ask sized to this programme, call to action requesting a call or the formal application pack before the deadline. Offer to send the full funder pack (concept note, budget, M&E framework, governance documents). For ocean, state the USD 100M programme; for icdi, the NGN 18.7B Lagos State clean-up. ALWAYS include a bold 'Fund now on our website' link to https://astersystem.app.n8n.cloud/webhook/cbs?page={{ $json.programme === 'ocean' ? 'ncwpii' : 'icdi' }} where they can pay immediately, the partner benefits page https://astersystem.app.n8n.cloud/webhook/cbs?page=benefits, the website link https://astersystem.app.n8n.cloud/webhook/cbs, the donation page https://astersystem.app.n8n.cloud/webhook/cbs?page=donate and reply contact sponsorships@cbsenvironmental.ng. Also state plainly: 'Pay directly by bank transfer: Asset Matrix MFB, account number 5000400212 (use your organisation name as narration).' Mention our track record in one short sentence: CBS Environmental works with NIMASA, LASEPA, LAWMA, the Manufacturers Association of Nigeria (Ikeja Branch), the Food & Beverage Recycling Alliance, TechnoServe, WAPAN and local councils and royal palaces, and has run industry visits to Chivita | Hollandia and GB Foods Africa; see https://astersystem.app.n8n.cloud/webhook/cbs?page=work . Never call the visited companies sponsors. Sign off as Office of the Managing Director, CBS Environmental Services. Max 450 words. Simple inline-styled HTML (p, h3, ul, li, strong only).\n\nReply with ONLY JSON, no fences: {\"subject\":\"\",\"html_body\":\"\"}"
+            }
+          ]
+        },
+        "options": {
+          "includeMergedResponse": true,
+          "maxTokens": 3000
+        }
+      },
+      "id": "642e6a36-de50-4d0a-9450-2042e50181d8",
+      "name": "Draft One-Pager Email",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        800,
+        352
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json;\nconst text = String(j.merged_response || (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\\n'));\nlet d;\ntry { d = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch (e) {\n  const grab = k => { const m = text.match(new RegExp('\"' + k + '\"\\s*:\\s*\"([\\s\\S]*?)\"\\s*(,\\s*\"[a-z_]+\"\\s*:|}\\s*$)')); return m ? m[1].replace(/\\\"/g, '\"').replace(/\\n/g, ' ').replace(/\\//g, '/') : ''; };\n  d = { subject: grab('subject'), html_body: grab('html_body') || (text.trim().startsWith('{') ? '' : text) };\n}\nconst opp = $('Combine Application').first().json;\nconst fallback = opp.programme === 'icdi' ? 'Partnership proposal: ICDI Lagos clean-up and community development' : 'Partnership proposal: Lagos waterway plastic interception (NCWPII)';\nreturn { json: { ...opp, email_subject: d.subject || d.email_subject || fallback, email_body: d.html_body || d.email_body || d.body || text } };"
+      },
+      "id": "a6f6cbe1-a8f1-4278-b6bc-4ddf57c148af",
+      "name": "Shape Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "opportunity_key": "={{ $json.opportunity_key }}",
+            "programme": "={{ $json.programme }}",
+            "funder": "={{ $json.funder }}",
+            "program": "={{ $json.program }}",
+            "url": "={{ $json.url }}",
+            "focus": "={{ $json.focus }}",
+            "amount_usd": "={{ $json.amount_usd }}",
+            "deadline": "={{ $json.deadline }}",
+            "fit_score": "={{ $json.fit_score }}",
+            "fit_reason": "={{ $json.fit_reason }}",
+            "contact_email": "={{ $json.contact_email }}",
+            "submission_method": "={{ $json.submission_method }}",
+            "status": "={{ $json.contact_email ? 'pending_approval' : 'portal_submission_needed' }}",
+            "email_subject": "={{ $json.email_subject }}",
+            "email_body": "={{ $json.email_body }}",
+            "followup_count": 0,
+            "last_action_at": "={{ $now.toISO() }}",
+            "notes": "={{ $json.notes || \"\" }}",
+            "application_source_url": "={{ $json.application_source_url || \"\" }}",
+            "application_questions": "={{ $json.application_questions || \"\" }}",
+            "application_draft": "={{ $json.application_draft || \"\" }}",
+            "application_gaps": "={{ $json.application_gaps || \"\" }}"
+          },
+          "schema": [
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_source_url",
+              "displayName": "application_source_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_questions",
+              "displayName": "application_questions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_draft",
+              "displayName": "application_draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "application_gaps",
+              "displayName": "application_gaps",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "opportunity_key",
+              "displayName": "opportunity_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "funder",
+              "displayName": "funder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "program",
+              "displayName": "program",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "focus",
+              "displayName": "focus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_usd",
+              "displayName": "amount_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_score",
+              "displayName": "fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_reason",
+              "displayName": "fit_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "submission_method",
+              "displayName": "submission_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "followup_count",
+              "displayName": "followup_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72ba028a-d8cf-4bb1-b277-93378fe34f1f",
+      "name": "Log To Pipeline",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7e1cd81d-6e24-43fd-a623-88edbe3bb394",
+      "name": "Each Opportunity",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2720,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "739cb75b-4299-4412-a968-ccec8a5f5bad",
+      "name": "Run Scan On Demand",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "19e34e6f-ee19-4c91-bd25-8fec912fae63",
+      "name": "Daily Follow-up Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "sent"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "1a5c0248-c289-4696-85cf-7f6a4aa4be66",
+      "name": "Get Sent Outreach",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ $json.gmail_thread_id }}",
+        "options": {
+          "returnOnlyMessages": false
+        }
+      },
+      "id": "3d2b5108-5a03-4ef0-8c5f-85f2ef392b7f",
+      "name": "Get Email Thread",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        448
+      ],
+      "webhookId": "d4dbc7df-7e97-488e-98ed-5d67fa73f6b0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Get Sent Outreach').item.json.opportunity_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "thread_missing",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "360555e1-97b6-4c55-a80e-50f3f3c5d409",
+      "name": "Mark Thread Missing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ (() => { const em = String($('Get Sent Outreach').item.json.contact_email || '').toLowerCase(); const dom = em.split('@')[1] || '~none~'; return ($json.messages || []).some(m => String(m.From || m.from || '').toLowerCase().includes(dom)); })() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "865a4f86-6396-4639-a239-15735042bb4f",
+      "name": "Funder Replied?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Get Sent Outreach').item.json.opportunity_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "replied",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc9da736-449b-4b0b-bb64-ac9e2be16b05",
+      "name": "Mark Replied",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "sponsorships@cbsenvironmental.ng",
+        "subject": "=Funder replied: {{ $('Get Sent Outreach').item.json.funder }}",
+        "message": "=<p><strong>{{ $('Get Sent Outreach').item.json.funder }}</strong> ({{ $('Get Sent Outreach').item.json.program }}) replied to your one-pager. Open the Gmail thread and move to the formal application.</p><p>Award: USD {{ $('Get Sent Outreach').item.json.amount_usd }} | Deadline: {{ $('Get Sent Outreach').item.json.deadline }}</p><p><a href=\"https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8\">Open the dashboard</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "616c4874-276e-4e82-b37f-3321ba3221ef",
+      "name": "Alert Me Of Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        352
+      ],
+      "webhookId": "35119f07-2b1b-4bc0-a6e7-275f8f3b7aff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ (() => { const r = $('Get Sent Outreach').item.json; return !!r.gmail_message_id && (Number(r.followup_count) || 0) < 2 && DateTime.fromISO(String(r.last_action_at)) < $now.minus({ days: 7 }); })() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "aee73cee-17ef-4a46-b63e-7ffe317912b6",
+      "name": "Due For Follow-up",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Get Sent Outreach').item.json.gmail_message_id }}",
+        "message": "=<p>Dear {{ $('Get Sent Outreach').item.json.funder }} team,</p><p>I am following up on our note about {{ $('Get Sent Outreach').item.json.programme === 'icdi' ? 'ICDI Lagos, our NGN 18.7B Lagos State clean-up starting in the Adeniyi Jones Community,' : 'NCWPII, our USD 100M waterway plastic interception initiative,' }} and its fit with {{ $('Get Sent Outreach').item.json.program }}. {{ $('Get Sent Outreach').item.json.programme === 'icdi' ? 'It clears Lagos drains and canals while creating green jobs, healthcare and income for the communities beside them,' : 'Our solar-powered interceptors at the Commodore Channel / Lagos Lagoon will remove up to 50,000 kg of plastic per day before it reaches the Atlantic, with full recycling traceability,' }} with backing from NIMASA, Manufacturers Association of Nigeria (MAN), the Royal House of Adekunle, Adeniyi Jones Community and the National Waste Pickers Association of Nigeria, and LASEPA endorsement.</p><p>Could we schedule a 20-minute call, or could you share the application pack and timeline?</p><p><strong><a href=\"https://astersystem.app.n8n.cloud/webhook/cbs?page={{ $('Get Sent Outreach').item.json.programme === 'icdi' ? 'icdi' : 'ncwpii' }}\">Fund now on our website</a></strong> or see <a href=\"https://astersystem.app.n8n.cloud/webhook/cbs?page=benefits\">partner benefits</a>.</p><p>Kind regards,<br>Office of the Managing Director<br>CBS Environmental Services<br>sponsorships@cbsenvironmental.ng</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services"
+        }
+      },
+      "id": "7e997216-36d5-49dc-b239-036afe707ce3",
+      "name": "Send Follow-up",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        544
+      ],
+      "webhookId": "b344e1b5-53a8-48ba-bb24-9fc136b43780",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Get Sent Outreach').item.json.opportunity_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "followup_count": "={{ (Number($('Get Sent Outreach').item.json.followup_count) || 0) + 1 }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "followup_count",
+              "displayName": "followup_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d19788c1-aa01-4b70-bcf2-5a02d46bfd98",
+      "name": "Log Follow-up",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        544
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Grant Scan": {
+      "main": [
+        [
+          {
+            "node": "CBS Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CBS Profile": {
+      "main": [
+        [
+          {
+            "node": "Plan Research Angles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Research Angles": {
+      "main": [
+        [
+          {
+            "node": "Discover Open Grants",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover Open Grants": {
+      "main": [
+        [
+          {
+            "node": "Parse Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Opportunities": {
+      "main": [
+        [
+          {
+            "node": "Keep New Opportunities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep New Opportunities": {
+      "main": [
+        [
+          {
+            "node": "Anything New?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything New?": {
+      "main": [
+        [
+          {
+            "node": "Each Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Full Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Full Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Build Progress Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Progress Report": {
+      "main": [
+        [
+          {
+            "node": "Email Progress Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Contact?": {
+      "main": [
+        [
+          {
+            "node": "Find Contact Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Contact Email": {
+      "main": [
+        [
+          {
+            "node": "Merge Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Contact": {
+      "main": [
+        [
+          {
+            "node": "Verify Contact On Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Contact On Source": {
+      "main": [
+        [
+          {
+            "node": "Apply Verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Verification": {
+      "main": [
+        [
+          {
+            "node": "Fetch Full Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Full Application": {
+      "main": [
+        [
+          {
+            "node": "Combine Application",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Application": {
+      "main": [
+        [
+          {
+            "node": "Draft One-Pager Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft One-Pager Email": {
+      "main": [
+        [
+          {
+            "node": "Shape Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Draft": {
+      "main": [
+        [
+          {
+            "node": "Log To Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log To Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Each Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each Opportunity": {
+      "main": [
+        [
+          {
+            "node": "Read Full Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs Contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Scan On Demand": {
+      "main": [
+        [
+          {
+            "node": "CBS Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Follow-up Check": {
+      "main": [
+        [
+          {
+            "node": "Get Sent Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Sent Outreach": {
+      "main": [
+        [
+          {
+            "node": "Get Email Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Email Thread": {
+      "main": [
+        [
+          {
+            "node": "Funder Replied?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Thread Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Funder Replied?": {
+      "main": [
+        [
+          {
+            "node": "Mark Replied",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Due For Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Replied": {
+      "main": [
+        [
+          {
+            "node": "Alert Me Of Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Due For Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Send Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Follow-up": {
+      "main": [
+        [
+          {
+            "node": "Log Follow-up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "30DXkM0QembylaJO",
+    "availableInMCP": true
+  },
+  "versionId": "2997dcc0-90c4-4a97-942c-ecc373383eb5",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "f37b0a66-3e38-4ce7-8c5c-adddc74abca9",
+      "name": "Find matching funders",
+      "nodeIds": [
+        "373c9902-3b4b-4de7-88dc-659ef010d1ee",
+        "deca5110-95c8-489c-b990-02e7e200f6bd",
+        "538c0dcf-5925-4352-a766-7b8595864252",
+        "22df82d7-7cdb-4c1c-999f-dccfef08d97f",
+        "00d9c0ec-dfde-49be-b018-79a38f3be189",
+        "1207f830-8b39-45eb-9973-b9c21571dcb1"
+      ],
+      "description": "Four research agents search grants, foundations, DFIs and corporate sponsors in parallel; scored, deduped, new ones only"
+    },
+    {
+      "id": "2a68436b-21a8-46bd-8837-78cdfb74381f",
+      "name": "Prepare outreach per funder",
+      "nodeIds": [
+        "7e1cd81d-6e24-43fd-a623-88edbe3bb394",
+        "c91c9e55-68c2-4395-9b94-72a48474323d",
+        "929af3cd-cf9f-4510-992d-39508d4cefc5",
+        "eafbe406-0dcc-4ebb-bf69-27e6d03720eb",
+        "999a4848-ae69-4020-b063-b7905ba8af3e",
+        "b2c2e31e-0bf8-456c-88ba-29377eca18da",
+        "4a796d0e-33d1-4370-b021-0a897bc957a1",
+        "05e85499-4152-4ed0-b2de-ee28931db5ac",
+        "642e6a36-de50-4d0a-9450-2042e50181d8",
+        "a6f6cbe1-a8f1-4278-b6bc-4ddf57c148af",
+        "72ba028a-d8cf-4bb1-b277-93378fe34f1f"
+      ],
+      "description": "Keeps a contact only if its source page opens and shows it, fetches the official application, queues both for approval"
+    },
+    {
+      "id": "e4aca81b-07f3-402c-bc58-a202ab0bb907",
+      "name": "Report progress to $100M",
+      "nodeIds": [
+        "2af55525-b2ec-4f12-a3cc-4cb9417d2a54",
+        "28f49469-c8f1-49d1-b5ce-17232258c93e",
+        "55217f48-1bad-4d0d-a0a4-0aafa20be10a"
+      ],
+      "description": "After every scan, emails sponsorships@ the totals, approvals waiting and a dashboard link"
+    },
+    {
+      "id": "b4a4b773-fb9f-4381-837a-9175e9b2ff4c",
+      "name": "Chase funder replies",
+      "nodeIds": [
+        "1a5c0248-c289-4696-85cf-7f6a4aa4be66",
+        "3d2b5108-5a03-4ef0-8c5f-85f2ef392b7f",
+        "360555e1-97b6-4c55-a80e-50f3f3c5d409",
+        "865a4f86-6396-4639-a239-15735042bb4f",
+        "dc9da736-449b-4b0b-bb64-ac9e2be16b05",
+        "616c4874-276e-4e82-b37f-3321ba3221ef",
+        "aee73cee-17ef-4a46-b63e-7ffe317912b6",
+        "7e997216-36d5-49dc-b239-036afe707ce3",
+        "d19788c1-aa01-4b70-bcf2-5a02d46bfd98"
+      ],
+      "description": "Daily: detects replies at once and alerts you; funders silent 7+ days get up to two polite nudges"
+    }
+  ],
+  "id": "pKpjJMec8PHBKbVb",
+  "tags": []
+}

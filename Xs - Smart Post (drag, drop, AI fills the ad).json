@@ -1,0 +1,815 @@
+{
+  "name": "Xs - Smart Post (drag, drop, AI fills the ad)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "xs-post",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "869f4da3-6004-4655-b9be-bf279b5cad18",
+      "name": "Open Post Page",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "39b9d57d-de4a-42a0-b1b2-efe000eb4dfb"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = \"<!doctype html><html lang=\\\"en\\\"><head><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>Post an ad | Xs by Xscrowsure</title>\\n<style>\\n*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f5f7;color:#111827}\\n.top{background:#0d0d0d;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:50%;background:#f97316;display:flex;align-items:center;justify-content:center;font-weight:900}.top a{color:#fff;text-decoration:none}.top small{display:block;color:#fdba74;font-size:11px}\\n.wrap{max-width:760px;margin:0 auto;padding:16px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;margin-bottom:14px}\\nh1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:0 0 10px}.muted{color:#6b7280}.small{font-size:13px}\\n#dz{border:3px dashed #f97316;border-radius:14px;padding:28px 14px;text-align:center;background:#fff7ed;cursor:pointer;transition:.2s}#dz.over{background:#ffedd5;border-color:#c2410c}#dz b{font-size:18px;display:block;margin-bottom:6px}\\n.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs div{position:relative}.thumbs img{width:86px;height:86px;object-fit:cover;border-radius:10px;border:1px solid #ddd}.thumbs button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:#111;color:#fff;cursor:pointer}\\nlabel{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;background:#fff}textarea{min-height:110px}\\n.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:560px){.row,.row3{grid-template-columns:1fr}}\\n.btn{display:inline-block;background:#f97316;color:#fff;border:0;border-radius:24px;padding:13px 22px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}.btn.alt{background:#111827}.btn:disabled{opacity:.5}\\n.types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:560px){.types{grid-template-columns:1fr 1fr}}.types button{padding:12px 6px;border:2px solid #e5e7eb;border-radius:12px;background:#fff;cursor:pointer;font-weight:700}.types button.on{border-color:#f97316;background:#fff7ed}\\n.ai{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px;font-size:14px;margin-bottom:10px;display:none}.warn{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:10px;font-size:14px;display:none;margin-top:10px}\\n.det{border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:6px 12px 12px;margin-top:12px}.det h3{margin:8px 0 0;font-size:15px}.hide{display:none}.spin{display:inline-block;width:16px;height:16px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}@keyframes s{to{transform:rotate(360deg)}}\\n.ok{text-align:center}.ok h1{color:#16a34a}\\n</style></head><body>\\n<div class=\\\"top\\\"><div class=\\\"logo\\\">Xs</div><div><a href=\\\"https://astersystem.app.n8n.cloud/webhook/xscrowsure\\\"><b>Xs</b> by Xscrowsure</a><small>You're in business now.</small></div></div>\\n<div class=\\\"wrap\\\">\\n<div id=\\\"s1\\\" class=\\\"card\\\"><h1>Post an ad in 1 minute</h1><p class=\\\"muted\\\">Drop your photos. Our AI writes the ad for you. You check it, set your price and post. Free.</p>\\n<div id=\\\"dz\\\"><b>Drag and drop photos here</b><span class=\\\"muted\\\">or tap to take a photo or choose up to 4. Real photos of your own item only.</span></div>\\n<input id=\\\"fi\\\" type=\\\"file\\\" accept=\\\"image/*\\\" multiple class=\\\"hide\\\">\\n<div id=\\\"th\\\" class=\\\"thumbs\\\"></div>\\n<label>What is it? (optional, helps the AI)</label><input id=\\\"hint\\\" placeholder=\\\"e.g. 2015 Toyota Camry, 3 bedroom flat in Lekki, iPhone 13 128GB\\\">\\n<p style=\\\"margin-top:14px\\\"><button id=\\\"go\\\" class=\\\"btn\\\">Let AI fill my ad</button> <button id=\\\"skip\\\" class=\\\"btn alt\\\" type=\\\"button\\\">Fill it myself</button></p>\\n<div id=\\\"w1\\\" class=\\\"warn\\\"></div></div>\\n\\n<form id=\\\"s2\\\" class=\\\"card hide\\\" autocomplete=\\\"on\\\"><div id=\\\"aibox\\\" class=\\\"ai\\\"></div>\\n<h2>What are you posting?</h2>\\n<div class=\\\"types\\\" id=\\\"types\\\"><button type=\\\"button\\\" data-t=\\\"product\\\">Item I own</button><button type=\\\"button\\\" data-t=\\\"realestate\\\">Property</button><button type=\\\"button\\\" data-t=\\\"gig\\\">Service / gig</button><button type=\\\"button\\\" data-t=\\\"commodity\\\">Bulk trade</button></div>\\n<div class=\\\"row\\\"><div><label>Category</label><select id=\\\"cat\\\" required></select></div><div><label>Type</label><select id=\\\"sub\\\"></select></div></div>\\n<div id=\\\"det\\\" class=\\\"det hide\\\"></div>\\n<label>Title</label><input id=\\\"title\\\" required maxlength=\\\"90\\\">\\n<label>Description</label><textarea id=\\\"desc\\\" required></textarea>\\n<div class=\\\"row\\\"><div id=\\\"condw\\\"><label>Condition</label><select id=\\\"cond\\\"><option value=\\\"\\\">Choose</option><option>Brand New</option><option>Foreign Used</option><option>Local Used</option><option>Refurbished</option></select></div><div id=\\\"unitw\\\"><label>Price is per</label><input id=\\\"unit\\\" placeholder=\\\"each, per year, per night, per tonne\\\"></div></div>\\n<div class=\\\"row\\\"><div><label>Price</label><input id=\\\"price\\\" type=\\\"number\\\" min=\\\"0\\\" step=\\\"any\\\" required></div><div><label>Currency</label><select id=\\\"cur\\\"></select></div></div>\\n<p id=\\\"phint\\\" class=\\\"muted small\\\"></p>\\n<div class=\\\"row\\\"><div><label>Country</label><select id=\\\"ctry\\\"></select></div><div><label>City or area</label><input id=\\\"loc\\\" required placeholder=\\\"e.g. Ikeja or London\\\"></div></div>\\n<h2 style=\\\"margin-top:16px\\\">Your details</h2>\\n<div class=\\\"row\\\"><div><label>Name or business</label><input id=\\\"name\\\" required autocomplete=\\\"name\\\"></div><div><label>Phone or WhatsApp</label><input id=\\\"phone\\\" required autocomplete=\\\"tel\\\"></div></div>\\n<label>Email</label><input id=\\\"email\\\" type=\\\"email\\\" required autocomplete=\\\"email\\\">\\n<label style=\\\"font-weight:400\\\"><input id=\\\"agree\\\" type=\\\"checkbox\\\" style=\\\"width:auto\\\"> This ad is real, the photos are of the actual item, and I can deliver it.</label>\\n<p style=\\\"margin-top:14px\\\"><button id=\\\"post\\\" class=\\\"btn\\\" type=\\\"submit\\\">Post my ad</button></p><div id=\\\"w2\\\" class=\\\"warn\\\"></div>\\n<p class=\\\"muted small\\\">Your ad goes live at once and Xs AI markets it on our social media. Buyers call or WhatsApp you directly. You will also get a 2-minute photo check link to earn the Item verified badge.</p></form>\\n\\n<div id=\\\"s3\\\" class=\\\"card ok hide\\\"><h1>You're in business now.</h1><p id=\\\"okmsg\\\"></p><p><a id=\\\"chk\\\" class=\\\"btn\\\">Do the 2-minute item check</a></p><p><a class=\\\"btn alt\\\" href=\\\"https://astersystem.app.n8n.cloud/webhook/xs-post\\\">Post another ad</a> <a class=\\\"btn alt\\\" href=\\\"https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=dash\\\">My account</a></p></div>\\n</div>\\n<script>\\nvar W='https://astersystem.app.n8n.cloud/webhook';\\nvar CATS=[[\\\"vehicles\\\", \\\"Vehicles\\\", [\\\"Cars\\\", \\\"Vehicle Parts & Accessories\\\", \\\"Motorcycles & Scooters\\\", \\\"Buses & Microbuses\\\", \\\"Trucks & Trailers\\\", \\\"Heavy Equipment\\\"]], [\\\"property\\\", \\\"Property & Real Estate\\\", [\\\"Houses & Apartments For Rent\\\", \\\"Houses & Apartments For Sale\\\", \\\"Land & Plots\\\", \\\"Short Let\\\", \\\"Commercial Property\\\"]], [\\\"phones\\\", \\\"Phones & Tablets\\\", [\\\"Mobile Phones\\\", \\\"Tablets\\\", \\\"Phone Accessories\\\", \\\"Smart Watches\\\"]], [\\\"electronics\\\", \\\"Electronics\\\", [\\\"Laptops & Computers\\\", \\\"TV & Audio\\\", \\\"Cameras & Drones\\\", \\\"Solar & Power\\\", \\\"Video Games & Consoles\\\", \\\"Smart Home & Gadgets\\\"]], [\\\"oil\\\", \\\"Oil & Minerals\\\", [\\\"Crude & Refined Fuel\\\", \\\"Lubricants\\\", \\\"Metals\\\"]], [\\\"mining\\\", \\\"Mining & Lithium\\\", [\\\"Lithium & Battery Minerals\\\", \\\"Tin & Tantalite\\\", \\\"Gold & Precious\\\", \\\"Stone & Aggregates\\\"]], [\\\"food\\\", \\\"Food & Agric\\\", [\\\"Grains & Staples\\\", \\\"Oils & Spices\\\", \\\"Cash Crops\\\", \\\"Livestock & Poultry\\\", \\\"Farm Inputs & Equipment\\\", \\\"Packaged Food & Drinks\\\"]], [\\\"fashion\\\", \\\"Fashion & Luxury\\\", [\\\"Bags\\\", \\\"Shoes\\\", \\\"Clothing\\\", \\\"Watches & Jewellery\\\", \\\"Perfumes\\\", \\\"Accessories\\\"]], [\\\"sports\\\", \\\"Sports & Fitness\\\", [\\\"Gym & Fitness\\\", \\\"Team Sports\\\", \\\"Bicycles & Scooters\\\", \\\"Outdoor & Camping\\\", \\\"Sportswear\\\"]], [\\\"health\\\", \\\"Health & Beauty\\\", [\\\"Skin Care\\\", \\\"Hair & Wigs\\\", \\\"Makeup & Nails\\\", \\\"Vitamins & Supplements\\\", \\\"Personal Care Tools\\\", \\\"Fragrances\\\"]], [\\\"kids\\\", \\\"Kids & Babies\\\", [\\\"Baby Gear\\\", \\\"Toys & Games\\\", \\\"Feeding & Nursing\\\", \\\"Kids Clothing & Shoes\\\", \\\"Diapers & Bath\\\"]], [\\\"home\\\", \\\"Home & Living\\\", [\\\"Furniture\\\", \\\"Kitchen & Dining\\\", \\\"Home Appliances\\\", \\\"Decor & Lighting\\\", \\\"Storage & Organisation\\\", \\\"Garden & Outdoor\\\"]], [\\\"construction\\\", \\\"Repair & Construction\\\", [\\\"Building Materials\\\", \\\"Plumbing & Water\\\", \\\"Electrical\\\", \\\"Doors & Windows\\\", \\\"Hand & Power Tools\\\"]], [\\\"equipment\\\", \\\"Commercial Equipment & Tools\\\", [\\\"Restaurant & Catering\\\", \\\"Salon & Beauty Equipment\\\", \\\"Industrial Machinery\\\", \\\"Retail & Store Equipment\\\", \\\"Printing & Office\\\"]], [\\\"pet\\\", \\\"Animals & Pets\\\", [\\\"Dogs & Puppies\\\", \\\"Cats & Kittens\\\", \\\"Pet Supplies\\\", \\\"Fish & Aquarium\\\", \\\"Birds\\\"]], [\\\"medical\\\", \\\"Medical Equipment & Supplies\\\", [\\\"Diagnostic Devices\\\", \\\"Mobility & Care\\\", \\\"Medical Supplies\\\"]], [\\\"gigs\\\", \\\"Services & Gigs\\\", [\\\"Web Development\\\", \\\"Graphic Design\\\", \\\"Writing & Content\\\", \\\"Video & Animation\\\", \\\"Digital Marketing\\\", \\\"Music & Audio\\\", \\\"Business Services\\\", \\\"Photography\\\", \\\"Fashion & Tailoring\\\", \\\"Repairs & Home Services\\\", \\\"Lessons & Tutoring\\\"]], [\\\"other\\\", \\\"Other\\\", []]];\\nvar CURS=['NGN','USD','GBP','EUR','AED','INR','KES','ZAR','SGD','AUD','BRL','JPY','CAD','GHS'];\\nvar SEL=function(o){return {t:'select',o:o};};\\nvar F={make:['Make or brand','text'],model:['Model','text'],year:['Year','number'],trans:['Transmission',SEL(['Automatic','Manual','CVT'])],body:['Body type',SEL(['SUV','Sedan','Pickup','Hatchback','Minivan','Coupe','Bus','Truck','Motorcycle'])],fuel:['Fuel',SEL(['Petrol','Diesel','Hybrid','Electric','CNG'])],drive:['Drivetrain',SEL(['Front Wheel','Rear Wheel','All Wheel','Four Wheel'])],mileage:['Mileage (km)','number'],color:['Colour','text'],\\npurpose:['For',SEL(['For sale','For rent','Short let','Land'])],ptype:['Property type',SEL(['Flat / Apartment','Duplex','Bungalow','Terrace','Detached house','Self contain','Land','Office / Shop','Warehouse'])],beds:['Bedrooms','number'],baths:['Bathrooms','number'],furn:['Furnishing',SEL(['Furnished','Semi-furnished','Unfurnished'])],size:['Size (sqm or plot size)','text'],papers:['Title papers',SEL(['C of O','Governor\\\\u2019s consent','Deed of assignment','Survey plan','Excision / Gazette','None yet'])],\\nstorage:['Storage',SEL(['32GB','64GB','128GB','256GB','512GB','1TB'])],ram:['RAM',SEL(['2GB','3GB','4GB','6GB','8GB','12GB','16GB'])],gender:['For',SEL(['Men','Women','Unisex','Kids'])],fsize:['Size','text'],age:['Age range','text'],qty:['Quantity available','text'],spec:['Grade or spec','text'],days:['Delivery time','text']};\\nvar DET={vehicles:['make','model','year','trans','body','fuel','drive','mileage','color'],property:['purpose','ptype','beds','baths','furn','size','papers'],phones:['make','model','storage','ram','color'],electronics:['make','model','color'],fashion:['gender','fsize','color','make'],kids:['age','make'],food:['qty','spec'],oil:['qty','spec'],mining:['qty','spec'],medical:['make','model'],equipment:['make','model'],construction:['make','qty'],health:['make'],sports:['make','color'],home:['make','color'],pet:['age'],gigs:['days'],other:['make']};\\nvar NOCAR={vehicles:['make','model','color']};\\nvar photos=[],TYPE='product';\\nfunction $(i){return document.getElementById(i);}\\nfunction esc(s){return String(s==null?'':s).replace(/[&<>\\\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\\\"':'&quot;'}[c];});}\\n$('cat').innerHTML='<option value=\\\"\\\">Choose a category</option>'+CATS.map(function(c){return '<option value=\\\"'+c[0]+'\\\">'+esc(c[1])+'</option>';}).join('');\\n$('cur').innerHTML=CURS.map(function(c){return '<option>'+c+'</option>';}).join('');\\nfunction subs(){var c=CATS.find(function(x){return x[0]===$('cat').value;});var l=c?c[2]:[];$('sub').innerHTML='<option value=\\\"\\\">Choose</option>'+l.map(function(s){return '<option>'+esc(s)+'</option>';}).join('')+'<option>Other</option>';}\\nfunction detKeys(){var c=$('cat').value;if(c==='vehicles'&&/Parts|Accessor/i.test($('sub').value))return NOCAR.vehicles;if(TYPE==='gig')return DET.gigs;if(TYPE==='commodity')return DET.food;return DET[c]||DET.other;}\\nfunction renderDet(keep){var ks=detKeys();var old={};document.querySelectorAll('#det [data-k]').forEach(function(e){old[e.getAttribute('data-k')]=e.value;});keep=keep||{};\\nvar name=($('cat').selectedOptions[0]||{}).text||'';\\n$('det').innerHTML='<h3>'+esc(name)+' details</h3><div class=\\\"row\\\">'+ks.map(function(k){var f=F[k];var v=keep[k]!=null?keep[k]:(old[k]||'');var inp=typeof f[1]==='object'?'<select data-k=\\\"'+k+'\\\"><option value=\\\"\\\">Choose</option>'+f[1].o.map(function(o){return '<option'+(String(o)===String(v)?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>':'<input data-k=\\\"'+k+'\\\" type=\\\"'+f[1]+'\\\" value=\\\"'+esc(v)+'\\\">';return '<div><label>'+f[0]+'</label>'+inp+'</div>';}).join('')+'</div>';\\n$('det').className=ks.length?'det':'det hide';\\nvar c=$('cat').value;$('condw').style.display=(TYPE==='product'&&c!=='property')?'':'none';$('unitw').style.display=(TYPE!=='product'||c==='property')?'':'none';}\\nfunction setType(t){TYPE=t;document.querySelectorAll('#types button').forEach(function(b){b.className=b.getAttribute('data-t')===t?'on':'';});if(t==='realestate'){$('cat').value='property';subs();}if(t==='gig'){$('cat').value='gigs';subs();}renderDet();}\\n$('types').onclick=function(e){var b=e.target.closest('button');if(b)setType(b.getAttribute('data-t'));};\\n$('cat').onchange=function(){subs();if($('cat').value==='property')TYPE='realestate';else if($('cat').value==='gigs')TYPE='gig';else if(TYPE==='realestate'||TYPE==='gig')TYPE='product';setType(TYPE);};\\n$('sub').onchange=function(){renderDet();};\\nfunction shrink(file){return new Promise(function(res){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1100,w=im.width,h=im.height;if(w>m||h>m){if(w>h){h=Math.round(h*m/w);w=m;}else{w=Math.round(w*m/h);h=m;}}var cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);res(cv.toDataURL('image/jpeg',0.74));};im.onerror=function(){res(null);};im.src=r.result;};r.readAsDataURL(file);});}\\nfunction addFiles(fl){var a=Array.prototype.slice.call(fl).filter(function(f){return /^image\\\\//.test(f.type);});a.slice(0,4-photos.length).forEach(function(f){shrink(f).then(function(d){if(d){photos.push(d);thumbs();}});});}\\nfunction thumbs(){$('th').innerHTML=photos.map(function(p,i){return '<div><img src=\\\"'+p+'\\\"><button type=\\\"button\\\" onclick=\\\"rm('+i+')\\\">x</button></div>';}).join('');}\\nfunction rm(i){photos.splice(i,1);thumbs();}\\nvar dz=$('dz');dz.onclick=function(){$('fi').click();};$('fi').onchange=function(){addFiles(this.files);this.value='';};\\n['dragenter','dragover'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.className='over';});});\\n['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.className='';});});\\ndz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files);});\\ndocument.addEventListener('paste',function(e){if(e.clipboardData&&e.clipboardData.files.length)addFiles(e.clipboardData.files);});\\nfunction warn(id,m){$(id).textContent=m;$(id).style.display=m?'block':'none';}\\nfunction show2(){$('s1').className='card';$('s2').className='card';subs();renderDet();$('s2').scrollIntoView({behavior:'smooth'});}\\nvar CTRY=[['United Kingdom','GBP'],['Nigeria','NGN'],['United States','USD'],['Europe','EUR'],['UAE','AED'],['India','INR'],['Kenya','KES'],['South Africa','ZAR'],['Singapore','SGD'],['Australia','AUD'],['Brazil','BRL'],['Japan','JPY'],['Canada','CAD'],['Ghana','GHS']];$('ctry').innerHTML=CTRY.map(function(c){return '<option>'+c[0]+'</option>';}).join('');$('ctry').onchange=function(){var c=CTRY.find(function(x){return x[0]===$('ctry').value;});if(c)$('cur').value=c[1];};var RM={GB:'United Kingdom',NG:'Nigeria',US:'United States',EU:'Europe',AE:'UAE',IN:'India',KE:'Kenya',ZA:'South Africa',SG:'Singapore',AU:'Australia',BR:'Brazil',JP:'Japan'};var rg=(document.cookie.match(/xreg=([A-Z]+)/)||[])[1];$('ctry').value=RM[rg]||'Nigeria';$('ctry').onchange();\\ntry{var me=JSON.parse(localStorage.getItem('xsme')||'{}');['name','phone','email','loc'].forEach(function(k){if(me[k])$(k).value=me[k];});}catch(e){}\\n$('skip').onclick=function(){if(!photos.length){warn('w1','Add at least one real photo of your item first.');return;}warn('w1','');show2();};\\n$('go').onclick=function(){if(!photos.length){warn('w1','Add at least one real photo of your item first.');return;}warn('w1','');var b=this;b.disabled=true;b.innerHTML='<span class=\\\"spin\\\"></span> Reading your photos...';\\nfetch(W+'/xs-post-read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photos:photos.slice(0,3),hint:$('hint').value})}).then(function(r){return r.json();}).then(function(a){b.disabled=false;b.textContent='Let AI fill my ad';if(!a||!a.ok){warn('w1',(a&&a.message)||'The AI is busy. Fill it yourself or try again.');show2();return;}fill(a);}).catch(function(){b.disabled=false;b.textContent='Let AI fill my ad';warn('w1','The AI is busy. You can fill it yourself.');show2();});};\\nfunction fill(a){show2();if(a.listing_type)setType(a.listing_type);if(a.category){$('cat').value=a.category;subs();}if(a.subcategory){var o=Array.prototype.find.call($('sub').options,function(x){return x.text.toLowerCase()===String(a.subcategory).toLowerCase();});if(o)$('sub').value=o.text;}\\nif(a.category==='property')TYPE='realestate';renderDet(a.attrs||{});if(a.title)$('title').value=a.title;if(a.description)$('desc').value=a.description;if(a.item_condition)$('cond').value=a.item_condition;if(a.price_unit)$('unit').value=a.price_unit;\\nif(a.price_hint)$('phint').textContent='AI price guide: '+a.price_hint+'. You set the final price.';\\nvar m='<b>AI filled your ad.</b> Check every field, then add your price.';if(a.stock_photo)m+='<br><b style=\\\"color:#b91c1c\\\">This looks like a stock or screen photo. Use a real photo of your own item or the ad will be rejected.</b>';if(a.missing&&a.missing.length)m+='<br>Please add: '+esc(a.missing.join(', '))+'.';$('aibox').innerHTML=m;$('aibox').style.display='block';}\\n$('s2').onsubmit=function(e){e.preventDefault();warn('w2','');if(!$('agree').checked){warn('w2','Please tick the box to confirm the ad is real.');return;}\\nvar at={};document.querySelectorAll('#det [data-k]').forEach(function(x){if(x.value)at[x.getAttribute('data-k')]=x.value;});\\nvar d={listing_type:TYPE,category:$('cat').value,subcategory:$('sub').value,attrs:at,title:$('title').value,description:$('desc').value,item_condition:$('cond').value,price:$('price').value,currency:$('cur').value,price_unit:$('unit').value,location:(function(){var c=$('loc').value.trim(),k=$('ctry').value;return c.toLowerCase().indexOf(k.toLowerCase())>=0?c:c+', '+k;})(),seller_name:$('name').value,seller_phone:$('phone').value,seller_email:$('email').value,photos:photos.slice(0,1)};\\ntry{localStorage.setItem('xsme',JSON.stringify({name:d.seller_name,phone:d.seller_phone,email:d.seller_email,loc:$('loc').value}));}catch(e){}\\nvar b=$('post');b.disabled=true;b.innerHTML='<span class=\\\"spin\\\"></span> Posting...';\\nfetch(W+'/xs-post-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(r){b.disabled=false;b.textContent='Post my ad';if(!r.ok){warn('w2',r.message||'Something is missing.');return;}$('s1').className='card hide';$('s2').className='card hide';$('s3').className='card ok';$('okmsg').textContent='Ad '+r.code+' is LIVE now. Xs AI will post it on our social media for you. We email you the moment it is live.';$('chk').href=W+'/xscrowsure-check?code='+encodeURIComponent(r.code);window.scrollTo(0,0);}).catch(function(){b.disabled=false;b.textContent='Post my ad';warn('w2','Network problem. Please try again.');});};\\n</script><script src=https://astersystem.app.n8n.cloud/webhook/xs-guide.js defer></script></body></html>\\n\";\nreturn [{ json: { html } }];"
+      },
+      "id": "dc3cdd8a-b316-453a-8624-d402525d5ded",
+      "name": "Build Post Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "X-Frame-Options",
+                "value": "SAMEORIGIN"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "440fadd1-b44a-41b3-b759-a75578acbca7",
+      "name": "Send Post Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-post-read",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "50603416-d512-490c-a83b-bd5590b0c1fb",
+      "name": "Photos Dropped",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "1170f506-c304-4d34-b4a6-85d539279336"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($('Photos Dropped').first().json || {}).body || {};\nconst list = Array.isArray(b.photos) ? b.photos : [];\nconst clean = s => String(s || '').replace(/^data:[^,]*,/, '').trim();\nconst ok = list.map(clean).filter(x => x.length > 3000).slice(0, 3);\nif (!ok.length) return [{ json: { ok: false, reply: { ok: false, message: 'Add a clear photo of your item first.' } } }];\nconst binary = {};\nok.forEach((d, i) => { binary['p' + i] = { data: d, mimeType: 'image/jpeg', fileName: 'p' + i + '.jpg', fileExtension: 'jpg' }; });\nconst CATS = [[\"vehicles\", \"Vehicles\", [\"Cars\", \"Vehicle Parts & Accessories\", \"Motorcycles & Scooters\", \"Buses & Microbuses\", \"Trucks & Trailers\", \"Heavy Equipment\"]], [\"property\", \"Property & Real Estate\", [\"Houses & Apartments For Rent\", \"Houses & Apartments For Sale\", \"Land & Plots\", \"Short Let\", \"Commercial Property\"]], [\"phones\", \"Phones & Tablets\", [\"Mobile Phones\", \"Tablets\", \"Phone Accessories\", \"Smart Watches\"]], [\"electronics\", \"Electronics\", [\"Laptops & Computers\", \"TV & Audio\", \"Cameras & Drones\", \"Solar & Power\", \"Video Games & Consoles\", \"Smart Home & Gadgets\"]], [\"oil\", \"Oil & Minerals\", [\"Crude & Refined Fuel\", \"Lubricants\", \"Metals\"]], [\"mining\", \"Mining & Lithium\", [\"Lithium & Battery Minerals\", \"Tin & Tantalite\", \"Gold & Precious\", \"Stone & Aggregates\"]], [\"food\", \"Food & Agric\", [\"Grains & Staples\", \"Oils & Spices\", \"Cash Crops\", \"Livestock & Poultry\", \"Farm Inputs & Equipment\", \"Packaged Food & Drinks\"]], [\"fashion\", \"Fashion & Luxury\", [\"Bags\", \"Shoes\", \"Clothing\", \"Watches & Jewellery\", \"Perfumes\", \"Accessories\"]], [\"sports\", \"Sports & Fitness\", [\"Gym & Fitness\", \"Team Sports\", \"Bicycles & Scooters\", \"Outdoor & Camping\", \"Sportswear\"]], [\"health\", \"Health & Beauty\", [\"Skin Care\", \"Hair & Wigs\", \"Makeup & Nails\", \"Vitamins & Supplements\", \"Personal Care Tools\", \"Fragrances\"]], [\"kids\", \"Kids & Babies\", [\"Baby Gear\", \"Toys & Games\", \"Feeding & Nursing\", \"Kids Clothing & Shoes\", \"Diapers & Bath\"]], [\"home\", \"Home & Living\", [\"Furniture\", \"Kitchen & Dining\", \"Home Appliances\", \"Decor & Lighting\", \"Storage & Organisation\", \"Garden & Outdoor\"]], [\"construction\", \"Repair & Construction\", [\"Building Materials\", \"Plumbing & Water\", \"Electrical\", \"Doors & Windows\", \"Hand & Power Tools\"]], [\"equipment\", \"Commercial Equipment & Tools\", [\"Restaurant & Catering\", \"Salon & Beauty Equipment\", \"Industrial Machinery\", \"Retail & Store Equipment\", \"Printing & Office\"]], [\"pet\", \"Animals & Pets\", [\"Dogs & Puppies\", \"Cats & Kittens\", \"Pet Supplies\", \"Fish & Aquarium\", \"Birds\"]], [\"medical\", \"Medical Equipment & Supplies\", [\"Diagnostic Devices\", \"Mobility & Care\", \"Medical Supplies\"]], [\"gigs\", \"Services & Gigs\", [\"Web Development\", \"Graphic Design\", \"Writing & Content\", \"Video & Animation\", \"Digital Marketing\", \"Music & Audio\", \"Business Services\", \"Photography\", \"Fashion & Tailoring\", \"Repairs & Home Services\", \"Lessons & Tutoring\"]], [\"other\", \"Other\", []]];\nconst ATTR = {\"vehicles\": \"make,model,year,trans(Automatic|Manual|CVT),body(SUV|Sedan|Pickup|Hatchback|Minivan|Coupe|Bus|Truck|Motorcycle),fuel(Petrol|Diesel|Hybrid|Electric|CNG),drive(Front Wheel|Rear Wheel|All Wheel|Four Wheel),mileage,color\", \"property\": \"purpose(For sale|For rent|Short let|Land),ptype(Flat / Apartment|Duplex|Bungalow|Terrace|Detached house|Self contain|Land|Office / Shop|Warehouse),beds,baths,furn(Furnished|Semi-furnished|Unfurnished),size\", \"phones\": \"make,model,storage(32GB|64GB|128GB|256GB|512GB|1TB),ram,color\", \"electronics\": \"make,model,color\", \"fashion\": \"gender(Men|Women|Unisex|Kids),fsize,color,make\", \"kids\": \"age,make\", \"food\": \"qty,spec\", \"oil\": \"qty,spec\", \"mining\": \"qty,spec\", \"medical\": \"make,model\", \"equipment\": \"make,model\", \"construction\": \"make,qty\", \"health\": \"make\", \"sports\": \"make,color\", \"home\": \"make,color\", \"pet\": \"age\", \"gigs\": \"days\", \"other\": \"make\"};\nconst hint = String(b.hint || '').slice(0, 200);\nconst prompt = 'You help ordinary people post honest ads on Xs, a Jiji-style marketplace. Look at the photo(s) of the item the seller owns.' + (hint ? ' The seller says: \"' + hint + '\".' : '') +\n  ' Categories (key = name: types): ' + CATS.map(c => c[0] + ' = ' + c[1] + (c[2].length ? ': ' + c[2].join(' | ') : '')).join('; ') +\n  '. Detail fields allowed per category (allowed values in brackets): ' + Object.keys(ATTR).map(k => k + ' -> ' + ATTR[k]).join('; ') +\n  '. Reply with ONLY one JSON object: {\"listing_type\":\"product|realestate|gig|commodity\",\"category\":\"one key from the list\",\"subcategory\":\"one type from that category exactly, or Other\",\"title\":\"max 70 chars, like a good Jiji title: brand, model, year or size, key spec\",\"description\":\"4 to 6 short honest lines: what it is, what you can see about condition, key features. Never invent specs you cannot see. No price, no phone numbers.\",\"item_condition\":\"Brand New|Foreign Used|Local Used|Refurbished or empty\",\"attrs\":{\"only the allowed keys for that category, only values you can see or read\"},\"price_unit\":\"empty for normal items; per year, per night, per tonne etc for rent, shortlets, bulk\",\"price_hint\":\"typical price range in Nigeria in NGN if you can judge, else empty\",\"stock_photo\":false,\"missing\":[\"up to 4 important details the seller must add, e.g. mileage, year, papers\"]}. Set stock_photo true if it looks like a stock or catalogue picture, a screenshot or a photo of a screen.';\nreturn [{ json: { ok: true, prompt }, binary }];"
+      },
+      "id": "310ecab6-9365-4f80-a938-722042744738",
+      "name": "Prepare AI Read",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "be7a3100-d9fe-44f7-ba67-a8f16acab0d7",
+      "name": "Has a Photo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "claude-sonnet-5-5"
+        },
+        "text": "={{ $json.prompt }}",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ Object.keys($binary).join(\",\") }}",
+        "options": {
+          "maxTokens": 2000
+        }
+      },
+      "id": "c46da335-0570-454c-83a9-5546887f87a5",
+      "name": "Read the Photos",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        720,
+        352
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const KEYS = [\"vehicles\", \"property\", \"phones\", \"electronics\", \"oil\", \"mining\", \"food\", \"fashion\", \"sports\", \"health\", \"kids\", \"home\", \"construction\", \"equipment\", \"pet\", \"medical\", \"gigs\", \"other\"];\nconst ALLOWED = [\"age\", \"baths\", \"beds\", \"body\", \"color\", \"days\", \"drive\", \"fsize\", \"fuel\", \"furn\", \"gender\", \"make\", \"mileage\", \"model\", \"ptype\", \"purpose\", \"qty\", \"ram\", \"size\", \"spec\", \"storage\", \"trans\", \"year\"];\nconst j = $input.first().json || {};\nconst txt = Array.isArray(j.content) ? j.content.map(c => c.text || '').join('') : String(j.content || j.text || j.output || '');\nconst m = txt.match(/\\{[\\s\\S]*\\}/);\nlet a = null;\ntry { a = m ? JSON.parse(m[0]) : null; } catch (e) { a = null; }\nif (!a) return [{ json: { reply: { ok: false, message: 'The AI could not read this photo. Fill the ad yourself, it takes a minute.' } } }];\nconst at = {};\nconst src = a.attrs && typeof a.attrs === 'object' ? a.attrs : {};\nfor (const k of Object.keys(src)) { const v = String(src[k] == null ? '' : src[k]).trim(); if (ALLOWED.indexOf(k) >= 0 && v && v.toLowerCase() !== 'unknown') at[k] = v.slice(0, 40); }\nconst cat = KEYS.indexOf(String(a.category || '')) >= 0 ? String(a.category) : '';\nconst lt = ['product', 'realestate', 'gig', 'commodity'].indexOf(a.listing_type) >= 0 ? a.listing_type : (cat === 'property' ? 'realestate' : cat === 'gigs' ? 'gig' : 'product');\nconst cond = ['Brand New', 'Foreign Used', 'Local Used', 'Refurbished'].indexOf(a.item_condition) >= 0 ? a.item_condition : '';\nreturn [{ json: { reply: { ok: true, listing_type: lt, category: cat, subcategory: String(a.subcategory || '').slice(0, 60), title: String(a.title || '').slice(0, 90), description: String(a.description || '').slice(0, 1500), item_condition: cond, attrs: at, price_unit: String(a.price_unit || '').slice(0, 30), price_hint: String(a.price_hint || '').slice(0, 80), stock_photo: a.stock_photo === true, missing: Array.isArray(a.missing) ? a.missing.slice(0, 4).map(x => String(x).slice(0, 40)) : [] } } }];"
+      },
+      "id": "d2e58272-c3fb-4df4-8bac-2077361866f4",
+      "name": "Tidy AI Answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.reply) }}",
+        "options": {}
+      },
+      "id": "350afb87-5c91-44e8-babc-e1d8219b2a17",
+      "name": "Send AI Answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1168,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.reply) }}",
+        "options": {}
+      },
+      "id": "7069de28-a4ad-4f2a-a9ad-91f7a1c5c9a4",
+      "name": "Ask for a Photo",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-post-save",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "84658c3c-f3f7-47b6-a590-09908e11a50a",
+      "name": "Ad Submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "9adf510b-eb81-45c3-8e96-5d435677fdc3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = ($('Ad Submitted').first().json || {}).body || {};\nconst CATS = [[\"vehicles\", \"Vehicles\"], [\"property\", \"Property & Real Estate\"], [\"phones\", \"Phones & Tablets\"], [\"electronics\", \"Electronics\"], [\"oil\", \"Oil & Minerals\"], [\"mining\", \"Mining & Lithium\"], [\"food\", \"Food & Agric\"], [\"fashion\", \"Fashion & Luxury\"], [\"sports\", \"Sports & Fitness\"], [\"health\", \"Health & Beauty\"], [\"kids\", \"Kids & Babies\"], [\"home\", \"Home & Living\"], [\"construction\", \"Repair & Construction\"], [\"equipment\", \"Commercial Equipment & Tools\"], [\"pet\", \"Animals & Pets\"], [\"medical\", \"Medical Equipment & Supplies\"], [\"gigs\", \"Services & Gigs\"], [\"other\", \"Other\"]];\nconst ALLOWED = [\"age\", \"baths\", \"beds\", \"body\", \"color\", \"days\", \"drive\", \"fsize\", \"fuel\", \"furn\", \"gender\", \"make\", \"mileage\", \"model\", \"ptype\", \"purpose\", \"qty\", \"ram\", \"size\", \"spec\", \"storage\", \"trans\", \"year\"];\nconst bad = m => [{ json: { ok: false, reply: { ok: false, message: m } } }];\nconst s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);\nconst email = s(b.seller_email, 120).toLowerCase();\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) return bad('Please enter a valid email.');\nconst title = s(b.title, 90); if (title.length < 4) return bad('Please add a title.');\nconst desc = s(b.description, 2000); if (desc.length < 10) return bad('Please add a short description.');\nconst typ = ['product', 'realestate', 'gig', 'commodity'].indexOf(b.listing_type) >= 0 ? b.listing_type : 'product';\nconst price = Math.round(Number(String(b.price || '').replace(/[^0-9.]/g, '')) || 0);\nif (price <= 0 && typ !== 'gig') return bad('Please add your price.');\nconst loc = s(b.location, 80); if (loc.length < 2) return bad('Please add your city and country.');\nconst name = s(b.seller_name, 80); if (name.length < 2) return bad('Please add your name or business name.');\nconst phone = s(b.seller_phone, 30); if (phone.replace(/[^0-9]/g, '').length < 7) return bad('Please add a phone or WhatsApp number.');\nconst list = Array.isArray(b.photos) ? b.photos : [];\nconst p0 = String(list[0] || '').replace(/^data:[^,]*,/, '').trim();\nif (p0.length < 3000) return bad('Please add a real photo of your item.');\nconst photo_data = p0.length <= 1200000 ? 'data:image/jpeg;base64,' + p0 : '';\nconst ck = String(b.category || '');\nconst cat = CATS.find(c => c[0] === ck) || (typ === 'realestate' ? ['property', 'Property & Real Estate'] : typ === 'gig' ? ['gigs', 'Services & Gigs'] : ['other', 'Other']);\nconst sub = s(b.subcategory, 60);\nconst category = cat[1] + (sub && sub !== 'Other' && sub !== 'Choose' ? ' / ' + sub : '');\nconst at = {};\nconst src = b.attrs && typeof b.attrs === 'object' ? b.attrs : {};\nfor (const k of Object.keys(src)) { const v = s(src[k], 40); if (ALLOWED.indexOf(k) >= 0 && v) at[k] = v; }\nconst cond = typ === 'product' && cat[0] !== 'property' && ['Brand New', 'Foreign Used', 'Local Used', 'Refurbished'].indexOf(b.item_condition) >= 0 ? b.item_condition : '';\nconst cur = ['NGN', 'USD', 'GBP', 'EUR', 'AED', 'INR', 'KES', 'ZAR', 'SGD', 'AUD', 'BRL', 'JPY', 'CAD', 'GHS'].indexOf(String(b.currency)) >= 0 ? String(b.currency) : 'NGN';\nconst code = 'XS-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();\nconst token = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36);\nconst row = { listing_code: code, listing_type: typ, brand: 'xscrowsure', title, description: desc, category, price, currency: cur, price_unit: s(b.price_unit, 30), location: loc, seller_name: name, seller_email: email, seller_phone: phone, image_url: '', photo_data, attrs: JSON.stringify(at), item_condition: cond, status: 'live', approve_token: token, enquiry_count: 0, sold_by: 'seller', source: 'local' };\nconst details = Object.keys(at).map(k => k + ': ' + at[k]).join(', ');\nreturn [{ json: { ok: true, row, details, reply: { ok: true, code } } }];"
+      },
+      "id": "8ce2d6c0-8f3b-4901-9544-1a3e366a0acd",
+      "name": "Check the Ad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "54797236-20a4-49a3-a0d3-bd4a1c2a1d26",
+      "name": "Ad Complete?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $json.row.listing_code }}",
+            "listing_type": "={{ $json.row.listing_type }}",
+            "brand": "={{ $json.row.brand }}",
+            "title": "={{ $json.row.title }}",
+            "description": "={{ $json.row.description }}",
+            "category": "={{ $json.row.category }}",
+            "price": "={{ $json.row.price }}",
+            "currency": "={{ $json.row.currency }}",
+            "price_unit": "={{ $json.row.price_unit }}",
+            "location": "={{ $json.row.location }}",
+            "seller_name": "={{ $json.row.seller_name }}",
+            "seller_email": "={{ $json.row.seller_email }}",
+            "seller_phone": "={{ $json.row.seller_phone }}",
+            "image_url": "={{ $json.row.image_url }}",
+            "photo_data": "={{ $json.row.photo_data }}",
+            "attrs": "={{ $json.row.attrs }}",
+            "item_condition": "={{ $json.row.item_condition }}",
+            "status": "={{ $json.row.status }}",
+            "approve_token": "={{ $json.row.approve_token }}",
+            "enquiry_count": "={{ $json.row.enquiry_count }}",
+            "sold_by": "={{ $json.row.sold_by }}",
+            "source": "={{ $json.row.source }}"
+          },
+          "schema": [
+            {
+              "id": "listing_code",
+              "displayName": "listing_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_type",
+              "displayName": "listing_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_unit",
+              "displayName": "price_unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_phone",
+              "displayName": "seller_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "photo_data",
+              "displayName": "photo_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attrs",
+              "displayName": "attrs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item_condition",
+              "displayName": "item_condition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approve_token",
+              "displayName": "approve_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enquiry_count",
+              "displayName": "enquiry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sold_by",
+              "displayName": "sold_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f8dc05bf-f629-4ea8-b4cd-54933a9532bb",
+      "name": "Save Ad for Checking",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=New Xs ad is LIVE (auto-published): {{ $(\"Check the Ad\").first().json.row.title }}",
+        "message": "=<p><b>{{ $(\"Check the Ad\").first().json.row.title }}</b> &middot; {{ $(\"Check the Ad\").first().json.row.listing_type }} &middot; {{ $(\"Check the Ad\").first().json.row.category }}</p><p>{{ $(\"Check the Ad\").first().json.row.currency }} {{ Number($(\"Check the Ad\").first().json.row.price).toLocaleString(\"en-US\") }} {{ $(\"Check the Ad\").first().json.row.price_unit }} &middot; {{ $(\"Check the Ad\").first().json.row.location }} &middot; {{ $(\"Check the Ad\").first().json.row.item_condition }}</p><p>{{ $(\"Check the Ad\").first().json.details }}</p><p>{{ $(\"Check the Ad\").first().json.row.description }}</p><p>Seller: {{ $(\"Check the Ad\").first().json.row.seller_name }} &lt;{{ $(\"Check the Ad\").first().json.row.seller_email }}&gt; {{ $(\"Check the Ad\").first().json.row.seller_phone }}</p><p>Posted with the AI drag-and-drop page. Real photo: <a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-img?code={{ $(\"Check the Ad\").first().json.row.listing_code }}\">open photo</a>. The seller got a live photo check link; for cars, property, minerals and luxury, approve only after a VERIFIED result.</p><p><a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-approve?code={{ $(\"Check the Ad\").first().json.row.listing_code }}&token={{ $(\"Check the Ad\").first().json.row.approve_token }}\">APPROVE and publish now</a></p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "49040ca3-434b-4b14-9923-c56f9b57c2ef",
+      "name": "Email Owner to Approve",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        576
+      ],
+      "webhookId": "9088dd0e-80e3-422c-8e78-ba9e74ecb184",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Check the Ad\").first().json.row.seller_email }}",
+        "subject": "=Your Xs ad is in: {{ $(\"Check the Ad\").first().json.row.title }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><h2 style=\"color:#f97316\">You are in business now.</h2><p>Hi {{ $(\"Check the Ad\").first().json.row.seller_name }}, your ad <b>{{ $(\"Check the Ad\").first().json.row.title }}</b> (code {{ $(\"Check the Ad\").first().json.row.listing_code }}) is LIVE now. Buyers can call or WhatsApp you, and Xs AI is posting it on our social media.</p><p>Sell faster with the <b>Item verified</b> badge: open this link on your phone, write the code it shows on paper, and photograph your item next to it.</p><p><a style=\"background:#f97316;color:#fff;padding:12px 18px;border-radius:22px;text-decoration:none\" href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-check?code={{ $(\"Check the Ad\").first().json.row.listing_code }}\">Start item check</a></p><p style=\"color:#6b7280;font-size:13px\">Cars, property, minerals and luxury goods need this check and matching papers before they go live.</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "d1561e89-b84d-4fde-aa0b-9c1b507d969b",
+      "name": "Email Seller Item Check",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        576
+      ],
+      "webhookId": "b0f83e81-5b04-413b-9861-9c129b432b8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($(\"Check the Ad\").first().json.reply) }}",
+        "options": {}
+      },
+      "id": "ddfcb526-9ede-4090-8d36-a60147096987",
+      "name": "Confirm Ad Posted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1392,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.reply) }}",
+        "options": {}
+      },
+      "id": "2217c16b-fbe2-4975-bea5-96b7d5f5b2be",
+      "name": "Show What Is Missing",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        768
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Post Page": {
+      "main": [
+        [
+          {
+            "node": "Build Post Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Post Page": {
+      "main": [
+        [
+          {
+            "node": "Send Post Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photos Dropped": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Read": {
+      "main": [
+        [
+          {
+            "node": "Has a Photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a Photo?": {
+      "main": [
+        [
+          {
+            "node": "Read the Photos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask for a Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the Photos": {
+      "main": [
+        [
+          {
+            "node": "Tidy AI Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tidy AI Answer": {
+      "main": [
+        [
+          {
+            "node": "Send AI Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ad Submitted": {
+      "main": [
+        [
+          {
+            "node": "Check the Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the Ad": {
+      "main": [
+        [
+          {
+            "node": "Ad Complete?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ad Complete?": {
+      "main": [
+        [
+          {
+            "node": "Save Ad for Checking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show What Is Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Ad for Checking": {
+      "main": [
+        [
+          {
+            "node": "Email Owner to Approve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Owner to Approve": {
+      "main": [
+        [
+          {
+            "node": "Email Seller Item Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Seller Item Check": {
+      "main": [
+        [
+          {
+            "node": "Confirm Ad Posted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e867d7e2-c3bb-416a-ae6d-10f305dc5275",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "5906bf52-c8ec-41e2-bb1e-ffcf53683a38",
+      "name": "Show the posting page",
+      "nodeIds": [
+        "dc3cdd8a-b316-453a-8624-d402525d5ded",
+        "440fadd1-b44a-41b3-b759-a75578acbca7"
+      ],
+      "description": "Phone-friendly page: drop photos, AI fills the ad, fields change with the category"
+    },
+    {
+      "id": "058dc4c5-601a-489a-84d8-3888f24833a9",
+      "name": "AI fills the ad",
+      "nodeIds": [
+        "310ecab6-9365-4f80-a938-722042744738",
+        "be7a3100-d9fe-44f7-ba67-a8f16acab0d7",
+        "c46da335-0570-454c-83a9-5546887f87a5",
+        "d2e58272-c3fb-4df4-8bac-2077361866f4",
+        "350afb87-5c91-44e8-babc-e1d8219b2a17",
+        "7069de28-a4ad-4f2a-a9ad-91f7a1c5c9a4"
+      ],
+      "description": "Reads up to 3 photos and returns title, category, type, details and a price guide"
+    },
+    {
+      "id": "090d59f4-f761-4d4b-9bcd-7c34b2232538",
+      "name": "Save ad for checking",
+      "nodeIds": [
+        "8ce2d6c0-8f3b-4901-9544-1a3e366a0acd",
+        "54797236-20a4-49a3-a0d3-bd4a1c2a1d26",
+        "f8dc05bf-f629-4ea8-b4cd-54933a9532bb",
+        "49040ca3-434b-4b14-9923-c56f9b57c2ef",
+        "d1561e89-b84d-4fde-aa0b-9c1b507d969b",
+        "ddfcb526-9ede-4090-8d36-a60147096987",
+        "2217c16b-fbe2-4975-bea5-96b7d5f5b2be"
+      ],
+      "description": "Checks every field, saves the ad as pending, sends you an approve link and the seller a photo check"
+    }
+  ],
+  "id": "4aEDoBVLyoMT90TN",
+  "tags": []
+}

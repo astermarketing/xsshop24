@@ -1,0 +1,891 @@
+{
+  "name": "Xs - Catalogue Engine (beats Doba)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2,
+              "triggerAtMinute": 41
+            }
+          ]
+        }
+      },
+      "id": "e7caa8a5-b58a-4685-bf16-330b9a425dde",
+      "name": "Every 2 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst CATS = [\n  ['Electronics', 'gadgets, phone accessories, smart home, chargers, audio'],\n  ['Home & Living', 'kitchen, storage, decor, lighting, cleaning, garden tools'],\n  ['Health & Beauty', 'skincare, hair tools, oral care, wellness devices, makeup tools'],\n  ['Kids & Babies', 'baby gear, nursery, learning toys, kids accessories'],\n  ['Sports & Fitness', 'home gym, yoga, camping, cycling, recovery tools'],\n  ['Pet', 'dog and cat beds, feeders, grooming, toys, leashes, litter'],\n  ['Fashion & Luxury', 'bags, watches, jewellery, sunglasses, shoes accessories'],\n  ['Vehicles', 'car accessories and parts that ship by courier: dash cams, seat covers, organisers, chargers, tools'],\n  ['Food & Agric', 'kitchen and farm tools, food storage, garden and seed-starting kits, shelf-stable snacks and spices in sealed packs'],\n  ['2God Gifts', 'personalised and custom gifts: name necklaces, engraved jewellery and watches, monogram wallets and bags, custom couple gifts, luxury-look gift boxes. Must allow a name, initials or photo to be added', { cat: 'Fashion & Luxury', sub: 'Personalised gifts', brand: 'g2_luxury,xscrowsure', word: 'personalised gifts', trend: ['best personalised gifts trending 2026 custom name engraved', 'tiktok viral custom name necklace engraved gift', 'etsy best selling personalised gifts this month'], supplier: 'custom engraved name necklace personalised gift wholesale price site:aliexpress.com OR site:alibaba.com OR site:cjdropshipping.com' }],\n  ['Diaspora Pantry', 'Nigerian and West African foods and goods that Nigerians in the UK, US and Canada buy: garri, ofada rice, egusi, ogbono, crayfish, suya spice, dried fish, plantain chips, shea butter, black soap, ankara fabric. Shelf-stable and legal to ship only. No fresh meat, no palm wine, nothing needing a food import permit beyond normal dry goods', { cat: 'Food & Agric', sub: 'African foods', brand: 'xscrowsure', word: 'nigerian food', trend: ['best selling nigerian food products uk amazon african grocery', 'what nigerians abroad miss most food items shipped from nigeria', 'african food store best sellers usa garri egusi suya spice'], supplier: 'nigerian foodstuff wholesale price export garri egusi ogbono suya spice site:jumia.com.ng OR site:jiji.ng OR site:alibaba.com OR site:tradekey.com' }]\n];\nconst SHELVES = [\n  ['Amazon best sellers', 'amazon best sellers {c} this month'],\n  ['TikTok viral', 'tiktok made me buy it {c} viral products'],\n  ['Temu and Shein trending', 'temu trending {c} best selling'],\n  ['Amazon movers and shakers', 'amazon movers and shakers {c}'],\n  ['Shopify winning products', 'winning dropshipping products {c} 2026'],\n  ['Gift ideas', 'best {c} gift ideas trending']\n];\nconst asked = String(($input.first() && $input.first().json.category) || '');\nconst i = Number(s.n || 0);\nlet cat = CATS.find(c => c[0] === asked);\nif (!cat) { s.n = i + 1; cat = CATS[i % CATS.length]; }\nconst X = cat[2] || null;\nif (X) {\n  const t = X.trend[Math.floor(i / CATS.length) % X.trend.length];\n  return [{ json: { category: X.cat, sub_force: X.sub, brand_force: X.brand, lane: cat[0], scope: cat[1], shelf: cat[0], trend_query: t, supplier_query: X.supplier } }];\n}\nconst shelf = SHELVES[Math.floor(i / CATS.length) % SHELVES.length];\nconst word = cat[0] === 'Vehicles' ? 'car accessories' : cat[0] === 'Food & Agric' ? 'kitchen gadgets and garden tools' : cat[0].toLowerCase().replace(' & ', ' ');\nreturn [{ json: {\n  category: cat[0], scope: cat[1], shelf: shelf[0],\n  trend_query: shelf[1].replace('{c}', word),\n  supplier_query: word + ' wholesale price site:aliexpress.com OR site:alibaba.com OR site:cjdropshipping.com OR site:temu.com'\n} }];"
+      },
+      "id": "60248399-5e1e-419a-9b38-6a7488dcf685",
+      "name": "Pick Category and Shelf",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.trend_query }}",
+        "count": 20,
+        "additionalParameters": {
+          "country": "US",
+          "freshness": "pm",
+          "extra_snippets": true
+        }
+      },
+      "id": "9f23c0d8-831d-469a-af2c-1ff6061a2615",
+      "name": "Find Trending Products",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ $(\"Pick Category and Shelf\").first().json.supplier_query }}",
+        "count": 20,
+        "additionalParameters": {
+          "country": "ALL",
+          "extra_snippets": true
+        }
+      },
+      "id": "3b1fa102-d39f-471a-a9c6-b7177a4d33e2",
+      "name": "Find Supplier Prices",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "10db61ad-58ef-408d-87bf-7a9461d133fd",
+      "name": "Get Current Catalogue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Pick Category and Shelf').first().json;\nfunction pack(name) {\n  const out = [];\n  for (const it of $(name).all()) {\n    const rs = (it.json.web && it.json.web.results) || [];\n    for (const r of rs) out.push({ t: r.title, u: r.url, d: String(r.description || '').slice(0, 300), x: (r.extra_snippets || []).join(' ').slice(0, 400) });\n  }\n  return JSON.stringify(out).slice(0, 14000);\n}\nconst have = $input.all().map(i => String(i.json.title || '')).filter(Boolean).slice(-150);\nreturn [{ json: { ...P, trend: pack('Find Trending Products'), supply: pack('Find Supplier Prices'), have: have.join(' | ').slice(0, 5000) } }];"
+      },
+      "id": "9de12969-c109-4cdd-9ac7-c84b3f5d881b",
+      "name": "Pack the Research",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=CATEGORY: {{ $json.category }} ({{ $json.scope }})\nSHELF: {{ $json.shelf }}\nALREADY IN OUR CATALOGUE (do not repeat): {{ $json.have || \"none\" }}\n\nTREND EVIDENCE (web, past month):\n{{ $json.trend }}\n\nSUPPLIER PRICE EVIDENCE (AliExpress, Alibaba, CJ, Temu):\n{{ $json.supply }}"
+            }
+          ]
+        },
+        "options": {
+          "system": "You are the buyer for Xs by Xscrowsure, a no-stock global store that sources from suppliers and sells worldwide.\nPick up to 5 specific products for the given CATEGORY that are selling well now according to the trend evidence and that suppliers sell cheaply.\nRules:\n- Every product MUST truly belong to the CATEGORY. A dog bed is Pet, never Home. A car seat cover is Vehicles, never Kids. If unsure, leave it out.\n- No weapons, drugs, medicines, adult products, food supplements, branded fakes, or anything claiming to be a famous brand unless it is the genuine branded item.\n- supplier_cost_usd: a realistic unit cost from the supplier evidence, or your best estimate from similar supplier listings. shipping_usd: typical cost to ship one unit worldwide (ePacket or similar).\n- retail_usd: the typical retail price buyers pay on Amazon, TikTok Shop or big stores.\n- Prefer products where retail is at least 2.5x the supplier cost plus shipping, that are light and hard to break.\n- Shoppers want low prices: at least 3 of your picks should have a supplier cost under $5 and a retail price under $20.\n- title: clear shopper title, max 90 characters, no brand unless genuine. description: 3-5 plain sentences on what it does and who it is for, then 3 short bullet points starting with \"- \". No health claims, no \"guaranteed\", no fake scarcity.\n- sub_category: 1-3 words. image_query: 3-7 words that would find a clean product photo of this exact item.\nReply with ONLY JSON: {\"products\":[{\"title\":\"\",\"sub_category\":\"\",\"description\":\"\",\"supplier_cost_usd\":0,\"shipping_usd\":0,\"retail_usd\":0,\"supplier_link\":\"\",\"why_selling\":\"\",\"image_query\":\"\"}]}",
+          "maxTokens": 6000
+        }
+      },
+      "id": "776615c4-b19c-4266-9081-f2a3b0a9b02e",
+      "name": "Pick Winning Products",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        128
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Pack the Research').first().json;\nconst ai = $input.first().json;\nlet text = Array.isArray(ai.content) ? ai.content.filter(b => b.type === 'text').map(b => b.text).join('') : String(ai.content || '');\ntext = text.replace(/^[^{]*/, '').replace(/[^}]*$/, '');\nlet list = [];\ntry { list = JSON.parse(text).products || []; } catch (e) { list = []; }\nconst have = String(P.have || '').toLowerCase();\nconst FEES = 0.05, ADS = 0.10, MIN = 0.25;\nconst out = [];\nfor (const p of list) {\n  const title = String(p.title || '').trim().slice(0, 90);\n  const cost = Number(p.supplier_cost_usd) || 0;\n  const ship = Number(p.shipping_usd) || 0;\n  const retail = Number(p.retail_usd) || 0;\n  if (!title || cost <= 0 || retail <= 0) continue;\n  if (have.indexOf(title.toLowerCase().slice(0, 40)) >= 0) continue;\n  const landed = cost + ship;\n  // Price from our cost with a fair margin, and always well under the big stores.\n  const fair = landed / (1 - FEES - ADS - MIN);\n  let sell = Math.min(retail * 0.85, fair);\n  if (fair > retail * 0.95) continue;\n  let margin = (sell * (1 - FEES - ADS) - landed) / sell;\n  sell = Math.max(1, Math.ceil(sell) - 0.01);\n  margin = (sell * (1 - FEES - ADS) - landed) / sell;\n  const code = 'XS-K' + Date.now().toString(36).toUpperCase() + out.length;\n  const fashion = P.category === 'Fashion & Luxury';\n  const L = $('Pick Category and Shelf').first().json;\n  out.push({ json: {\n    listing_code: code, listing_type: 'dropship', brand: L.brand_force || (fashion ? 'xscrowsure,g2_luxury' : 'xscrowsure'),\n    title, category: P.category + (L.sub_force ? ' / ' + L.sub_force : (p.sub_category ? ' / ' + String(p.sub_category).slice(0, 30) : '')),\n    description: String(p.description || '').trim() + '\\n\\nShips direct from a checked supplier, usually 7-15 days. Full refund if we cannot deliver.',\n    price: Math.round(sell * 100) / 100, currency: 'USD', price_unit: 'each', location: 'Ships worldwide',\n    seller_name: 'Xs Global Sourcing', seller_email: 'astermarketingmedia@gmail.com', seller_phone: '',\n    status: 'live', approve_token: Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2),\n    enquiry_count: 0, sold_by: 'inhouse', cost_usd: Math.round(landed * 100) / 100,\n    supplier_link: String(p.supplier_link || '').startsWith('http') ? p.supplier_link : '',\n    source: 'catalogue', image_query: String(p.image_query || title).slice(0, 120),\n    margin_pct: Math.round(margin * 1000) / 10, shelf: P.shelf, why_selling: String(p.why_selling || '').slice(0, 200)\n  } });\n}\nreturn out.slice(0, 5);"
+      },
+      "id": "d3f527b4-f755-4a07-83c3-8eee52536cf4",
+      "name": "Price and Filter Products",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "images",
+        "query": "={{ $json.image_query }}",
+        "count": 5,
+        "additionalParameters": {}
+      },
+      "id": "3c5b3220-ac57-4798-9397-935474251e85",
+      "name": "Find Product Photo",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        128
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $('Price and Filter Products').all();\nconst res = $input.all();\nfunction words(t) { return String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2); }\nfunction best(results, title) {\n  const tw = words(title);\n  let top = null, score = -1;\n  for (const r of results || []) {\n    const img = (r.thumbnail && r.thumbnail.src) || (r.properties && r.properties.url) || '';\n    if (!img) continue;\n    const rw = words(r.title);\n    let s = tw.filter(w => rw.indexOf(w) >= 0).length + (r.confidence === 'high' ? 1 : 0);\n    if (s > score) { score = s; top = img; }\n  }\n  return score >= 2 ? top : '';\n}\nreturn src.map((it, i) => {\n  const j = Object.assign({}, it.json);\n  const r = res[i] ? res[i].json : {};\n  j.image_url = best(r.results, j.title);\n  return { json: j };\n});"
+      },
+      "id": "4f9a3160-dfc6-4f28-941e-a1c365c45fe1",
+      "name": "Attach Best Photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $json.listing_code }}",
+            "listing_type": "={{ $json.listing_type }}",
+            "brand": "={{ $json.brand }}",
+            "title": "={{ $json.title }}",
+            "description": "={{ $json.description }}",
+            "category": "={{ $json.category }}",
+            "price": "={{ $json.price }}",
+            "currency": "={{ $json.currency }}",
+            "price_unit": "={{ $json.price_unit }}",
+            "location": "={{ $json.location }}",
+            "seller_name": "={{ $json.seller_name }}",
+            "seller_email": "={{ $json.seller_email }}",
+            "seller_phone": "",
+            "image_url": "={{ $json.image_url }}",
+            "status": "live",
+            "approve_token": "={{ $json.approve_token }}",
+            "enquiry_count": 0,
+            "sold_by": "inhouse",
+            "cost_usd": "={{ $json.cost_usd }}",
+            "supplier_link": "={{ $json.supplier_link }}",
+            "source": "catalogue"
+          },
+          "schema": [
+            {
+              "id": "listing_code",
+              "displayName": "listing_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_type",
+              "displayName": "listing_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_unit",
+              "displayName": "price_unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_phone",
+              "displayName": "seller_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approve_token",
+              "displayName": "approve_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enquiry_count",
+              "displayName": "enquiry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sold_by",
+              "displayName": "sold_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_link",
+              "displayName": "supplier_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "63a699f7-9d30-4663-b62a-746fe206db7e",
+      "name": "Add to Catalogue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "4eddb00d-4cf1-4dce-9798-54ee182ab263",
+      "name": "Get Live Listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        320
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const SOURCED = { catalogue: 1, arbitrage: 1, scout: 1 };\nconst out = [];\nfor (const it of $input.all()) {\n  const r = it.json;\n  if (!r.listing_code || r.image_url || r.photo_data) continue;\n  if (!(SOURCED[r.source] || (r.sold_by === 'inhouse' && r.listing_type === 'dropship'))) continue;\n  out.push({ json: { listing_code: r.listing_code, title: r.title, image_query: String(r.title || '').split(/[,(]/)[0].slice(0, 100) } });\n}\nreturn out.slice(0, 6);"
+      },
+      "id": "e2d456b9-f2cb-4a4f-bceb-052d5e5d1869",
+      "name": "Pick Listings Without Photos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "images",
+        "query": "={{ $json.image_query }}",
+        "count": 5,
+        "additionalParameters": {}
+      },
+      "id": "200b1be1-335f-46de-9582-a0c55ce41835",
+      "name": "Find Missing Photo",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        320
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $('Pick Listings Without Photos').all();\nconst res = $input.all();\nfunction words(t) { return String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2); }\nconst out = [];\nsrc.forEach((it, i) => {\n  const tw = words(it.json.title);\n  const rs = (res[i] && res[i].json.results) || [];\n  let top = '', score = -1;\n  for (const r of rs) {\n    const img = (r.thumbnail && r.thumbnail.src) || (r.properties && r.properties.url) || '';\n    if (!img) continue;\n    const s = tw.filter(w => words(r.title).indexOf(w) >= 0).length + (r.confidence === 'high' ? 1 : 0);\n    if (s > score) { score = s; top = img; }\n  }\n  if (top && score >= 2) out.push({ json: { listing_code: it.json.listing_code, image_url: top } });\n});\nreturn out;"
+      },
+      "id": "a362e5da-0876-48aa-84e7-b0ce0fe8a0b7",
+      "name": "Choose Photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "keyValue": "={{ $json.listing_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "image_url": "={{ $json.image_url }}"
+          },
+          "schema": [
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "92c89814-4fb2-43de-b7b3-ff1482548388",
+      "name": "Save Listing Photo",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Fill a category market now",
+        "formDescription": "Pick a category. The engine finds what sells now, checks supplier prices, and puts up to 5 products live with pictures.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Category",
+              "fieldType": "dropdown",
+              "fieldName": "category",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Electronics"
+                  },
+                  {
+                    "option": "Home & Living"
+                  },
+                  {
+                    "option": "Health & Beauty"
+                  },
+                  {
+                    "option": "Kids & Babies"
+                  },
+                  {
+                    "option": "Sports & Fitness"
+                  },
+                  {
+                    "option": "Pet"
+                  },
+                  {
+                    "option": "Fashion & Luxury"
+                  },
+                  {
+                    "option": "Vehicles"
+                  },
+                  {
+                    "option": "Food & Agric"
+                  },
+                  {
+                    "option": "2God Gifts"
+                  },
+                  {
+                    "option": "Diaspora Pantry"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Fill it now",
+          "path": "xs-fill-category",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Started. New products appear in that category in about 2 minutes."
+            }
+          }
+        }
+      },
+      "id": "c340706f-d79d-4566-b311-16b1bc55bc1d",
+      "name": "Fill a Category Now",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        48,
+        416
+      ],
+      "webhookId": "89e2cd73-d5df-4f48-b764-d212a403292a",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "MYkNQ30Mmx8aBnf6",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 2 Hours": {
+      "main": [
+        [
+          {
+            "node": "Pick Category and Shelf",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Live Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Category and Shelf": {
+      "main": [
+        [
+          {
+            "node": "Find Trending Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Trending Products": {
+      "main": [
+        [
+          {
+            "node": "Find Supplier Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Supplier Prices": {
+      "main": [
+        [
+          {
+            "node": "Get Current Catalogue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Current Catalogue": {
+      "main": [
+        [
+          {
+            "node": "Pack the Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack the Research": {
+      "main": [
+        [
+          {
+            "node": "Pick Winning Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Winning Products": {
+      "main": [
+        [
+          {
+            "node": "Price and Filter Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Price and Filter Products": {
+      "main": [
+        [
+          {
+            "node": "Find Product Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Product Photo": {
+      "main": [
+        [
+          {
+            "node": "Attach Best Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Best Photo": {
+      "main": [
+        [
+          {
+            "node": "Add to Catalogue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Listings": {
+      "main": [
+        [
+          {
+            "node": "Pick Listings Without Photos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Listings Without Photos": {
+      "main": [
+        [
+          {
+            "node": "Find Missing Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Missing Photo": {
+      "main": [
+        [
+          {
+            "node": "Choose Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Photo": {
+      "main": [
+        [
+          {
+            "node": "Save Listing Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill a Category Now": {
+      "main": [
+        [
+          {
+            "node": "Pick Category and Shelf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "53b13f1f-532e-4889-8237-ff7ccdc49db5",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "d61fb029-afbb-48a4-bd71-354883fd14b2",
+      "name": "Find winning products",
+      "nodeIds": [
+        "60248399-5e1e-419a-9b38-6a7488dcf685",
+        "9f23c0d8-831d-469a-af2c-1ff6061a2615",
+        "3b1fa102-d39f-471a-a9c6-b7177a4d33e2",
+        "10db61ad-58ef-408d-87bf-7a9461d133fd",
+        "9de12969-c109-4cdd-9ac7-c84b3f5d881b",
+        "776615c4-b19c-4266-9081-f2a3b0a9b02e"
+      ],
+      "description": "Rotates 8 categories and 6 shelves, reads what sells now and what suppliers charge, picks up to 5 new products"
+    },
+    {
+      "id": "ba4c0795-f4f5-4df9-ba9c-66a3be06f0a8",
+      "name": "Price, photo and list",
+      "nodeIds": [
+        "d3f527b4-f755-4a07-83c3-8eee52536cf4",
+        "3c5b3220-ac57-4798-9397-935474251e85",
+        "4f9a3160-dfc6-4f28-941e-a1c365c45fe1",
+        "63a699f7-9d30-4663-b62a-746fe206db7e"
+      ],
+      "description": "Keeps only 30%+ margin after fees and ads, finds a matching picture, puts them live in their own category"
+    },
+    {
+      "id": "cb3afe31-3e1f-4acc-aac9-e3ce72ca0839",
+      "name": "Fill missing pictures",
+      "nodeIds": [
+        "4eddb00d-4cf1-4dce-9798-54ee182ab263",
+        "e2d456b9-f2cb-4a4f-bceb-052d5e5d1869",
+        "200b1be1-335f-46de-9582-a0c55ce41835",
+        "a362e5da-0876-48aa-84e7-b0ce0fe8a0b7",
+        "92c89814-4fb2-43de-b7b3-ff1482548388"
+      ],
+      "description": "Every run, up to 6 sourced listings without a picture get one that matches the title"
+    }
+  ],
+  "id": "iNw3j1OlxmSRqRir",
+  "tags": []
+}

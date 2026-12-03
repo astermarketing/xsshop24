@@ -1,0 +1,627 @@
+{
+  "name": "Xs - Market Every Ad (AI posts every listing)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "20 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "83a6cfcc-a0af-4643-8357-63c306ff6d22",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "3ff66a4e-43a0-4f45-92a7-fa54607d5550",
+      "name": "Get Live Listings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        448
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "92a9Kg5hIvWlTiqb",
+          "cachedResultName": "xs_ad_marketing"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "condition": "neq"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "04a77a67-06d3-4172-8a81-170508a302e9",
+      "name": "Get Marketing Log",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        448
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "62057af4-d589-444b-814a-5daad39e2687",
+      "name": "Find Our Social Accounts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        544,
+        448
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all().map(i => i.json || {});\nlet profiles = [];\nfor (const j of all) { if (Array.isArray(j.profiles)) profiles = profiles.concat(j.profiles); else if (j.username && j.social_accounts) profiles.push(j); }\nconst want = ['instagram', 'facebook', 'x', 'threads'];\nlet best = null, bestList = [], bestScore = -1;\nfor (const p of profiles) {\n  const sa = p.social_accounts || {};\n  const list = want.filter(k => sa[k] && typeof sa[k] === 'object' && !sa[k].reauth_required);\n  const score = list.length + (/^(xs|xscrowsure|xsshop|aster)/i.test(String(p.username || '')) ? 10 : 0);\n  if (list.length && score > bestScore) { best = p; bestList = list; bestScore = score; }\n}\nconst fb = best && best.social_accounts && best.social_accounts.facebook;\nreturn [{ json: { profile: best ? best.username : '', platforms: bestList, fb_page_id: best ? String(best.selected_page_id || (fb && fb.selected_page_id) || '') : '', error: profiles.length ? '' : String((all[0] || {}).message || (all[0] || {}).error || 'No Upload-Post profile found').slice(0, 200) } }];"
+      },
+      "id": "0e9d4631-8e80-49df-8def-0652fae75101",
+      "name": "Pick Our Profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.upload-post.com/api/uploadposts/users/facebook-page",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "profile_username",
+              "value": "={{ $json.profile || \"none\" }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a4d2f1ff-55db-48af-b72e-9b0478ec6d18",
+      "name": "Get Facebook Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        992,
+        448
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LFfI1xZwXLIe8InU",
+          "cachedResultName": "xs_region_needs"
+        },
+        "returnAll": true
+      },
+      "id": "48a0cdb0-2daf-4603-8096-ad0aaa79aeb0",
+      "name": "Get Country Needs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        640
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst NL = String.fromCharCode(10);\nconst now = Date.now();\nconst prof = $('Pick Our Profile').first().json || {};\nconst fbp = $('Get Facebook Page').first().json || {};\nconst pageId = prof.fb_page_id || fbp.selected_page_id || (Array.isArray(fbp.pages) && fbp.pages[0] ? String(fbp.pages[0].page_id || fbp.pages[0].id || '') : '');\nconst platforms = (prof.platforms || []).filter(p => p !== 'facebook' || pageId);\nif (!prof.profile || !platforms.length) return [{ json: { ready: false, why: prof.error || 'No linked social account on Upload-Post' } }];\nconst L = $('Get Live Listings').all().map(i => i.json || {});\nconst LOG = $('Get Marketing Log').all().map(i => i.json || {}).filter(r => r.listing_code);\nconst last = {}, fails = {};\nfor (const r of LOG) { const t = new Date(r.posted_at || r.createdAt || 0).getTime(); if (r.result === 'posted') { if (!last[r.listing_code] || t > last[r.listing_code]) last[r.listing_code] = t; } else { (fails[r.listing_code] = fails[r.listing_code] || []).push(t); } }\nfunction photo(r) { if (String(r.photo_data || '').length > 1000) return W + '/xscrowsure-img?code=' + encodeURIComponent(r.listing_code); const u = String(r.image_url || ''); return u.indexOf('https://') === 0 ? u : ''; }\nfunction kind(r) { if (r.listing_type === 'affiliate' || r.sold_by === 'partner') return ''; return r.sold_by === 'inhouse' ? 'shop' : 'seller'; }\nconst DAY = 86400000;\nconst C = [];\nfor (const r of L) {\n  const k = kind(r); if (!k || !photo(r) || !(Number(r.price) > 0) || !r.listing_code) continue;\n  const f = fails[r.listing_code] || [];\n  if (f.length >= 4 || f.some(t => now - t < DAY)) continue;\n  const lp = last[r.listing_code];\n  let g = -1;\n  if (!lp) g = k === 'seller' ? 0 : 1;\n  else if (k === 'seller' && now - lp > 14 * DAY) g = 2;\n  else if (k === 'shop' && now - lp > 30 * DAY) g = 3;\n  if (g < 0) continue;\n  C.push({ r, k, g, lp: lp || 0, ct: new Date(r.createdAt || 0).getTime() });\n}\nlet NEEDS = [];\ntry { NEEDS = $('Get Country Needs').all().map(i => i.json || {}).filter(n => n.title && n.words); } catch (e) { NEEDS = []; }\nconst WEIGHT = { NG: 3, US: 2, GB: 2, GH: 2, CA: 1 };\nfunction needOf(r) { const t = String(r.title || '').toLowerCase(); let best = null, sc = 0; for (const n of NEEDS) { const hit = String(n.words).split(',').some(w => { const ws = w.toLowerCase().split(' ').filter(x => x.length > 3); return ws.length && ws.every(x => t.indexOf(x) >= 0); }); if (hit && (WEIGHT[n.country] || 1) > sc) { sc = WEIGHT[n.country] || 1; best = n; } } return { sc, best }; }\nfor (const c of C) { const m = needOf(c.r); c.ns = m.sc; c.need = m.best; }\n// seller ads first; shop items that match what people need this month go before the rest\nC.sort((a, b) => (a.g - b.g) || (b.ns - a.ns) || (a.g < 2 ? b.ct - a.ct : a.lp - b.lp));\nif (!C.length) return [{ json: { ready: false, why: 'Every ad was marketed recently' } }];\nconst { r, k, need } = C[0];\nconst SYM = { NGN: '₦', USD: '$', GBP: '£', EUR: '€', CAD: 'C$', GHS: 'GH₵', KES: 'KSh ', ZAR: 'R', INR: '₹', AED: 'AED ', AUD: 'A$', SGD: 'S$', JPY: '¥', BRL: 'R$' };\nconst cur = String(r.currency || 'NGN').toUpperCase();\nconst price = (SYM[cur] || cur + ' ') + Number(r.price).toLocaleString('en-US', { maximumFractionDigits: Number(r.price) >= 100 ? 0 : 2 });\nconst cat = String(r.category || '').split(' / ')[0];\nconst TAGS = { 'Vehicles': '#cars #carsforsale #tokunbo #autos', 'Phones & Tablets': '#phones #smartphone #iphone #gadgets', 'Electronics': '#gadgets #electronics #tech', 'Fashion & Luxury': '#fashion #style #outfit #shopping', 'Property & Real Estate': '#realestate #property #househunting', 'Home & Living': '#homedecor #home #kitchen', 'Health & Beauty': '#beauty #skincare #selfcare', 'Sports & Fitness': '#fitness #gym #workout', 'Kids & Babies': '#kids #baby #momlife', 'Food & Agric': '#food #agric #farmfresh' };\nconst city = String(r.location || '').split(/[ ,]+/).filter(w => w.length > 2 && !/ships|worldwide|online/i.test(w)).slice(0, 2).map(w => '#' + w.replace(/[^A-Za-z0-9]/g, '')).join(' ');\nconst DIG = r.listing_type === 'digital' || r.source === 'studio';\nconst EMP = 'XS COMMUNITY EMPOWERMENT DRIVE: free shop, free AI marketing and a free AI Studio that turns your skill into an e-book or course (you keep 80%). We fix the pain, you become the business owner.';\nconst tags = ['#XsShop24', '#YoureInBusinessNow', '#XsEmpowerment', city, TAGS[cat] || '#deals #forsale #shopping'].filter(Boolean).join(' ');\nconst link = W + '/xscrowsure?p=listing&code=' + encodeURIComponent(r.listing_code);\nconst desc = String(r.description || '').replace(/\\s+/g, ' ').trim().slice(0, 220);\nconst cond = String(r.item_condition || '').trim();\nlet caption, short;\nif (k === 'seller') {\n  caption = 'FOR SALE: ' + r.title + NL + 'Price: ' + price + NL + 'Location: ' + (r.location || '') + (cond ? ' | ' + cond : '') + NL + NL + desc + NL + NL + 'Call or WhatsApp the seller directly on Xs. Link in bio, or open: ' + link + '&src=ig' + NL + NL + 'Posted free on Xs by Xscrowsure. Selling something? Post it free and our AI markets it for you. You are in business now.' + NL + NL + EMP + NL + NL + tags;\n  short = 'FOR SALE: ' + r.title + ', ' + price + ' in ' + String(r.location || '').slice(0, 40) + '. Call or WhatsApp the seller: ' + link + '&src=x #XsShop24';\n} else {\n  caption = (need ? String(need.title).toUpperCase() + ': ' + String(need.why || '') + NL + NL : '') + (DIG ? 'NEW DIGITAL DOWNLOAD: ' + r.title + NL + 'Only ' + price + ', instant download after paying.' : 'NEW IN THE XS SHOP: ' + r.title + NL + 'Only ' + price + ', delivered to you.') + NL + NL + desc + NL + NL + 'Order on Xs. Link in bio, or open: ' + link + '&src=ig' + NL + NL + (DIG ? 'Know a skill? Our free AI Studio turns it into your own e-book or course in minutes, and you keep 80% of every sale.' : 'Want your own store selling this? Open one free in 60 seconds. No rent, no stock. You are in business now.') + NL + NL + EMP + NL + NL + tags;\n  short = r.title + ': only ' + price + ', delivered. Order: ' + link + '&src=x #XsShop24 #YoureInBusinessNow';\n}\nreturn [{ json: { ready: true, profile: prof.profile, platforms, page_id: pageId, listing_code: r.listing_code, title: String(r.title || '').slice(0, 120), kind: k, photo: photo(r), link, caption: caption.slice(0, 2150), short: short.slice(0, 275), seller_email: String(r.seller_email || '').toLowerCase(), seller_name: String(r.seller_name || ''), first_time: !last[r.listing_code], price } }];"
+      },
+      "id": "5fc76c7a-964c-4b06-97ac-744a603a5a29",
+      "name": "Pick Next Ad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f27981a3-62a3-4a0a-bc0d-fd80e74447d4",
+      "name": "Ad Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $input.first().json;\nconst NL = String.fromCharCode(10);\nconst day = new Date().toISOString().slice(0, 10);\nreturn a.platforms.map(p => ({ json: {\n  platform: p,\n  user: a.profile,\n  title: p === 'x' ? a.short : p === 'threads' ? a.caption.slice(0, 480) : a.caption,\n  description: p === 'facebook' ? a.caption.replace('&src=ig', '&src=fb') : a.caption,\n  extra_name: p === 'facebook' ? 'facebook_page_id' : 'external_id',\n  extra_value: p === 'facebook' ? String(a.page_id) : a.listing_code,\n  photo: a.photo,\n  idem: a.listing_code + '-' + p + '-' + day\n} }));"
+      },
+      "id": "ff71241c-6477-4185-b145-bb6a4aeb3b79",
+      "name": "Build Post Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.upload-post.com/api/upload_photos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idem }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user",
+              "value": "={{ $json.user }}"
+            },
+            {
+              "name": "platform[]",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "name": "photos[]",
+              "value": "={{ $json.photo }}"
+            },
+            {
+              "name": "={{ $json.extra_name }}",
+              "value": "={{ $json.extra_value }}"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "d31787bc-c44c-4c91-abf1-aa48523c1aea",
+      "name": "Post the Ad",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        48
+      ],
+      "credentials": {
+        "httpTemplatedCustomAuth": {
+          "id": "EkSYH3LjS3a48929",
+          "name": "Upload-Post API Key (Aster M)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $('Pick Next Ad').first().json;\nconst sent = $('Build Post Items').all().map(i => i.json);\nconst res = $input.all().map(i => i.json || {});\nconst ok = [], bad = [];\nres.forEach((j, i) => { const p = (sent[i] || {}).platform || ('p' + i); const pr = j.results && j.results[p]; const good = j.success === true && !(pr && pr.success === false); if (good) ok.push(p); else bad.push(p + ': ' + String((pr && (pr.error || pr.message)) || j.message || j.error || 'no answer').slice(0, 160)); });\nconst posted = ok.length > 0;\nreturn [{ json: { listing_code: a.listing_code, title: a.title, kind: a.kind, posted_to: ok.join(', '), result: posted ? 'posted' : 'failed', detail: bad.join(' | ').slice(0, 900), seller_email: a.seller_email, posted_at: new Date().toISOString(), email_seller: posted && a.kind === 'seller' && a.first_time && /^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(a.seller_email) } }];"
+      },
+      "id": "b4255fa8-809b-4dee-903b-fee1501e7492",
+      "name": "Tally Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "92a9Kg5hIvWlTiqb",
+          "cachedResultName": "xs_ad_marketing"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $json.listing_code }}",
+            "title": "={{ $json.title }}",
+            "kind": "={{ $json.kind }}",
+            "posted_to": "={{ $json.posted_to }}",
+            "result": "={{ $json.result }}",
+            "detail": "={{ $json.detail }}",
+            "seller_email": "={{ $json.seller_email }}",
+            "posted_at": "={{ $json.posted_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "89dd6691-90a1-4973-afe1-5a577380d024",
+      "name": "Log the Post",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Tally Results\").first().json.email_seller }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cf8b4aae-21c5-4242-ba31-aa9d0997b51e",
+      "name": "Tell the Seller?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Pick Next Ad\").first().json.seller_email }}",
+        "subject": "=Xs AI just posted your ad: {{ $(\"Pick Next Ad\").first().json.title }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><h2 style=\"color:#f97316\">You are in business now.</h2><p>Hi {{ $(\"Pick Next Ad\").first().json.seller_name || \"there\" }},</p><p>Xs AI just posted your ad <b>{{ $(\"Pick Next Ad\").first().json.title }}</b> ({{ $(\"Pick Next Ad\").first().json.price }}) on our social media: <b>{{ $(\"Tally Results\").first().json.posted_to }}</b>. Buyers who see it can call or WhatsApp you directly.</p><p><a style=\"background:#f97316;color:#fff;padding:12px 18px;border-radius:22px;text-decoration:none\" href=\"{{ $(\"Pick Next Ad\").first().json.link }}\">See your ad</a></p><p><b>Sell even faster:</b></p><ul><li>Share your ad on WhatsApp status and in 3 groups today.</li><li>Reply to buyers within 10 minutes.</li><li>Link your own socials and get <b>$200 free AI marketing</b>: <a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure?p=credit\">claim it</a>.</li><li>Open your <b>free store</b> in 60 seconds: <a href=\"https://astersystem.app.n8n.cloud/webhook/xs-store\">open my store</a>.</li></ul><p style=\"color:#6b7280;font-size:12px\">Sold already? Reply to this email and we take the ad down.</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "7697a65f-51e6-49a4-9a7d-a0c0cb70eba9",
+      "name": "Email the Seller",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        48
+      ],
+      "webhookId": "0ee7c658-6a50-4ca5-81b8-8b75c8e8687c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Get Live Listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Listings": {
+      "main": [
+        [
+          {
+            "node": "Get Marketing Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Marketing Log": {
+      "main": [
+        [
+          {
+            "node": "Find Our Social Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Our Social Accounts": {
+      "main": [
+        [
+          {
+            "node": "Pick Our Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Our Profile": {
+      "main": [
+        [
+          {
+            "node": "Get Facebook Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Facebook Page": {
+      "main": [
+        [
+          {
+            "node": "Get Country Needs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Country Needs": {
+      "main": [
+        [
+          {
+            "node": "Pick Next Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Next Ad": {
+      "main": [
+        [
+          {
+            "node": "Ad Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ad Ready?": {
+      "main": [
+        [
+          {
+            "node": "Build Post Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Post Items": {
+      "main": [
+        [
+          {
+            "node": "Post the Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post the Ad": {
+      "main": [
+        [
+          {
+            "node": "Tally Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tally Results": {
+      "main": [
+        [
+          {
+            "node": "Log the Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the Post": {
+      "main": [
+        [
+          {
+            "node": "Tell the Seller?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell the Seller?": {
+      "main": [
+        [
+          {
+            "node": "Email the Seller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Africa/Lagos",
+    "availableInMCP": true
+  },
+  "versionId": "95581f51-8e03-44a1-9692-0d9e31235670",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "523a47e1-ab21-4a1c-9775-a73c2296d36c",
+      "name": "Choose the next ad",
+      "nodeIds": [
+        "3ff66a4e-43a0-4f45-92a7-fa54607d5550",
+        "04a77a67-06d3-4172-8a81-170508a302e9",
+        "62057af4-d589-444b-814a-5daad39e2687",
+        "0e9d4631-8e80-49df-8def-0652fae75101",
+        "a4d2f1ff-55db-48af-b72e-9b0478ec6d18",
+        "48a0cdb0-2daf-4603-8096-ad0aaa79aeb0",
+        "5fc76c7a-964c-4b06-97ac-744a603a5a29",
+        "f27981a3-62a3-4a0a-bc0d-fd80e74447d4"
+      ],
+      "description": "Hourly: finds our linked socials, then picks the next seller ad or shop item not yet promoted, newest first"
+    },
+    {
+      "id": "494eacb3-e261-4802-a652-4e4a71c10dd5",
+      "name": "Post and tell seller",
+      "nodeIds": [
+        "ff71241c-6477-4185-b145-bb6a4aeb3b79",
+        "d31787bc-c44c-4c91-abf1-aa48523c1aea",
+        "b4255fa8-809b-4dee-903b-fee1501e7492",
+        "89dd6691-90a1-4973-afe1-5a577380d024",
+        "cf8b4aae-21c5-4242-ba31-aa9d0997b51e",
+        "7697a65f-51e6-49a4-9a7d-a0c0cb70eba9"
+      ],
+      "description": "Posts the photo and caption to each linked network, logs the result, and emails the seller the first time"
+    }
+  ],
+  "id": "2StQkHtc8p3KWkFz",
+  "tags": []
+}

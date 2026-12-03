@@ -1,0 +1,1163 @@
+{
+  "name": "Xs - Local Deals (Your Country, Under $5, Good Used)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "17,37,57 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "09147530-1d15-447a-bdcd-095f79b9315f",
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LFfI1xZwXLIe8InU",
+          "cachedResultName": "xs_region_needs"
+        },
+        "returnAll": true
+      },
+      "id": "2458eca3-eb78-42a2-b321-a90606ca2d5b",
+      "name": "Get Region Needs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        224
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\n// code: [name, brave country, currency, budget stores, used stores, other stores]\nconst C = {\n  US: ['United States', 'US', 'USD', ['dollartree.com', 'walmart.com', 'target.com', 'dollargeneral.com', 'fivebelow.com'], ['backmarket.com', 'swappa.com', 'bestbuy.com'], ['amazon.com', 'bestbuy.com', 'kohls.com'], ['walmart.com', 'target.com', 'oldnavy.gap.com', 'kohls.com']],\n  GB: ['United Kingdom', 'GB', 'GBP', ['poundland.co.uk', 'bmstores.co.uk', 'tesco.com', 'argos.co.uk', 'theworks.co.uk'], ['cex.co.uk', 'backmarket.co.uk', 'musicmagpie.co.uk'], ['amazon.co.uk', 'currys.co.uk', 'primark.com'], ['primark.com', 'tesco.com', 'next.co.uk', 'matalan.co.uk']],\n  CA: ['Canada', 'CA', 'CAD', ['dollarama.com', 'walmart.ca', 'canadiantire.ca', 'giantiger.com'], ['backmarket.ca', 'bestbuy.ca'], ['amazon.ca', 'bestbuy.ca'], ['walmart.ca', 'joefresh.com', 'oldnavy.ca']],\n  NG: ['Nigeria', 'ALL', 'NGN', ['jumia.com.ng', 'konga.com', 'jiji.ng'], ['jiji.ng', 'slot.ng'], ['jumia.com.ng', 'kara.com.ng'], ['jumia.com.ng', 'konga.com']],\n  GH: ['Ghana', 'ALL', 'GHS', ['jumia.com.gh', 'jiji.com.gh', 'melcom.com'], ['jiji.com.gh', 'tonaton.com'], ['franko.com.gh', 'jumia.com.gh'], ['jumia.com.gh', 'melcom.com']],\n  DE: ['Germany', 'DE', 'EUR', ['action.com', 'kaufland.de', 'tedi.com', 'lidl.de'], ['rebuy.de', 'backmarket.de'], ['amazon.de', 'otto.de'], ['kik.de', 'c-and-a.com', 'takko.com']],\n  AE: ['UAE', 'ALL', 'AED', ['noon.com', 'amazon.ae', 'carrefouruae.com'], ['dubizzle.com', 'noon.com'], ['sharafdg.com', 'amazon.ae'], ['noon.com', 'namshi.com']],\n  IN: ['India', 'IN', 'INR', ['meesho.com', 'flipkart.com', 'amazon.in', 'snapdeal.com'], ['cashify.in', 'olx.in'], ['amazon.in', 'flipkart.com'], ['meesho.com', 'myntra.com', 'ajio.com']],\n  KE: ['Kenya', 'ALL', 'KES', ['jumia.co.ke', 'kilimall.co.ke', 'naivas.online'], ['jiji.co.ke'], ['jumia.co.ke', 'carrefour.ke'], ['jumia.co.ke', 'kilimall.co.ke']],\n  ZA: ['South Africa', 'ZA', 'ZAR', ['takealot.com', 'pepstores.com', 'makro.co.za', 'mrp.com'], ['gumtree.co.za', 'takealot.com'], ['game.co.za', 'takealot.com'], ['pepstores.com', 'mrp.com', 'ackermans.co.za']],\n  AU: ['Australia', 'AU', 'AUD', ['kmart.com.au', 'bigw.com.au', 'target.com.au'], ['amazon.com.au', 'bigw.com.au'], ['amazon.com.au', 'kmart.com.au'], ['kmart.com.au', 'bigw.com.au', 'cottonon.com']],\n  JP: ['Japan', 'JP', 'JPY', ['daisonet.com', 'amazon.co.jp', 'item.rakuten.co.jp'], ['iosys.co.jp', 'janpara.co.jp'], ['amazon.co.jp', 'yodobashi.com'], ['uniqlo.com', 'gu-global.com', 'shoplist.com']],\n  BR: ['Brazil', 'BR', 'BRL', ['shopee.com.br', 'americanas.com.br', 'magazineluiza.com.br', 'mercadolivre.com.br'], ['trocafone.com', 'enjoei.com.br'], ['amazon.com.br', 'magazineluiza.com.br'], ['renner.com.br', 'riachuelo.com.br', 'cea.com.br']]\n};\nconst ORDER = ['US', 'GB', 'NG', 'US', 'CA', 'GB', 'DE', 'US', 'GH', 'AE', 'NG', 'IN', 'US', 'KE', 'ZA', 'AU', 'JP', 'BR'];\n// [shelf, price cap in USD, which store list]\nconst SHELVES = [['Cheap fashion', 20, 6], ['Tools and DIY', 40, 5], ['Under $5', 5, 3], ['Health and first aid', 40, 5], ['Style picks', 80, 6], ['Kids and baby', 25, 3], ['Cheap fashion', 20, 6], ['Phones and tablets', 200, 5], ['Car and gadgets', 60, 5], ['Under $10', 10, 3], ['Tools and DIY', 40, 3], ['Cheap fashion', 20, 6], ['Health and first aid', 40, 3], ['Good used', 250, 4], ['Style picks', 80, 6], ['Kids and baby', 25, 5], ['Local best sellers', 60, 5]];\nconst TOOLS = ['cordless drill', 'screwdriver set', 'hammer', 'tape measure', 'adjustable wrench', 'pliers set', 'socket set', 'spirit level', 'paint roller kit', 'extension cord', 'work gloves', 'safety goggles', 'tool box', 'utility knife', 'cable ties', 'duct tape', 'ladder step stool', 'angle grinder', 'multimeter', 'padlock', 'pressure washer', 'wheelbarrow', 'generator', 'solar panel kit', 'welding machine'];\nconst MEDICAL = ['first aid kit', 'digital thermometer', 'blood pressure monitor', 'pulse oximeter', 'glucose meter test strips', 'bandages', 'hand sanitizer', 'face masks', 'pill organizer', 'hot water bottle', 'knee support brace', 'heating pad', 'nebulizer', 'walking cane', 'disposable gloves', 'mosquito net', 'insect repellent', 'reading glasses', 'hearing amplifier', 'wheelchair'];\nconst KIDS = ['baby diapers', 'baby wipes', 'feeding bottle', 'baby onesie set', 'kids school bag', 'kids water bottle', 'crayons', 'building blocks', 'toy car', 'doll', 'kids puzzle', 'baby carrier', 'teething toy', 'kids sandals', 'lunch box', 'colouring book', 'baby blanket', 'sippy cup', 'kids raincoat', 'stroller'];\nconst PHONES = ['budget smartphone', 'android phone 64GB', 'tecno phone', 'infinix phone', 'samsung galaxy a', 'redmi phone', 'kids tablet', 'android tablet', 'feature phone', 'ipad', 'phone case', 'tempered glass screen protector', 'fast charger', 'power bank 20000mAh', 'phone holder', 'memory card 128GB'];\nconst FASHION = ['women bangles set', 'knotless braids hair', 'women wig', 'women earrings set', 'waist beads', 'women handbag', 'ladies heels', 'women crossbody bag', 'women summer dress', 'women two piece set', 'satin bonnet', 'press on nails', 'false eyelashes', 'women necklace', 'ankle bracelet', 'women sandals', 'women perfume', 'hair bundles', 'women jumpsuit', 'women sunglasses', 'men wrist watch', 'men leather wallet', 'men polo shirt', 'men sneakers', 'men belt', 'men cologne', 'men chain necklace', 'men slides', 'men cargo shorts', 'durag', 'men graphic t-shirt', 'men cap', 'girls dress', 'boys sneakers']\nconst CHEAP = ['kitchen sponges', 'phone charging cable', 'reading glasses', 'hair ties', 'storage bins', 'phone case', 'dish soap', 'notebooks', 'water bottle', 'socks', 'lip balm', 'light bulbs', 'AA batteries', 'wired earbuds', 'coffee mug', 'toothbrush', 'hand towels', 'gel pens', 'screen protector', 'dog toy', 'car air freshener', 'gift bags', 'scented candle', 'snack pack', 'kitchen utensils', 'food containers', 'hangers', 'nail polish', 'sunglasses', 'face masks sheet'];\nconst USED = ['iPhone 12 refurbished', 'Samsung Galaxy S21 refurbished', 'iPhone 11 used', 'laptop refurbished', 'iPad refurbished', 'PS4 console used', 'Apple Watch refurbished', 'AirPods refurbished', 'Nintendo Switch used', 'MacBook Air refurbished'];\nconst CARGAD = ['car phone holder', 'car seat covers', 'car floor mats', 'wiper blades', 'car charger', 'dash cam', 'tyre inflator', 'jump starter', 'car vacuum cleaner', 'LED headlight bulbs', 'OBD2 scanner', 'steering wheel cover', 'power bank', 'smart watch', 'wireless earbuds', 'bluetooth speaker', 'ring light', 'phone tripod', 'mini projector', 'gaming headset'];\nconst MID = ['bluetooth speaker', 'air fryer', 'desk lamp', 'backpack', 'sneakers', 'bedsheet set', 'electric kettle', 'smart watch', 'wireless earbuds', 'blender'];\nlet req = {};\ntry { req = $('Fill a Country Now').first().json; } catch (e) { req = {}; }\nconst qq = req.query || {};\nconst ok = String(qq.k || '') === 'xsfill-7Q2m9vK4pZ';\nconst forced = ok ? String(qq.country || '').toUpperCase() : '';\nconst i = ok ? Math.floor(Date.now() / 1000) % 9973 : Number(s.n || 0); if (!ok) s.n = i + 1;\nconst code = C[forced] ? forced : ORDER[i % ORDER.length];\nconst c = C[code];\nlet sh = SHELVES[Math.floor(i / ORDER.length) % SHELVES.length];\nif (ok && qq.shelf) sh = SHELVES.find(x => x[0].toLowerCase().indexOf(String(qq.shelf).toLowerCase()) === 0) || sh;\nlet NEEDS = [];\ntry { NEEDS = $('Get Region Needs').all().map(x => x.json || {}).filter(r => r.country && r.words); } catch (e) { NEEDS = []; }\nconst mine = NEEDS.filter(r => r.country === code).sort((a, b) => Number(a.slot) - Number(b.slot));\nlet need = null;\nif (mine.length && ((ok && String(qq.shelf || '').toLowerCase() === 'need') || (!(ok && qq.shelf) && i % 3 !== 2))) need = mine[(ok ? Math.floor(Math.random() * 97) : Math.floor(i / 3)) % mine.length];\nif (need) sh = [String(need.title), Number(need.max_usd) || 30, 3];\nconst stores = need ? [].concat(c[3], c[5], c[6] || []).filter((d, k, a) => a.indexOf(d) === k) : c[sh[2]];\nconst words = need ? String(need.words).split(',').map(w => w.trim()).filter(Boolean) : sh[0] === 'Good used' ? USED : sh[0] === 'Local best sellers' ? MID : sh[0] === 'Car and gadgets' ? CARGAD : sh[0] === 'Tools and DIY' ? TOOLS : sh[0] === 'Health and first aid' ? MEDICAL : sh[0] === 'Kids and baby' ? KIDS : sh[0] === 'Phones and tablets' ? PHONES : (sh[0] === 'Cheap fashion' || sh[0] === 'Style picks') ? FASHION : CHEAP;\nconst all = [].concat(c[3], c[4], c[5], c[6] || []).filter((d, k, a) => a.indexOf(d) === k);\nconst out = [];\nfor (let k = 0; k < 4; k++) {\n  const store = stores[(i + k) % stores.length];\n  const w = words[(i * 3 + k * 7) % words.length];\n  out.push({ json: { country: code, country_name: c[0], brave_country: c[1], currency: c[2], stores: all, shelf: sh[0], max_usd: sh[1], need: need ? String(need.title) : '', need_why: need ? String(need.why || '') : '', word: w, store: store, query: w + ' price site:' + store } });\n}\nreturn out;\n"
+      },
+      "id": "800b6c5a-7680-486b-9107-7f411c5d95af",
+      "name": "Pick Country and Shelf",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.query }}",
+        "count": 20,
+        "additionalParameters": {
+          "country": "={{ $json.brave_country }}",
+          "extra_snippets": true
+        }
+      },
+      "id": "b9ea5dfe-17bb-4ea6-b703-495ff0720624",
+      "name": "Search Local Stores",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        128
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source",
+              "keyValue": "local"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "6260f5f8-50d4-4c3e-8a97-25ce3c6f6a25",
+      "name": "Get Local Deals We Have",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "dEB5MjQirdE9oWZc",
+          "cachedResultName": "xs_affiliate_keys"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "active"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "619de764-83e2-4cf5-9fc3-8cf43a30bfc5",
+      "name": "Get Our Store Keys",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        128
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://open.er-api.com/v6/latest/USD",
+        "options": {
+          "timeout": 8000
+        }
+      },
+      "id": "f204555e-50f5-4ccd-800b-3879c403aa7c",
+      "name": "Get FX Rates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1392,
+        -64
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Real products with real prices and photos, straight from the store data in the search results.\nconst picks = $('Pick Country and Shelf').all().map(i => i.json);\nconst P = Object.assign({}, picks[0] || {});\nlet FX = {};\ntry { FX = ($('Get FX Rates').first().json || {}).rates || {}; } catch (e) { FX = {}; }\nfunction usd(v, c) { const cur = String(c || P.currency).toUpperCase(); if (cur === 'USD') return v; return FX[cur] ? v / FX[cur] : 0; }\nfunction hostOf(u) { const m = String(u).match(/^https?:\\/\\/([^\\/?#]+)/i); return m ? m[1].toLowerCase().replace(/^www\\./, '') : ''; }\nfunction storeOk(h) { return (P.stores || []).some(d => h === d || h.endsWith('.' + d)); }\nfunction clean(t) { return String(t || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#x27;|&#39;/g, \"'\").replace(/\\s+/g, ' ').trim(); }\nconst have = {};\n$('Get Local Deals We Have').all().forEach(i => { const u = String(i.json.supplier_link || ''); if (u) have[u.split('?')[0]] = 1; });\nconst seen = {};\nconst cands = [];\nfunction add(name, price, cur, url, img, rating, reviews) {\n  url = String(url || ''); const h = hostOf(url);\n  if (!h || !storeOk(h)) return;\n  if (/\\/slp\\/|\\/s\\?|\\/s\\/|\\/search|\\/sch\\/|\\/c\\/|\\/b\\/|\\/browse|\\/category|[?&]k=|[?&]q=/i.test(url)) return; // single product pages only\n  if (/for parts|not working|does not power|doesn.t power|broken|cracked|spares|repair only|untested|as is|\\block(ed)?\\b|icloud|bad esn|\\blot\\b|bundle of/i.test(String(name))) return;\n  const key = url.split('?')[0];\n  if (have[key] || seen[key]) return;\n  const p = Number(String(price).replace(/[^0-9.]/g, '')) || 0;\n  if (p <= 0) return;\n  const u = usd(p, cur);\n  if (!(u > 0) || u > Number(P.max_usd || 60)) return;\n  if (P.shelf === 'Good used' && u < 15) return; // too cheap for a working used device = auction bid or junk\n  if (!/^https?:/.test(String(img || ''))) return;\n  seen[key] = 1;\n  cands.push({ i: cands.length, name: clean(name).slice(0, 110), price: Math.round(p * 100) / 100, currency: String(cur || P.currency).toUpperCase(), price_usd: Math.round(u * 100) / 100, url: url, image: img, store: h, rating: rating || '', reviews: reviews || 0 });\n}\nfor (const it of $('Search Local Stores').all()) {\n  const rs = (it.json.web && it.json.web.results) || [];\n  for (const r of rs) {\n    for (const pc of (r.product_cluster || [])) {\n      const off = (pc.offers || [])[0] || {};\n      add(pc.name, off.price || pc.price, off.priceCurrency, off.url || r.url, (pc.thumbnail && (pc.thumbnail.original || pc.thumbnail.src)), pc.rating && pc.rating.ratingValue, pc.rating && pc.rating.reviewCount);\n    }\n    if (r.product) {\n      const pr = r.product; const off = (pr.offers || [])[0] || {};\n      add(pr.name || r.title, off.price || pr.price, off.priceCurrency, r.url, (pr.thumbnail && (pr.thumbnail.original || pr.thumbnail.src)) || (r.thumbnail && r.thumbnail.original));\n    }\n  }\n}\n// cheapest and best-rated first, max 12\ncands.sort((a, b) => (a.price_usd - b.price_usd) || (Number(b.reviews) - Number(a.reviews)));\nconst top = cands.slice(0, 12).map((c, k) => Object.assign(c, { i: k }));\nif (!top.length) return [];\nreturn [{ json: Object.assign(P, { cands: top, cands_text: JSON.stringify(top.map(c => ({ i: c.i, name: c.name, price: c.price + ' ' + c.currency, store: c.store }))) }) }];\n"
+      },
+      "id": "5edd863d-c0ad-48b7-ae29-89cfe3baf3a0",
+      "name": "Pack the Evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        128
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5-5",
+          "cachedResultName": "claude-sonnet-5-5"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=COUNTRY: {{ $json.country_name }}\nSHOPPER NEED: {{ $json.need ? $json.need + ' - ' + ($json.need_why || '') : 'none' }}\nPRODUCTS:\n{{ $json.cands_text }}"
+            }
+          ]
+        },
+        "options": {
+          "system": "You write short shop copy for Xs by Xscrowsure. You get real products from local stores, with real prices.\nFor each product: write a clear shopper title (max 80 characters, keep the brand and size), a 1-2 sentence plain description of what it is and who it suits (no hype, no health claims, no price), pick a category from: Electronics, Phones & Tablets, Home & Living, Health & Beauty, Medical Equipment & Supplies, Repair & Construction, Commercial Equipment & Tools, Kids & Babies, Sports & Fitness, Pet, Fashion & Luxury, Vehicles, Food & Agric. Use Phones & Tablets for phones, tablets and phone accessories; Medical Equipment & Supplies for first aid, monitors, thermometers, mobility and care items; Repair & Construction for hand tools, paint, building and DIY items; Commercial Equipment & Tools for power tools, generators, welding, pressure washers and business machines.\nAlso pick sub, the shelf inside the category. Fashion & Luxury: Clothing, Shoes, Bags, Jewellery & Bangles, Watches, Hair & Braids, Perfumes, Accessories. Vehicles: Vehicle Parts & Accessories. Electronics: Smart Home & Gadgets, TV & Audio, Laptops & Computers, Solar & Power, Cameras & Drones, Video Games & Consoles. Health & Beauty: Skin Care, Hair & Wigs, Makeup & Nails, Personal Care Tools, Fragrances. Home & Living: Kitchen & Dining, Storage & Organisation, Decor & Lighting, Home Appliances, Furniture, Garden & Outdoor. Sports & Fitness: Gym & Fitness, Sportswear, Team Sports, Outdoor & Camping. Kids & Babies: Toys & Games, Kids Clothing & Shoes, Baby Gear, Feeding & Nursing, Diapers & Bath.\nAlso set who: Women, Men or Unisex (for Kids & Babies: Girls, Boys or Unisex).\nIf a SHOPPER NEED is given, set fits true only when the product clearly serves that need (right season, right person, right use); otherwise fits false. Party or seasonal items from another season never fit.\nSet skip true for anything that is a weapon, drug, medicine, supplement, tobacco, alcohol, adult item, or not a real product.\nReply with ONLY JSON: {\"items\":[{\"i\":0,\"title\":\"\",\"description\":\"\",\"category\":\"\",\"sub\":\"\",\"who\":\"\",\"fits\":true,\"skip\":false}]}",
+          "maxTokens": 5000
+        }
+      },
+      "id": "0e39a8b8-7346-473d-bb69-7fef7bd3e114",
+      "name": "Pick Real Local Deals",
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        128
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const P = $('Pack the Evidence').first().json;\nconst ai = $input.first().json;\nlet text = Array.isArray(ai.content) ? ai.content.filter(b => b.type === 'text').map(b => b.text).join('') : String(ai.content || '');\ntext = text.replace(/^[^{]*/, '').replace(/[^}]*$/, '');\nlet info = {};\ntry { (JSON.parse(text).items || []).forEach(x => { info[Number(x.i)] = x; }); } catch (e) { info = {}; }\nconst keys = [];\ntry { $('Get Our Store Keys').all().forEach(k => { if (k.json && k.json.status === 'active' && k.json.domain_match) keys.push(k.json); }); } catch (e) {}\nfunction hostOf(u) { const m = String(u).match(/^https?:\\/\\/([^\\/?#]+)/i); return m ? m[1].toLowerCase().replace(/^www\\./, '') : ''; }\nfunction withKey(u) {\n  const h = hostOf(u);\n  const key = keys.find(k => h.indexOf(String(k.domain_match).toLowerCase().replace(/^www\\./, '')) >= 0);\n  if (!key) return u;\n  if (key.method === 'template' && String(key.link_template).indexOf('{url}') >= 0) return String(key.link_template).split('{url}').join(encodeURIComponent(u));\n  if (key.param_name && key.param_value) { const nm = String(key.param_name).replace(/[^A-Za-z0-9_.-]/g, ''); const parts = u.split('#'); let base = parts[0].replace(new RegExp('([?&])' + nm + '=[^&]*&?'), '$1').replace(/[?&]$/, ''); return base + (base.indexOf('?') >= 0 ? '&' : '?') + nm + '=' + encodeURIComponent(key.param_value) + (parts[1] ? '#' + parts[1] : ''); }\n  return u;\n}\nconst STORE = { 'dollartree.com': 'Dollar Tree', 'walmart.com': 'Walmart', 'target.com': 'Target', 'dollargeneral.com': 'Dollar General', 'fivebelow.com': 'Five Below', 'amazon.com': 'Amazon', 'ebay.com': 'eBay', 'bestbuy.com': 'Best Buy', 'backmarket.com': 'Back Market', 'swappa.com': 'Swappa', 'poundland.co.uk': 'Poundland', 'argos.co.uk': 'Argos', 'tesco.com': 'Tesco', 'bmstores.co.uk': 'B&M', 'amazon.co.uk': 'Amazon UK', 'ebay.co.uk': 'eBay UK', 'cex.co.uk': 'CeX', 'dollarama.com': 'Dollarama', 'walmart.ca': 'Walmart Canada', 'canadiantire.ca': 'Canadian Tire', 'jumia.com.ng': 'Jumia Nigeria', 'konga.com': 'Konga', 'jiji.ng': 'Jiji', 'takealot.com': 'Takealot', 'kmart.com.au': 'Kmart', 'noon.com': 'noon', 'flipkart.com': 'Flipkart', 'meesho.com': 'Meesho' };\nconst CATS = ['Electronics', 'Phones & Tablets', 'Medical Equipment & Supplies', 'Repair & Construction', 'Commercial Equipment & Tools', 'Home & Living', 'Health & Beauty', 'Kids & Babies', 'Sports & Fitness', 'Pet', 'Fashion & Luxury', 'Vehicles', 'Food & Agric'];\nconst BAD = /weapon|gun|knife|ammo|vape|tobacco|cigar|alcohol|beer|wine|vodka|adult|sex|medicine|supplement|pill/i;\nconst today = new Date().toISOString().slice(0, 10);\nconst out = [];\nfor (const c of (P.cands || [])) {\n  const x = info[c.i] || {};\n  if (x.skip === true || BAD.test(c.name)) continue;\n  const store = STORE[c.store] || c.store;\n  let cat = CATS.indexOf(x.category) >= 0 ? x.category : 'Home & Living';\n  if (/iphone|galaxy s|galaxy a|pixel \\d|smartphone|ipad|tablet/i.test(c.name)) cat = 'Phones & Tablets';\n  const used = P.shelf === 'Good used' || /refurb|renewed|pre-?owned|used/i.test(c.name);\n  const cond = /refurb|renewed/i.test(c.name) ? 'Refurbished' : used ? 'Used - good' : 'Brand New';\n  const desc = String(x.description || '').trim().slice(0, 400) || ('A low-price ' + c.name.toLowerCase() + ' from ' + store + '.');\n  out.push({ json: {\n    listing_code: 'XS-L' + Date.now().toString(36).toUpperCase() + out.length,\n    listing_type: 'affiliate', brand: cat === 'Fashion & Luxury' ? 'xscrowsure,g2_luxury' : 'xscrowsure', title: String(x.title || c.name).slice(0, 90),\n    category: cat + ' / ' + (String(x.sub || '').trim().slice(0, 40) || (P.shelf === 'Good used' ? 'Used deals' : 'Budget deals')) + (/^(Women|Men|Unisex|Girls|Boys)$/.test(String(x.who || '')) ? ' / ' + x.who : ''),\n    description: desc + (c.rating ? ' Rated ' + c.rating + '/5 by ' + c.reviews + ' shoppers.' : '') + '\\n\\nSold and delivered by ' + store + ' in ' + P.country_name + '. Price seen on ' + today + '; the store\\'s live price and return rules apply.',\n    price: c.price, currency: c.currency, price_unit: 'each',\n    location: P.country_name + ' - ' + store, seller_name: store, seller_email: 'astermarketingmedia@gmail.com',\n    image_url: c.image, status: 'live', approve_token: Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2),\n    sold_by: 'partner', source: 'local', verify_status: 'partner', supplier_link: withKey(c.url),\n    item_condition: cond, country: P.country, price_usd: c.price_usd, need: (P.need && x.fits !== false) ? P.need : ''\n  } });\n}\nreturn out.slice(0, 10);\n"
+      },
+      "id": "a78cfc48-11e7-477e-9fcf-70b6c3b47bf2",
+      "name": "Check and Prepare Deals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $json.listing_code }}",
+            "listing_type": "={{ $json.listing_type }}",
+            "brand": "={{ $json.brand }}",
+            "title": "={{ $json.title }}",
+            "category": "={{ $json.category }}",
+            "description": "={{ $json.description }}",
+            "price": "={{ $json.price }}",
+            "currency": "={{ $json.currency }}",
+            "price_unit": "={{ $json.price_unit }}",
+            "location": "={{ $json.location }}",
+            "seller_name": "={{ $json.seller_name }}",
+            "seller_email": "={{ $json.seller_email }}",
+            "image_url": "={{ $json.image_url }}",
+            "status": "={{ $json.status }}",
+            "approve_token": "={{ $json.approve_token }}",
+            "sold_by": "={{ $json.sold_by }}",
+            "source": "={{ $json.source }}",
+            "verify_status": "={{ $json.verify_status }}",
+            "supplier_link": "={{ $json.supplier_link }}",
+            "item_condition": "={{ $json.item_condition }}",
+            "country": "={{ $json.country }}",
+            "price_usd": "={{ $json.price_usd }}",
+            "need": "={{ $json.need }}",
+            "enquiry_count": 0,
+            "cost_usd": 0
+          },
+          "schema": [
+            {
+              "id": "need",
+              "displayName": "need",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_code",
+              "displayName": "listing_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_type",
+              "displayName": "listing_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_unit",
+              "displayName": "price_unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approve_token",
+              "displayName": "approve_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sold_by",
+              "displayName": "sold_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verify_status",
+              "displayName": "verify_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_link",
+              "displayName": "supplier_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item_condition",
+              "displayName": "item_condition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_usd",
+              "displayName": "price_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enquiry_count",
+              "displayName": "enquiry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26c02731-fe9d-439f-865a-10724f9197c4",
+      "name": "Add to Live Market",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2048,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-local-fill",
+        "options": {}
+      },
+      "id": "abdde0df-b83c-4a1b-a739-ddb809463278",
+      "name": "Fill a Country Now",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        416
+      ],
+      "webhookId": "c8ebd221-3518-40dd-bce4-117b68e18d39"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 3,9,15,21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "77dffe6c-526c-4255-bab2-6c188cd2a079",
+      "name": "Research a Country",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst N = { US: ['United States', 'US', 'north'], GB: ['United Kingdom', 'GB', 'north'], CA: ['Canada', 'CA', 'north'], NG: ['Nigeria', 'ALL', 'wafrica'], GH: ['Ghana', 'ALL', 'wafrica'], DE: ['Germany', 'DE', 'north'], AE: ['United Arab Emirates', 'ALL', 'desert'], IN: ['India', 'IN', 'india'], KE: ['Kenya', 'ALL', 'eafrica'], ZA: ['South Africa', 'ZA', 'south'], AU: ['Australia', 'AU', 'south'], JP: ['Japan', 'JP', 'north'], BR: ['Brazil', 'BR', 'south'] };\nconst keys = Object.keys(N);\nlet req = {};\ntry { req = $('Research Now').first().json; } catch (e) { req = {}; }\nconst qq = req.query || {};\nconst ok = String(qq.k || '') === 'xsfill-7Q2m9vK4pZ';\nconst want = String(qq.country || '').toUpperCase();\nlet list;\nif (ok && want === 'ALL') list = keys;\nelse if (ok && N[want]) list = [want];\nelse { const i = Number(s.rn || 0); s.rn = i + 1; list = [keys[i % keys.length]]; }\nconst now = new Date();\nconst month = now.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });\nconst mi = now.getUTCMonth();\nconst inM = a => a.indexOf(mi) >= 0;\nfunction season(z) {\n  if (z === 'north') return inM([10, 11, 0, 1]) ? 'Winter and cold weather; Black Friday, Christmas and New Year gift shopping; heating bills are high' : inM([5, 6, 7]) ? 'Summer holidays and heat' : inM([8]) ? 'Back to school' : 'Spring or autumn';\n  if (z === 'south') return inM([10, 11, 0, 1]) ? 'Summer heat; Christmas and summer holidays; back to school in January or February' : inM([5, 6, 7]) ? 'Winter' : 'Mild season';\n  if (z === 'wafrica') return inM([10, 11, 0, 1]) ? 'Harmattan dry dusty season (dry skin, cracked lips, dust, cold mornings); Christmas, weddings and travel home (detty December); January school fees; frequent power cuts and high food and fuel prices' : inM([3, 4, 5, 6, 7, 8]) ? 'Rainy season and flooding; power cuts; high food prices' : 'Hot season; power cuts; high prices';\n  if (z === 'eafrica') return inM([9, 10, 11]) ? 'Short rains; Christmas; January school fees; high cost of living' : inM([2, 3, 4]) ? 'Long rains' : 'Dry season';\n  if (z === 'desert') return inM([10, 11, 0, 1, 2]) ? 'Cool pleasant season, outdoor events, UAE National Day on 2 December, Christmas and New Year for expats, Dubai Shopping Festival' : 'Extreme summer heat';\n  if (z === 'india') return inM([9, 10]) ? 'Festive season (Diwali), wedding season, winter starting in the north' : inM([5, 6, 7, 8]) ? 'Monsoon rains' : inM([11, 0, 1]) ? 'Winter in the north, wedding season' : 'Hot summer';\n  return '';\n}\nreturn list.map(k => ({ json: { country: k, name: N[k][0], brave_country: N[k][1], month, season: season(N[k][2]), query: N[k][0] + ' what people are buying ' + month + ' cost of living cheap essentials trending gifts' } }));\n"
+      },
+      "id": "d9e01778-956f-4fe4-9adb-5b0db932d626",
+      "name": "Pick Country to Research",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "query": "={{ $json.query }}",
+        "count": 12,
+        "additionalParameters": {
+          "country": "={{ $json.brave_country }}",
+          "extra_snippets": true
+        }
+      },
+      "id": "a1380be0-51d7-4cfa-a8ff-df298ac0a9f7",
+      "name": "Search What People Need",
+      "type": "@brave/n8n-nodes-brave-search.braveSearch",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        832
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "braveSearchApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Country: {{ $('Pick Country to Research').item.json.name }}\nMonth: {{ $('Pick Country to Research').item.json.month }}\nSeason and calendar: {{ $('Pick Country to Research').item.json.season }}\nWhat the web says right now:\n{{ ((($json.web && $json.web.results) || []).slice(0, 12).map(r => '- ' + (r.title || '') + ': ' + (r.description || '') + ' ' + ((r.extra_snippets || []).join(' '))).join('\\n')).replace(/<[^>]+>/g, '').slice(0, 7000) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are the market researcher for Xs, an online marketplace that shows each country its own local goods. For this country and month, decide the 6 things ordinary people there most need or want to buy right now. Base it on daily hardships (cost of living, power cuts, transport, weather, school costs, health and hygiene on a budget), desires (festivals, weddings, beauty, looking good, gifts, status) and the season. Every need must be filled by cheap or fair-priced physical products sold by local online stores. Think like a local shopper, not a tourist.\nReturn ONLY one JSON object, no other text:\n{\"needs\":[{\"title\":\"shelf title shoppers see, 2 to 4 words, e.g. Power cut survival\",\"why\":\"one short sentence a shopper there would agree with, e.g. NEPA cuts power most evenings, so light and charging matter\",\"words\":[\"6 short product search phrases in English that a store search would match, e.g. rechargeable LED lamp\"],\"max_usd\":price cap in US dollars between 5 and 120,\"who\":\"Everyone or Women or Men or Kids\"}]}\nMix: at least 2 hardship or money-saving needs, at least 2 seasonal or festive needs, at least 1 for women and 1 for men or the home. No medicine, supplements, weapons, alcohol, tobacco or adult items."
+        }
+      },
+      "id": "9504bda4-1d92-40ea-ad35-a39d295b3924",
+      "name": "AI Reads the Region",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        720,
+        832
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const picks = $('Pick Country to Research').all().map(i => i.json);\nconst BAD = /weapon|gun|knife|alcohol|beer|wine|tobacco|vape|adult|sex|medicine|drug|pill|supplement|casino|betting/i;\nconst rows = [];\n$input.all().forEach((it, k) => {\n  const p = picks[k] || picks[0] || {};\n  const j = it.json || {};\n  let txt = '';\n  try { txt = (j.output || []).filter(o => o.type === 'message').map(o => (o.content || []).map(c => typeof c.text === 'string' ? c.text : '').join('')).join('\\n'); } catch (e) { txt = ''; }\n  if (!txt && typeof j.text === 'string') txt = j.text;\n  let a = {};\n  const m = txt.match(/\\{[\\s\\S]*\\}/);\n  try { a = m ? JSON.parse(m[0]) : {}; } catch (e) { try { a = JSON.parse(m[0].replace(/[\\u0000-\\u001f]+/g, ' ')); } catch (e2) { a = {}; } }\n  let slot = 0;\n  (Array.isArray(a.needs) ? a.needs : []).slice(0, 8).forEach(n => {\n    if (!n || !n.title || slot >= 6) return;\n    const words = (Array.isArray(n.words) ? n.words : String(n.words || '').split(',')).map(w => String(w).replace(/[^A-Za-z0-9 &'-]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 40)).filter(w => w.length > 2 && !BAD.test(w)).slice(0, 8);\n    if (words.length < 2 || BAD.test(n.title)) return;\n    slot++;\n    rows.push({ json: { country: p.country, slot, title: String(n.title).replace(/[<>\"]/g, '').slice(0, 40), why: String(n.why || '').replace(/[<>\"]/g, '').slice(0, 170), words: words.join(','), max_usd: Math.min(Math.max(Number(n.max_usd) || 25, 3), 150), who: /^(Women|Men|Kids|Everyone)$/.test(String(n.who)) ? n.who : 'Everyone', month: p.month } });\n  });\n});\nreturn rows;\n"
+      },
+      "id": "55a09b09-c7f3-4461-ba27-4dc16ff8a9b2",
+      "name": "Pack Region Needs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "LFfI1xZwXLIe8InU",
+          "cachedResultName": "xs_region_needs"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "country",
+              "keyValue": "={{ $json.country }}"
+            },
+            {
+              "keyName": "slot",
+              "keyValue": "={{ $json.slot }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "country": "={{ $json.country }}",
+            "slot": "={{ $json.slot }}",
+            "title": "={{ $json.title }}",
+            "why": "={{ $json.why }}",
+            "words": "={{ $json.words }}",
+            "max_usd": "={{ $json.max_usd }}",
+            "who": "={{ $json.who }}",
+            "month": "={{ $json.month }}"
+          },
+          "schema": [
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "slot",
+              "displayName": "slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "why",
+              "displayName": "why",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "words",
+              "displayName": "words",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "max_usd",
+              "displayName": "max_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "who",
+              "displayName": "who",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c464635-0cef-427f-8ee4-0ab28a6a7fc4",
+      "name": "Save Region Needs",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-region-research",
+        "options": {}
+      },
+      "id": "4e84ddbb-f62b-427b-aa70-7c40d44476ff",
+      "name": "Research Now",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        800
+      ],
+      "webhookId": "b2bdf617-3549-4f11-99bd-7f5f0f9efd3e"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3,
+              "triggerAtMinute": 5
+            }
+          ]
+        }
+      },
+      "id": "2fdf9c9a-f3d4-40af-9413-081c30a09f2f",
+      "name": "Daily Price Freshness",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "source",
+              "keyValue": "local"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "26bec09a-fcaa-47a3-8a4e-74cbed28d778",
+      "name": "Get Live Local Deals",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Local store prices change fast. Retire local deals after 10 days so buyers never see a stale price.\nconst cut = Date.now() - 10 * 86400000;\nreturn $input.all().filter(i => i.json && i.json.listing_code && new Date(i.json.createdAt).getTime() < cut).map(i => ({ json: { listing_code: i.json.listing_code } }));\n"
+      },
+      "id": "74543c59-195a-4837-bdc5-41c67ac762d5",
+      "name": "Pick Old Prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "listing_code",
+              "keyValue": "={{ $json.listing_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "expired"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7fc48d22-e426-4001-afed-47bfcab856fa",
+      "name": "Retire Old Deal",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Hour": {
+      "main": [
+        [
+          {
+            "node": "Get Region Needs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Region Needs": {
+      "main": [
+        [
+          {
+            "node": "Pick Country and Shelf",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Country and Shelf": {
+      "main": [
+        [
+          {
+            "node": "Search Local Stores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Local Stores": {
+      "main": [
+        [
+          {
+            "node": "Get Local Deals We Have",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Local Deals We Have": {
+      "main": [
+        [
+          {
+            "node": "Get Our Store Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Our Store Keys": {
+      "main": [
+        [
+          {
+            "node": "Get FX Rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get FX Rates": {
+      "main": [
+        [
+          {
+            "node": "Pack the Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack the Evidence": {
+      "main": [
+        [
+          {
+            "node": "Pick Real Local Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Real Local Deals": {
+      "main": [
+        [
+          {
+            "node": "Check and Prepare Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check and Prepare Deals": {
+      "main": [
+        [
+          {
+            "node": "Add to Live Market",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill a Country Now": {
+      "main": [
+        [
+          {
+            "node": "Get Region Needs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research a Country": {
+      "main": [
+        [
+          {
+            "node": "Pick Country to Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Country to Research": {
+      "main": [
+        [
+          {
+            "node": "Search What People Need",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search What People Need": {
+      "main": [
+        [
+          {
+            "node": "AI Reads the Region",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Reads the Region": {
+      "main": [
+        [
+          {
+            "node": "Pack Region Needs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pack Region Needs": {
+      "main": [
+        [
+          {
+            "node": "Save Region Needs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Now": {
+      "main": [
+        [
+          {
+            "node": "Pick Country to Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Price Freshness": {
+      "main": [
+        [
+          {
+            "node": "Get Live Local Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Local Deals": {
+      "main": [
+        [
+          {
+            "node": "Pick Old Prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Old Prices": {
+      "main": [
+        [
+          {
+            "node": "Retire Old Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "38bb43e1-1ca5-4d1d-8910-c81c1c28975a",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "3004139d-8443-426d-995a-4e5aaa369b1d",
+      "name": "Find local deals",
+      "nodeIds": [
+        "2458eca3-eb78-42a2-b321-a90606ca2d5b",
+        "800b6c5a-7680-486b-9107-7f411c5d95af",
+        "b9ea5dfe-17bb-4ea6-b703-495ff0720624",
+        "6260f5f8-50d4-4c3e-8a97-25ce3c6f6a25",
+        "619de764-83e2-4cf5-9fc3-8cf43a30bfc5",
+        "f204555e-50f5-4ccd-800b-3879c403aa7c",
+        "5edd863d-c0ad-48b7-ae29-89cfe3baf3a0"
+      ],
+      "description": "Each hour picks a country and price shelf, then searches that country's own stores for real priced products"
+    },
+    {
+      "id": "e865b2d1-28e5-4388-86c9-29a7c031c16e",
+      "name": "Keep prices fresh",
+      "nodeIds": [
+        "26bec09a-fcaa-47a3-8a4e-74cbed28d778",
+        "74543c59-195a-4837-bdc5-41c67ac762d5",
+        "7fc48d22-e426-4001-afed-47bfcab856fa"
+      ],
+      "description": "Every night retires local deals older than 10 days, so shoppers never see an out-of-date price"
+    },
+    {
+      "id": "5813a0b1-2f30-446c-88b2-fb8cb4d420de",
+      "name": "Check and list deals",
+      "nodeIds": [
+        "0e39a8b8-7346-473d-bb69-7fef7bd3e114",
+        "a78cfc48-11e7-477e-9fcf-70b6c3b47bf2",
+        "26c02731-fe9d-439f-865a-10724f9197c4"
+      ],
+      "description": "Keeps only real store links with a visible price and a photo, then lists them in the Live Market for that country"
+    },
+    {
+      "id": "a52fe0d7-6c63-43b2-922c-c3fb399c3cf7",
+      "name": "Learn what each country needs",
+      "nodeIds": [
+        "d9e01778-956f-4fe4-9adb-5b0db932d626",
+        "a1380be0-51d7-4cfa-a8ff-df298ac0a9f7",
+        "9504bda4-1d92-40ea-ad35-a39d295b3924",
+        "55a09b09-c7f3-4461-ba27-4dc16ff8a9b2",
+        "9c464635-0cef-427f-8ee4-0ab28a6a7fc4"
+      ],
+      "description": "Four times a day studies one country: hardships, season, festivals and wants, and turns them into shelves to fill"
+    }
+  ],
+  "id": "iSt6P56cTnVhP27C",
+  "tags": []
+}

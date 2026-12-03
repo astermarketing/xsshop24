@@ -1,0 +1,4245 @@
+{
+  "name": "XSCROWSURE - DigitalHub",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "xscrowsure-digitalhub",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "082db6a3-e672-411f-90ca-b85ae3304c62",
+      "name": "Storefront Visit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b423484d-32d0-4585-890b-7771b5533317"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "returnAll": true
+      },
+      "id": "c891e580-7737-4644-a805-8ddc0216e34c",
+      "name": "Get Live Products",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all().map(i => i.json).filter(r => r.product_code);\nconst q = $('Storefront Visit').first().json.query || {};\nfunction esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;'); }\nfunction naira(n) { return '&#8358;' + Math.round(Number(n || 0)).toLocaleString('en-NG'); }\nconst BASE = 'https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub';\nconst BUY = BASE + '-buy';\nconst SELL = 'https://astersystem.app.n8n.cloud/form/xscrowsure-digitalhub-sell';\nconst live = all.filter(r => r.status === 'live');\nconst CATS = [\n  { k: 'Video course', n: 'Video Tutorials', c: '#22c55e', i: '&#9655;' },\n  { k: 'Source code', n: 'Source Code', c: '#8b5cf6', i: '&lt;/&gt;' },\n  { k: 'Template', n: 'Templates', c: '#ec4899', i: '&#127912;' },\n  { k: 'E-book', n: 'E-books', c: '#38bdf8', i: '&#128214;' }\n];\nconst cat = String(q.cat || '');\nconst term = String(q.q || '').toLowerCase().trim();\nlet shown = live;\nif (cat) shown = shown.filter(r => r.category === cat);\nif (term) shown = shown.filter(r => [r.title, r.description, r.tags, r.seller_name, r.category].join(' ').toLowerCase().includes(term));\nconst creators = new Set(live.map(r => r.seller_email)).size;\nconst sales = live.reduce((a, r) => a + Number(r.sales_count || 0), 0);\nconst sellerEmail = String(q.seller || '').trim().toLowerCase();\nconst mine = sellerEmail ? all.filter(r => String(r.seller_email || '').toLowerCase() === sellerEmail) : [];\nconst sellerName = mine.length ? mine[0].seller_name : '';\nconst earn = mine.reduce((a, r) => a + Number(r.price_ngn || 0) * Number(r.sales_count || 0) * 0.9, 0);\nconst mySales = mine.reduce((a, r) => a + Number(r.sales_count || 0), 0);\n\nconst cards = shown.map(r => '<div class=\"card\">' +\n  '<div class=\"cover\" style=\"background-image:url(' + \"'\" + esc(r.cover_url) + \"'\" + ')\"></div><div class=\"body\">' +\n  '<span class=\"tag\">' + esc(r.category) + '</span>' + (r.license_type ? '<span class=\"tag lic\">' + esc(r.license_type) + '</span>' : '') +\n  '<h3>' + esc(r.title) + '</h3><p>' + esc(String(r.description || '').slice(0, 160)) + '</p>' +\n  '<p class=\"by\">by ' + esc(r.seller_name) + (r.sales_count ? ' &middot; ' + r.sales_count + ' sold' : '') + '</p>' +\n  '<form method=\"POST\" action=\"' + BUY + '\"><input type=\"hidden\" name=\"product_code\" value=\"' + esc(r.product_code) + '\">' +\n  '<input type=\"email\" name=\"email\" required placeholder=\"Your email for the download\">' +\n  '<button class=\"btn green full\">Buy ' + naira(r.price_ngn) + '</button></form></div></div>').join('');\n\nconst catTiles = CATS.map(c => '<a class=\"cat' + (cat === c.k ? ' on' : '') + '\" style=\"background:' + c.c + '\" href=\"' + BASE + '?cat=' + encodeURIComponent(c.k) + '#shop\"><span class=\"ic\">' + c.i + '</span>' + c.n + '</a>').join('');\n\nlet dash;\nif (sellerEmail && mine.length) {\n  const rows = mine.map(r => '<tr><td>' + esc(r.title) + '</td><td>' + esc(r.status === 'live' ? 'Live' : 'Waiting for review') + '</td><td>' + naira(r.price_ngn) + '</td><td>' + Number(r.sales_count || 0) + '</td></tr>').join('');\n  dash = '<div class=\"dash\"><h3>Your Creator Dashboard</h3><div class=\"nums\"><span class=\"g\">' + naira(earn) + '<small>earned (90%)</small></span><span class=\"b\">' + mine.length + '<small>products</small></span><span class=\"y\">' + mySales + '<small>sales</small></span></div>' +\n    '<div><a class=\"btn red\" href=\"' + BASE + '\">Log out</a> <a class=\"btn green\" href=\"' + SELL + '\">Create Product</a></div>' +\n    '<table><tr><th>Product</th><th>Status</th><th>Price</th><th>Sales</th></tr>' + rows + '</table></div>';\n} else {\n  dash = '<div class=\"dash\"><h3>Your Creator Dashboard</h3><div class=\"nums\"><span class=\"g\">' + naira(0) + '<small>earned</small></span><span class=\"b\">0<small>products</small></span><span class=\"y\">0<small>sales</small></span></div>' +\n    '<form class=\"dform\" method=\"GET\" action=\"' + BASE + '\"><input type=\"email\" name=\"seller\" required placeholder=\"Seller email\" value=\"' + esc(sellerEmail) + '\"><button class=\"btn red\">Dashboard</button> <a class=\"btn green\" href=\"' + SELL + '\">Create Product</a></form>' +\n    (sellerEmail ? '<p class=\"note\">No products found for that email yet.</p>' : '') + '</div>';\n}\n\nconst heading = sellerName ? 'Welcome back, ' + esc(String(sellerName).split(' ')[0]) + '!' : 'Welcome to DigitalHub!';\nconst shopTitle = term ? 'Results for <em>' + esc(q.q) + '</em>' : (cat ? 'Browse <em>' + esc((CATS.find(c => c.k === cat) || { n: cat }).n) + '</em>' : 'Fresh <em>Assets</em>');\nconst empty = '<div class=\"empty\"><h3>Nothing here yet</h3><p>Be the first creator to sell in this spot.</p><a class=\"btn green\" href=\"' + SELL + '\">Create Product</a></div>';\n\nconst css = ':root{--gold:#c9a227}*{box-sizing:border-box}body{margin:0;background:#f3f4f6;font-family:Inter,system-ui,sans-serif;color:#1f2937}' +\n 'a{color:inherit}.top{background:#fff;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}' +\n '.bar{max-width:1150px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:14px 20px;flex-wrap:wrap}' +\n '.logo{display:flex;align-items:center;gap:12px;text-decoration:none}.cube{width:46px;height:46px;background:#ef4444;border:2px solid var(--gold);box-shadow:4px 4px 0 var(--gold);display:grid;place-items:center;color:#fff;font-size:22px}' +\n '.logo b{font-family:\"Space Mono\",monospace;font-size:22px;color:#111}nav a{margin-right:20px;text-decoration:none;color:#374151}nav a.on{color:#f97316}' +\n '.search{flex:1;min-width:180px;max-width:270px;display:flex;border:2px solid var(--gold);border-radius:4px;background:#fff}.search input{border:0;padding:9px 10px;flex:1;outline:0;font-size:14px;min-width:0}.search button{border:0;background:none;cursor:pointer;color:#9ca3af}' +\n '.right{margin-left:auto;display:flex;gap:12px}.btn{display:inline-block;padding:10px 18px;color:#fff;text-decoration:none;font-weight:600;border:2px solid var(--gold);box-shadow:3px 3px 0 var(--gold);cursor:pointer;font-size:14px;font-family:inherit}' +\n '.btn:hover{transform:translate(-1px,-1px)}.red{background:#ef4444}.green{background:#22c55e}.purple{background:#7c3aed}.full{width:100%}' +\n '.hero{background:linear-gradient(120deg,#fbbf24 0%,#f97316 38%,#ef4444 72%,#ec4899 100%);padding:60px 20px 68px;text-align:center;color:#fff}' +\n '.hero h1{font-family:\"Space Mono\",monospace;font-size:clamp(30px,5.5vw,56px);margin:0 0 10px;text-shadow:2px 2px 0 rgba(0,0,0,.12)}.hero p{margin:0;font-size:17px;opacity:.95}' +\n '.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:28px}.stat{background:rgba(255,255,255,.2);border:2px solid var(--gold);box-shadow:4px 4px 0 var(--gold);padding:12px 22px;min-width:110px}.stat b{display:block;font-size:22px}.stat span{font-size:12px}' +\n 'h2.sec{font-family:\"Space Mono\",monospace;text-align:center;font-size:clamp(22px,3vw,30px);margin:46px 0 24px;color:#374151}h2.sec em{color:#f43f5e;font-style:normal}' +\n '.cats{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding:0 20px}' +\n '.cat{color:#fff;text-decoration:none;border:3px solid var(--gold);box-shadow:7px 7px 0 var(--gold);padding:30px 10px;text-align:center;font-family:\"Space Mono\",monospace;font-weight:700}.cat:hover{transform:translate(-2px,-2px)}.cat.on{outline:3px solid #111}.cat .ic{font-size:30px;display:block;margin-bottom:10px}' +\n 'hr.gold{border:0;border-top:3px solid var(--gold);max-width:1100px;margin:46px auto}' +\n '.dash{max-width:1100px;margin:0 auto 10px;background:#fff;border:3px solid var(--gold);box-shadow:7px 7px 0 var(--gold);padding:24px 28px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}' +\n '.dash h3{font-family:\"Space Mono\",monospace;margin:0;font-size:22px}.nums{display:flex;gap:26px;font-family:\"Space Mono\",monospace;font-weight:700;font-size:20px}.nums small{display:block;font-size:11px;color:#6b7280;font-weight:400}.g{color:#22c55e}.b{color:#3b82f6}.y{color:#eab308}' +\n '.dform{display:flex;gap:10px;flex-wrap:wrap}.dform input{padding:10px;border:2px solid var(--gold);min-width:200px}.note{width:100%;margin:0;color:#ef4444}' +\n 'table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb}' +\n '.wrap{max-width:1100px;margin:0 auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}' +\n '.card{background:#fff;border:3px solid var(--gold);box-shadow:6px 6px 0 var(--gold);display:flex;flex-direction:column}.cover{aspect-ratio:2/1;background:#fde68a center/cover no-repeat;border-bottom:3px solid var(--gold)}' +\n '.body{padding:14px}.body h3{margin:8px 0 6px;font-size:17px}.body p{margin:0 0 8px;font-size:14px;color:#4b5563}.by{font-size:13px!important;color:#6b7280!important}' +\n '.tag{display:inline-block;font-size:11px;background:#fef3c7;border:1px solid var(--gold);padding:2px 8px;margin-right:6px}.tag.lic{background:#ede9fe}' +\n '.card input{width:100%;padding:9px;border:2px solid #e5e7eb;margin:6px 0 10px;font-size:14px}.empty{text-align:center;padding:40px 10px;background:#fff;border:3px dashed var(--gold)}' +\n '.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}.how div{background:#fff;border:3px solid var(--gold);box-shadow:5px 5px 0 var(--gold);padding:18px}.how h4{font-family:\"Space Mono\",monospace;margin:0 0 6px}' +\n 'footer{text-align:center;color:#6b7280;padding:40px 20px;font-size:13px}@media(max-width:700px){nav{order:3;width:100%}.right{margin-left:0}}';\n\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>DigitalHub by XSCROWSURE</title>' +\n '<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap\" rel=\"stylesheet\"><style>' + css + '</style></head><body>' +\n '<header class=\"top\"><div class=\"bar\"><a class=\"logo\" href=\"' + BASE + '\"><span class=\"cube\">&#9707;</span><b>DigitalHub</b></a>' +\n '<nav><a class=\"on\" href=\"' + BASE + '#shop\">Browse</a><a href=\"' + SELL + '\">Sell</a><a href=\"#how\">Resources</a></nav>' +\n '<form class=\"search\" method=\"GET\" action=\"' + BASE + '\"><input name=\"q\" placeholder=\"Search digital assets...\" value=\"' + esc(q.q || '') + '\"><button>&#128269;</button></form>' +\n '<div class=\"right\"><a class=\"btn green\" href=\"#shop\" title=\"Shop\">&#128722;</a><a class=\"btn purple\" href=\"#dash\">' + (sellerName ? esc(sellerName) : 'Seller login') + ' &#9662;</a></div></div></header>' +\n '<section class=\"hero\"><h1>' + heading + '</h1><p>Discover amazing digital assets from talented creators</p><div class=\"stats\">' +\n '<div class=\"stat\"><b>' + live.length + '</b><span>Products</span></div><div class=\"stat\"><b>' + creators + '</b><span>Creators</span></div>' +\n '<div class=\"stat\"><b>' + sales + '</b><span>Sales</span></div><div class=\"stat\"><b>24/7</b><span>Instant delivery</span></div></div></section>' +\n '<h2 class=\"sec\">Browse by <em>Category</em></h2><div class=\"cats\">' + catTiles + '</div>' +\n '<hr class=\"gold\"><div class=\"wrap\" id=\"dash\">' + dash + '</div>' +\n '<hr class=\"gold\"><div class=\"wrap\" id=\"shop\"><h2 class=\"sec\" style=\"margin-top:0\">' + shopTitle + '</h2>' + (shown.length ? '<div class=\"grid\">' + cards + '</div>' : empty) + '</div>' +\n '<hr class=\"gold\"><div class=\"wrap\" id=\"how\"><h2 class=\"sec\" style=\"margin-top:0\">How it <em>works</em></h2><div class=\"how\">' +\n '<div><h4>Secure payments</h4><p>Card, bank transfer or USSD through Paystack. We never see your card.</p></div>' +\n '<div><h4>Instant delivery</h4><p>Your download link is emailed the moment Paystack confirms payment.</p></div>' +\n '<div><h4>Creators keep 90%</h4><p>Paid by Paystack straight to the seller\\'s Nigerian bank. Card fees come out of the seller share.</p></div>' +\n '<div><h4>Every listing checked</h4><p>We review each product before it goes live.</p></div></div></div>' +\n '<footer>DigitalHub by XSCROWSURE &middot; Payments by Paystack</footer><script src=https://astersystem.app.n8n.cloud/webhook/xs-guide.js defer></script></body></html>';\nreturn [{ json: { html } }];"
+      },
+      "id": "60750b50-6c49-4613-bf87-824a661c2c0f",
+      "name": "Build Storefront Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "9b9686fe-21e8-4d0d-a3fd-aa2d8c656290",
+      "name": "Send Storefront",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xscrowsure-digitalhub-buy",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fd982e79-fd12-4226-88d5-03fa1a28c376",
+      "name": "Buy Button Clicked",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "aeb797c4-971a-4b65-a3e2-69ead2e8f0fe"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.body.product_code }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "0b62e653-00cc-48e5-8b6d-80b6de409634",
+      "name": "Find Product",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        448
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.product_code }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "leftValue": "={{ $(\"Buy Button Clicked\").item.json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1dc1c26-c241-435b-8a7e-6a5c9fd2f695",
+      "name": "Product Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.paystack.co/transaction/initialize",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n        email: String($(\"Buy Button Clicked\").item.json.body.email).trim().toLowerCase(),\n        amount: Math.round(Number($json.price_ngn) * 100),\n        currency: \"NGN\",\n        subaccount: $json.subaccount_code,\n        bearer: \"subaccount\",\n        callback_url: \"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub-thanks\",\n        metadata: { product_code: $json.product_code, lane: \"digitalhub\" }\n      }) }}",
+        "options": {}
+      },
+      "id": "fdc0c374-40d1-4a21-9dbd-ad12cbd8cc3a",
+      "name": "Create Paystack Checkout",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reference": "={{ $json.data.reference }}",
+            "product_code": "={{ $(\"Find Product\").item.json.product_code }}",
+            "buyer_email": "={{ String($(\"Buy Button Clicked\").item.json.body.email).trim().toLowerCase() }}",
+            "amount_ngn": "={{ Number($(\"Find Product\").item.json.price_ngn) }}",
+            "platform_fee_ngn": "={{ Math.round(Number($(\"Find Product\").item.json.price_ngn) * 0.10) }}",
+            "status": "pending"
+          },
+          "schema": [
+            {
+              "id": "reference",
+              "displayName": "reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_code",
+              "displayName": "product_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_email",
+              "displayName": "buyer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_ngn",
+              "displayName": "amount_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "platform_fee_ngn",
+              "displayName": "platform_fee_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "65e42291-5ccc-4c9f-a183-e6339fbe9d64",
+      "name": "Save Pending Order",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "={{ $(\"Create Paystack Checkout\").item.json.data.authorization_url }}",
+        "options": {}
+      },
+      "id": "4db2cba3-6b03-4abb-bd10-d8e35198d5e5",
+      "name": "Send Buyer to Paystack",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1168,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<html><body style=\"font-family:sans-serif;text-align:center;padding:60px\"><h2>This product is not available, or the email was missing.</h2><p><a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub\">Back to DigitalHub</a></p></body></html>",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "0d91b896-261b-4f67-841e-0a74f60bdd6b",
+      "name": "Send Not Available",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xscrowsure-digitalhub-thanks",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4f107f54-13cc-43cd-9cab-0d6d4bb1de57",
+      "name": "Buyer Returns from Paystack",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        448
+      ],
+      "webhookId": "0d5ebfe3-a240-4eaa-a758-4a7275ccd51a"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"font-family:sans-serif;background:#0b1020;color:#e8ecf5;text-align:center;padding:60px\"><h2>Thank you!</h2><p>Once Paystack confirms your payment, your download link arrives by email within a few minutes.</p><p>Not there? Check your spam folder, or reply to the email with your payment reference.</p><p><a style=\"color:#00c27a\" href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub\">Back to DigitalHub</a></p></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "968e1388-9028-41dd-8469-deb3c6b74624",
+      "name": "Send Thank-You Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xscrowsure-digitalhub-paystack",
+        "options": {}
+      },
+      "id": "748ff2e7-a858-4d6a-88e9-d0056f053bf7",
+      "name": "Paystack Payment Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        672
+      ],
+      "webhookId": "54ad693d-ef40-4398-88a3-0dacf950cee3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ (($json.body && $json.body.data && $json.body.data.metadata) || {}).lane || \"\" }}",
+              "rightValue": "market",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2fd52d1c-6345-4838-b2c8-2306a5cd3b99",
+      "name": "Marketplace Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://astersystem.app.n8n.cloud/webhook/xscrowsure-paystack",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5e43e17e-69d6-41d8-b020-7097fb0c41ce",
+      "name": "Pass to Marketplace",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        608,
+        1312
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "charge.success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ $json.body.data.reference }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26d39ddd-415c-457a-ba25-682b7c0b4222",
+      "name": "Is Successful Charge?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.paystack.co/transaction/verify/{{ encodeURIComponent($json.body.data.reference) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {}
+      },
+      "id": "19ad2f8b-40d4-4014-901a-04c0d84941a7",
+      "name": "Verify Payment with Paystack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $json.data.reference }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "cc339d65-20df-44cd-9ea6-e6a52c66811e",
+      "name": "Find Pending Order",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $(\"Verify Payment with Paystack\").item.json.data.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "leftValue": "={{ Number($(\"Verify Payment with Paystack\").item.json.data.amount) }}",
+              "rightValue": "={{ Math.round(Number($json.amount_ngn) * 100) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "leftValue": "={{ $(\"Verify Payment with Paystack\").item.json.data.currency }}",
+              "rightValue": "NGN",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2fbe11bb-ac45-416f-904f-f80b5819a550",
+      "name": "Paid in Full?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $json.reference }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "paid",
+            "paid_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paid_at",
+              "displayName": "paid_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b45d585b-0b60-430c-ac7c-18e9fc8d55fe",
+      "name": "Mark Order Paid",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $(\"Find Pending Order\").item.json.product_code }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "0eb67fa6-0715-4959-8876-494763d0d0ee",
+      "name": "Get Paid Product",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1616,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Find Pending Order\").item.json.buyer_email }}",
+        "subject": "=Your download: {{ $json.title }}",
+        "message": "=<p>Thank you for your purchase on DigitalHub.</p><p><b>{{ $json.title }}</b> by {{ $json.seller_name }}</p><p><a href=\"{{ $json.download_url }}\">Download your product here</a></p><p>Payment reference: {{ $(\"Find Pending Order\").item.json.reference }}<br>Amount: &#8358;{{ Number($(\"Find Pending Order\").item.json.amount_ngn).toLocaleString(\"en-NG\") }}</p><p>Keep this email. Reply to it if the link does not work.</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "DigitalHub by XSCROWSURE"
+        }
+      },
+      "id": "212567e4-8aeb-46e4-971f-b42060cf5154",
+      "name": "Email Download Link",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        800
+      ],
+      "webhookId": "91426684-ddcf-4093-807f-5fc87a67c9cc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.seller_email }}",
+        "subject": "=You made a sale: {{ $json.title }}",
+        "message": "=<p>Hi {{ $json.seller_name }},</p><p>Someone just bought <b>{{ $json.title }}</b> for &#8358;{{ Number($json.price_ngn).toLocaleString(\"en-NG\") }}.</p><p>Your 90% share, less Paystack fees, is paid by Paystack to your bank on its normal settlement schedule.</p><p>Reference: {{ $(\"Find Pending Order\").item.json.reference }}</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "DigitalHub by XSCROWSURE"
+        }
+      },
+      "id": "438ff88f-a2fd-45b2-8b9c-b85f6eee8bbc",
+      "name": "Email Seller About Sale",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        992
+      ],
+      "webhookId": "163535a2-af83-4829-aa2a-4a72b5dd448a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.product_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sales_count": "={{ Number($json.sales_count || 0) + 1 }}"
+          },
+          "schema": [
+            {
+              "id": "sales_count",
+              "displayName": "sales_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3c86fffe-e384-488a-802d-7cf9b2b33578",
+      "name": "Count Sale",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Create Product",
+        "formDescription": "List a course, code, template or e-book on DigitalHub. You keep 90% of each sale. We review every listing before it goes live.",
+        "formFields": {
+          "values": [
+            {
+              "fieldType": "html",
+              "elementName": "product_details",
+              "html": "<div class=\"sec o\">Product Details</div>"
+            },
+            {
+              "fieldLabel": "Product title",
+              "fieldName": "title",
+              "placeholder": "e.g. Complete React Course 2026",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Short description",
+              "fieldType": "textarea",
+              "fieldName": "description",
+              "placeholder": "What buyers get and who it is for",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Category",
+              "fieldType": "dropdown",
+              "fieldName": "category",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Video course"
+                  },
+                  {
+                    "option": "Source code"
+                  },
+                  {
+                    "option": "Template"
+                  },
+                  {
+                    "option": "E-book"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Price in Naira",
+              "fieldType": "number",
+              "fieldName": "price_ngn",
+              "placeholder": "5000",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Download link buyers get after paying (Google Drive, Dropbox, etc.)",
+              "fieldName": "download_url",
+              "placeholder": "https://drive.google.com/...",
+              "requiredField": true
+            },
+            {
+              "fieldType": "html",
+              "elementName": "product_media",
+              "html": "<div class=\"sec p\">Product Media</div><p class=\"sub\">Upload a compelling cover image (1200x600px recommended). JPG or PNG, max 1.5 MB.</p>"
+            },
+            {
+              "fieldLabel": "Cover Image",
+              "fieldType": "file",
+              "fieldName": "cover_file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg,.jpeg,.png,.webp",
+              "requiredField": true
+            },
+            {
+              "fieldType": "html",
+              "elementName": "advanced_settings",
+              "html": "<div class=\"sec y\">Advanced Settings</div>"
+            },
+            {
+              "fieldLabel": "Tags (separate with commas)",
+              "fieldName": "tags",
+              "placeholder": "react, javascript, tutorial"
+            },
+            {
+              "fieldLabel": "License Type",
+              "fieldType": "dropdown",
+              "fieldName": "license_type",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Standard License"
+                  },
+                  {
+                    "option": "Extended License (commercial use)"
+                  },
+                  {
+                    "option": "Personal use only"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldType": "html",
+              "elementName": "get_paid",
+              "html": "<div class=\"sec g\">Get Paid</div><p class=\"sub\">Paystack pays your 90% share straight to this account.</p>"
+            },
+            {
+              "fieldLabel": "Your name or brand",
+              "fieldName": "seller_name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "fieldName": "seller_email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Bank",
+              "fieldType": "dropdown",
+              "fieldName": "bank",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Access Bank - 044"
+                  },
+                  {
+                    "option": "Ecobank - 050"
+                  },
+                  {
+                    "option": "Fidelity Bank - 070"
+                  },
+                  {
+                    "option": "First Bank - 011"
+                  },
+                  {
+                    "option": "FCMB - 214"
+                  },
+                  {
+                    "option": "GTBank - 058"
+                  },
+                  {
+                    "option": "Kuda - 50211"
+                  },
+                  {
+                    "option": "Moniepoint - 50515"
+                  },
+                  {
+                    "option": "OPay - 999992"
+                  },
+                  {
+                    "option": "PalmPay - 999991"
+                  },
+                  {
+                    "option": "Stanbic IBTC - 221"
+                  },
+                  {
+                    "option": "Sterling Bank - 232"
+                  },
+                  {
+                    "option": "UBA - 033"
+                  },
+                  {
+                    "option": "Union Bank - 032"
+                  },
+                  {
+                    "option": "Wema Bank - 035"
+                  },
+                  {
+                    "option": "Zenith Bank - 057"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Account number (10 digits)",
+              "fieldName": "account_number",
+              "placeholder": "0123456789",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Agreement",
+              "fieldType": "checkbox",
+              "fieldName": "agree",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "I own the rights to this product, buyers get instant download after paying, and I accept the 10% DigitalHub fee"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Publish Product",
+          "path": "xscrowsure-digitalhub-sell",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks! We are checking your bank details and listing. You will get an email when it goes live."
+            }
+          },
+          "customCss": ":root{--font-family:'Inter',system-ui,sans-serif;--color-background:#f3f4f6;--color-card-bg:#fff;--color-card-border:#c9a227;--color-card-shadow:#c9a227;--border-radius-card:0;--color-header:#111827;--color-label:#1f2937;--color-input-border:#c9a227;--border-radius-input:4px;--color-focus-border:#f97316;--color-submit-btn-bg:#ef4444;--color-submit-btn-text:#fff;--color-required:#ef4444}body{background:#f3f4f6!important}.card{border:3px solid #c9a227!important;box-shadow:7px 7px 0 #c9a227!important;border-radius:0!important}.header h1{font-family:'Space Mono',monospace!important}button[type=submit],.submit-btn,button{background:#ef4444!important;border:2px solid #c9a227!important;box-shadow:3px 3px 0 #c9a227!important;border-radius:0!important;font-weight:700!important}input,select,textarea{border:2px solid #c9a227!important}.sec{display:block;margin:18px -4px 4px;padding:12px 16px;color:#fff;font-family:'Space Mono',monospace;font-weight:700;font-size:18px;border:2px solid #c9a227;box-shadow:4px 4px 0 #c9a227}.sec.o{background:#f97316}.sec.p{background:#7c3aed}.sec.y{background:#eab308}.sec.g{background:#22c55e}.sub{font-size:13px;color:#6b7280}"
+        }
+      },
+      "id": "4abd148c-984b-4c5a-937a-22748f90b6b1",
+      "name": "Seller Signs Up",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        896
+      ],
+      "webhookId": "6057b3b1-38a3-4175-ae66-b5070790ad03"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\nfor (let i = 0; i < items.length; i++) {\n  const it = items[i];\n  const j = Object.assign({}, it.json);\n  delete j.cover_file;\n  j.cover_data = '';\n  const bin = it.binary || {};\n  const key = Object.keys(bin)[0];\n  if (key) {\n    const mime = bin[key].mimeType || 'image/jpeg';\n    const buf = await this.helpers.getBinaryDataBuffer(i, key);\n    if (buf.length <= 1500000 && mime.indexOf('image/') === 0) {\n      j.cover_data = 'data:' + mime + ';base64,' + buf.toString('base64');\n    }\n  }\n  out.push({ json: j });\n}\nreturn out;"
+      },
+      "id": "4bac1871-83bc-41e4-bd87-b7eca89c1a5a",
+      "name": "Read Cover Image",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "product_code",
+              "type": "string",
+              "value": "={{ \"DH-\" + $now.toMillis().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase() }}"
+            },
+            {
+              "id": "a2",
+              "name": "approve_token",
+              "type": "string",
+              "value": "={{ Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + $now.toMillis().toString(36) }}"
+            },
+            {
+              "id": "a3",
+              "name": "bank_code",
+              "type": "string",
+              "value": "={{ String($json.bank).split(\" - \").pop().trim() }}"
+            },
+            {
+              "id": "a4",
+              "name": "account_number",
+              "type": "string",
+              "value": "={{ String($json.account_number).split(\"\").filter(c => c >= \"0\" && c <= \"9\").join(\"\") }}"
+            },
+            {
+              "id": "a5",
+              "name": "price_ngn",
+              "type": "number",
+              "value": "={{ Math.round(Number($json.price_ngn)) }}"
+            },
+            {
+              "id": "a6",
+              "name": "seller_name",
+              "type": "string",
+              "value": "={{ String($json.seller_name).trim() }}"
+            },
+            {
+              "id": "a7",
+              "name": "seller_email",
+              "type": "string",
+              "value": "={{ String($json.seller_email).trim().toLowerCase() }}"
+            },
+            {
+              "id": "a8",
+              "name": "title",
+              "type": "string",
+              "value": "={{ String($json.title).trim() }}"
+            },
+            {
+              "id": "a9",
+              "name": "description",
+              "type": "string",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "id": "a10",
+              "name": "category",
+              "type": "string",
+              "value": "={{ $json.category }}"
+            },
+            {
+              "id": "a11",
+              "name": "download_url",
+              "type": "string",
+              "value": "={{ String($json.download_url).trim() }}"
+            },
+            {
+              "id": "a12",
+              "name": "cover_data",
+              "type": "string",
+              "value": "={{ $json.cover_data || \"\" }}"
+            },
+            {
+              "id": "a13",
+              "name": "tags",
+              "type": "string",
+              "value": "={{ String($json.tags || \"\").trim() }}"
+            },
+            {
+              "id": "a14",
+              "name": "license_type",
+              "type": "string",
+              "value": "={{ $json.license_type || \"Standard License\" }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a94287f8-6bc1-4339-a76a-b834b01e9c8d",
+      "name": "Prepare Listing",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        496,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.paystack.co/subaccount",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ business_name: $json.seller_name, settlement_bank: $json.bank_code, account_number: $json.account_number, percentage_charge: 10, primary_contact_email: $json.seller_email, description: \"DigitalHub seller\" }) }}",
+        "options": {}
+      },
+      "id": "03563f62-7628-4cb1-90cf-c624528c6233",
+      "name": "Create Seller Payout Account",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        1120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Prepare Listing\").item.json.seller_email }}",
+        "subject": "DigitalHub: we could not verify your bank details",
+        "message": "<p>Paystack could not verify the bank and account number you entered, so your listing was not saved.</p><p>Please check them and submit again: <a href=\"https://astersystem.app.n8n.cloud/form/xscrowsure-digitalhub-sell\">Sell on DigitalHub</a></p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "DigitalHub by XSCROWSURE"
+        }
+      },
+      "id": "06cc51f8-3430-4892-8bb7-9dbd1c2d6f8d",
+      "name": "Email Seller Bank Problem",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        1216
+      ],
+      "webhookId": "1df1184f-7303-48ef-98a1-46561b48393d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "product_code": "={{ $(\"Prepare Listing\").item.json.product_code }}",
+            "title": "={{ $(\"Prepare Listing\").item.json.title }}",
+            "description": "={{ $(\"Prepare Listing\").item.json.description }}",
+            "category": "={{ $(\"Prepare Listing\").item.json.category }}",
+            "price_ngn": "={{ $(\"Prepare Listing\").item.json.price_ngn }}",
+            "seller_name": "={{ $(\"Prepare Listing\").item.json.seller_name }}",
+            "seller_email": "={{ $(\"Prepare Listing\").item.json.seller_email }}",
+            "subaccount_code": "={{ $json.data.subaccount_code }}",
+            "download_url": "={{ $(\"Prepare Listing\").item.json.download_url }}",
+            "cover_url": "=https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub-img?code={{ $(\"Prepare Listing\").item.json.product_code }}",
+            "cover_data": "={{ $(\"Prepare Listing\").item.json.cover_data }}",
+            "tags": "={{ $(\"Prepare Listing\").item.json.tags }}",
+            "license_type": "={{ $(\"Prepare Listing\").item.json.license_type }}",
+            "status": "pending",
+            "approve_token": "={{ $(\"Prepare Listing\").item.json.approve_token }}",
+            "sales_count": 0
+          },
+          "schema": [
+            {
+              "id": "product_code",
+              "displayName": "product_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_ngn",
+              "displayName": "price_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subaccount_code",
+              "displayName": "subaccount_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "download_url",
+              "displayName": "download_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cover_url",
+              "displayName": "cover_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cover_data",
+              "displayName": "cover_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags",
+              "displayName": "tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "license_type",
+              "displayName": "license_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "approve_token",
+              "displayName": "approve_token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sales_count",
+              "displayName": "sales_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3b9fc8be-f584-4821-8b90-10ee69d80459",
+      "name": "Save Listing for Review",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=DigitalHub listing to approve: {{ $(\"Prepare Listing\").item.json.title }}",
+        "message": "=<p><img src=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub-img?code={{ $(\"Prepare Listing\").item.json.product_code }}\" width=\"400\" alt=\"cover\"></p><p><b>{{ $(\"Prepare Listing\").item.json.title }}</b> ({{ $(\"Prepare Listing\").item.json.category }}) &middot; &#8358;{{ Number($(\"Prepare Listing\").item.json.price_ngn).toLocaleString(\"en-NG\") }}</p><p>Seller: {{ $(\"Prepare Listing\").item.json.seller_name }} &lt;{{ $(\"Prepare Listing\").item.json.seller_email }}&gt;<br>Bank account verified by Paystack: {{ $(\"Create Seller Payout Account\").item.json.data.account_name }}</p><p>{{ $(\"Prepare Listing\").item.json.description }}</p><p>Check the product first: <a href=\"{{ $(\"Prepare Listing\").item.json.download_url }}\">open download link</a></p><p><a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub-approve?code={{ $(\"Prepare Listing\").item.json.product_code }}&token={{ $(\"Prepare Listing\").item.json.approve_token }}\">APPROVE and publish</a></p><p>Ignore this email to keep it off the store.</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "DigitalHub by XSCROWSURE"
+        }
+      },
+      "id": "b3f1c144-dcd3-4273-bb4f-891e8fc3145a",
+      "name": "Email Owner to Approve",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1168,
+        1024
+      ],
+      "webhookId": "8e277607-5776-428e-b25b-0dddfb0321cb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "xscrowsure-digitalhub-approve",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5d5722d9-191a-4711-a5f9-f30c934086ef",
+      "name": "Owner Clicks Approve",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1120
+      ],
+      "webhookId": "14521a82-0349-4a87-abf1-da3d4d60bc93"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.query.code || \"none\" }}"
+            },
+            {
+              "keyName": "approve_token",
+              "keyValue": "={{ $json.query.token || \"none\" }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "live"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce67266e-ab53-4d14-af6a-7daa17bd1609",
+      "name": "Publish Listing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        1344
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.product_code }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "deacf84c-9c87-4c4b-8c47-e76a1e1ab393",
+      "name": "Listing Published?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        1344
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.seller_email }}",
+        "subject": "=You are live on DigitalHub: {{ $json.title }}",
+        "message": "=<p>Hi {{ $json.seller_name }},</p><p><b>{{ $json.title }}</b> is now for sale at &#8358;{{ Number($json.price_ngn).toLocaleString(\"en-NG\") }}.</p><p>Share your store: <a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub\">https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub</a></p><p>You get an email for every sale. Paystack pays your 90% share to your bank.</p>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "DigitalHub by XSCROWSURE"
+        }
+      },
+      "id": "a34df02c-9836-48b1-8957-90299b51d9ee",
+      "name": "Email Seller Listing Live",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        1248
+      ],
+      "webhookId": "7396e0f4-d0b0-404c-a1c0-a34851bdd170",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<html><body style=\"font-family:sans-serif;text-align:center;padding:60px\"><h2>Published. The listing is live and the seller has been told.</h2><p><a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub\">View store</a></p></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7b98213c-5853-47bd-8298-a9badb1fbe86",
+      "name": "Confirm Published",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<html><body style=\"font-family:sans-serif;text-align:center;padding:60px\"><h2>This approval link is invalid or was already used.</h2></body></html>",
+        "options": {
+          "responseCode": 404,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "3473bf02-7589-4560-bad3-c466b3d40176",
+      "name": "Reject Bad Link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xscrowsure-digitalhub-img",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "af211153-2da9-4e0a-8bb3-fd02b126d90e",
+      "name": "Image Requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        1312
+      ],
+      "webhookId": "6f15a2ed-e468-44b1-a1df-c1ea4c08d7cc"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.query.code || \"none\" }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "9f41dd06-84b1-4a2e-b71f-bd0e24b27301",
+      "name": "Find Image",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        1440
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json || {};\nconst d = String(r.cover_data || '');\nconst cut = d.indexOf(';base64,');\nlet mime = 'image/svg+xml';\nlet b64;\nif (d.indexOf('data:') === 0 && cut > 5) {\n  mime = d.slice(5, cut);\n  b64 = d.slice(cut + 8);\n} else {\n  const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"600\"><defs><linearGradient id=\"g\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#fbbf24\"/><stop offset=\".5\" stop-color=\"#f97316\"/><stop offset=\"1\" stop-color=\"#ec4899\"/></linearGradient></defs><rect width=\"1200\" height=\"600\" fill=\"url(#g)\"/><text x=\"600\" y=\"320\" font-size=\"72\" font-family=\"monospace\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">DigitalHub</text></svg>';\n  b64 = Buffer.from(svg).toString('base64');\n}\nconst ext = mime.split('/')[1] || 'img';\nreturn [{ json: { mime }, binary: { data: { data: b64, mimeType: mime, fileName: 'cover.' + ext.replace('+xml', '') } } }];"
+      },
+      "id": "247a7f31-540f-4ceb-903f-fc62df32ecaa",
+      "name": "Make Image File",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=86400"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6af9e16f-c07f-4fce-867a-6c42e84ce569",
+      "name": "Send Image",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xscrowsure-digitalhub-paystack",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9a42fb5f-660d-47fc-b325-bfdf5524b534",
+      "name": "Paystack Link Opened in Browser",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1696
+      ],
+      "webhookId": "7b49b8cd-415e-4ba6-a3e3-69bdcffbb5e0"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Paystack link is working</title></head><body style=\"font-family:system-ui,sans-serif;background:#f4f5f7;text-align:center;padding:60px 20px\"><div style=\"max-width:560px;margin:auto;background:#fff;border-radius:12px;padding:28px;border-top:5px solid #16a34a\"><h2>This Paystack link is working</h2><p>This address is for Paystack to send payment alerts to. People do not visit it.</p><p>Copy it into <b>Paystack Dashboard &rarr; Settings &rarr; API Keys &amp; Webhooks &rarr; Webhook URL</b>:</p><p style=\"background:#f3f4f6;padding:10px;border-radius:8px;word-break:break-all\"><code>https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub-paystack</code></p><p>Your shop is here: <a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure\">XSCROWSURE</a> &middot; <a href=\"https://astersystem.app.n8n.cloud/webhook/xscrowsure-digitalhub\">DigitalHub</a></p></div></body></html>",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d859450c-83a5-406a-bca6-600e0fb6b0fd",
+      "name": "Show Paystack Link Info",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-studio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "324a6df2-a4ff-4b86-8ce1-803516c908c3",
+      "name": "Studio Page Opened",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1888
+      ],
+      "webhookId": "41f0324c-4073-4ba7-9dc1-38f5fc8ba452"
+    },
+    {
+      "parameters": {
+        "jsCode": "// AI Digital Product Studio page. Creators describe an idea; the AI builds a sellable digital product.\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst q = ($('Studio Page Opened').first().json || {}).query || {};\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst IDEAS = [\n  ['ebook', 'Side-hustle guide', 'How to start a small chops business from home with N50,000', 'Money and side-hustle guides are the biggest sellers worldwide.'],\n  ['planner', 'Wedding budget planner', 'Wedding planner and budget sheet for Nigerian and UK weddings', 'Planners sell all year and buyers reuse them.'],\n  ['templates', 'CV and cover letter pack', '10 CV and cover letter templates for UK, US and Canada jobs', 'Job seekers pay fast for templates that save hours.'],\n  ['prompts', 'AI prompt pack', '100 ChatGPT prompts for small shop owners to write ads and replies', 'AI packs are trending and cost nothing to deliver.'],\n  ['recipes', 'Recipe book', '30 cheap West African recipes for students abroad', 'Food from home sells well to people living abroad.'],\n  ['course', 'Mini course', '7-day course: sell on Instagram and WhatsApp without paying for ads', 'Short courses sell at higher prices.']\n];\nconst tip = (t) => ' data-tip=\"' + esc(t) + '\"';\nconst ideaCards = IDEAS.map(i => '<a class=\"idea\" href=\"?type=' + i[0] + '&idea=' + encodeURIComponent(i[2]) + '#make\"' + tip(i[3]) + '><b>' + esc(i[1]) + '</b><span>' + esc(i[2]) + '</span></a>').join('');\nconst types = [['ebook', 'E-book or guide'], ['course', 'Mini course (lessons)'], ['planner', 'Planner or checklist'], ['templates', 'Template pack'], ['prompts', 'AI prompt pack'], ['recipes', 'Recipe book'], ['business', 'Business plan or toolkit'], ['kids', 'Kids activity or learning book']];\nconst opt = types.map(t => '<option value=\"' + t[0] + '\"' + (q.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('');\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>AI Digital Product Studio | Xs by Xscrowsure</title>' +\n'<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f8fafc;color:#111827}header{background:#0d0d0d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}header a{color:#fdba74;text-decoration:none;font-size:.9rem;margin-left:12px}header b{color:#f97316}.wrap{max-width:900px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#111827,#7c2d12);color:#fff;border-radius:14px;padding:22px}.hero h1{margin:.2em 0;font-size:1.7rem}.hero p{color:#fde68a}.tag{background:#f97316;color:#fff;border-radius:20px;padding:3px 10px;font-size:.75rem}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}.step{background:#fff;border-radius:10px;padding:12px;border-left:4px solid #f97316;font-size:.9rem}.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.idea{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;text-decoration:none;color:#111827;display:block}.idea b{display:block;color:#c2410c}.idea span{font-size:.85rem;color:#4b5563}form{background:#fff;border-radius:14px;padding:18px;margin-top:16px;box-shadow:0 1px 6px #0001}input,select,textarea{width:100%;box-sizing:border-box;padding:11px;margin:6px 0;border:1px solid #d1d5db;border-radius:8px;font-size:1rem}button{width:100%;padding:14px;background:#f97316;color:#fff;border:0;border-radius:10px;font-size:1.05rem;font-weight:700;cursor:pointer}.chk{display:flex;gap:8px;font-size:.85rem;margin:8px 0;align-items:flex-start}.chk input{width:auto;margin-top:3px}.row{display:flex;gap:8px}.muted{color:#6b7280;font-size:.85rem}h2{margin:22px 0 8px}.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.tabs a{flex:1;min-width:150px;text-align:center;background:#111827;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:700}.tabs a+a{background:#f97316}[data-tip]{position:relative}[data-tip]:hover:after{content:attr(data-tip);position:absolute;left:0;top:100%;z-index:9;background:#111827;color:#fff;font-size:.8rem;padding:7px 9px;border-radius:7px;width:230px;margin-top:4px;box-shadow:0 4px 12px #0003}table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:.9rem}td,th{padding:9px;border-bottom:1px solid #eee;text-align:left}</style></head><body>' +\n'<header><span><b>Xs</b> AI Studio</span><span><a href=\"' + W + '/xscrowsure?p=brand-derbyshire\">Derbyshire creator store</a><a href=\"' + W + '/xscrowsure\">Xs home</a></span></header><div class=\"wrap\">' +\n'<div class=\"hero\"><span class=\"tag\">You&rsquo;re in Business Now</span><h1>Tell the AI your idea, or bring your own e-book. Sell it today.</h1><p>The AI checks if your idea will sell, writes the whole product, designs the cover, lists it in the Derbyshire creator store and posts it on social media. You keep 80% of every sale.</p></div>' +\n'<div class=\"steps\"><div class=\"step\"' + tip('Write one or two lines. The AI fills in the rest.') + '><b>1. Describe it</b><br>Your idea, who it is for, and a price if you have one.</div><div class=\"step\"' + tip('Takes about 3 minutes. You get an email with your private link.') + '><b>2. AI builds it</b><br>Full product, cover, title, price and sales text.</div><div class=\"step\"' + tip('Shown worldwide, in every buyer&rsquo;s own currency.') + '><b>3. It goes live</b><br>Listed in the store and in your own Xs shop if you have one.</div><div class=\"step\"' + tip('Buyers pay online and get the download by email straight away.') + '><b>4. You get paid</b><br>80% to you. Xs keeps 20% for building, hosting and marketing.</div></div>' +\n'<h2>Ideas that sell right now</h2><p class=\"muted\">Tap one to start with it, then change it to make it yours.</p><div class=\"ideas\">' + ideaCards + '</div>' +\n'<div class=\"tabs\"><a href=\"#make\"' + tip('No product yet? The AI writes the whole thing from one line.') + '>Make one with AI</a><a href=\"#own\"' + tip('Already wrote an e-book, course or template? List it in 2 minutes. Same 80% to you.') + '>I already have an e-book or course</a></div>' +\n'<form id=\"make\" method=\"POST\" action=\"' + W + '/xs-studio\"><h2 style=\"margin-top:0\">Make my product</h2>' +\n'<label' + tip('Pick the closest one. The AI may suggest a better format.') + '>What kind of product?</label><select name=\"type\">' + opt + '</select>' +\n'<label' + tip('The clearer the idea, the better the product. Say who it helps and what they get.') + '>Your idea</label><textarea name=\"idea\" rows=\"3\" required maxlength=\"800\" placeholder=\"Example: a guide for Nigerian nurses moving to the UK, step by step\">' + esc(q.idea || '') + '</textarea>' +\n'<input name=\"audience\" maxlength=\"160\" placeholder=\"Who will buy it? (optional, e.g. mums in London)\">' +\n'<div class=\"row\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price in USD (optional, AI suggests)\"' + tip('Most digital products sell best between $3 and $15.') + '><select name=\"lang\" style=\"max-width:150px\"><option>English</option><option>French</option><option>Spanish</option><option>Pidgin English</option><option>Yoruba</option><option>Hausa</option><option>Igbo</option><option>Swahili</option><option>Arabic</option></select></div>' +\n'<input name=\"name\" required maxlength=\"80\" placeholder=\"Your name (shown as the creator)\">' +\n'<input name=\"email\" type=\"email\" required maxlength=\"120\" placeholder=\"Your email (your links and sales come here)\">' +\n'<input name=\"phone\" maxlength=\"30\" placeholder=\"WhatsApp number (optional)\">' +\n'<textarea name=\"payout\" rows=\"2\" required maxlength=\"300\" placeholder=\"How we pay you: bank name, account name and number, or a USDT wallet address\"' + tip('Earnings are paid weekly. Only your share; Xs keeps 20%.') + '></textarea>' +\n'<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>The idea is mine to sell. It is legal, not copied, and not medical, legal or money advice dressed up as a promise. I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Xs keeps 20% of each sale; I get 80%, paid weekly.</label>' +\n'<button>Build my product with AI</button><p class=\"muted\">Free to make. You only share when you sell.</p></form>' +\n'<form id=\"own\" method=\"POST\" action=\"' + W + '/xs-studio\"><input type=\"hidden\" name=\"mode\" value=\"own\"><h2 style=\"margin-top:0\">Sell my own e-book, course or template</h2><p class=\"muted\">You made it, we sell it. The AI writes the sales page, designs a cover and posts it. Buyers get your file by email the moment they pay.</p>' +\n'<label' + tip('Pick the closest one.') + '>What is it?</label><select name=\"type\">' + opt + '</select>' +\n'<input name=\"title\" required maxlength=\"90\" placeholder=\"Title of your product\">' +\n'<textarea name=\"description\" rows=\"3\" required maxlength=\"1500\" placeholder=\"What is inside and who it helps (2 to 5 lines)\"></textarea>' +\n'<label' + tip('Upload your PDF or video to Google Drive, Dropbox or OneDrive, set sharing to anyone with the link, and paste the link here. Buyers only see it after paying.') + '>Download link to your file</label><input name=\"file_url\" maxlength=\"500\" placeholder=\"https://drive.google.com/... (or paste the text below)\">' +\n'<textarea name=\"content\" rows=\"5\" maxlength=\"60000\" placeholder=\"No link? Paste the full text of your e-book or guide here instead\"></textarea>' +\n'<div class=\"row\"><input name=\"price\" inputmode=\"decimal\" placeholder=\"Price in USD (optional, AI suggests)\"' + tip('Prices show in each buyer&rsquo;s own currency.') + '><select name=\"lang\" style=\"max-width:150px\"><option>English</option><option>French</option><option>Spanish</option><option>Portuguese</option><option>Pidgin English</option><option>Yoruba</option><option>Hausa</option><option>Igbo</option><option>Swahili</option><option>Arabic</option><option>Hindi</option><option>Japanese</option><option>German</option></select></div>' +\n'<input name=\"name\" required maxlength=\"80\" placeholder=\"Your name or brand (shown as the creator)\">' +\n'<input name=\"email\" type=\"email\" required maxlength=\"120\" placeholder=\"Your email (sales and payouts news come here)\">' +\n'<input name=\"phone\" maxlength=\"30\" placeholder=\"WhatsApp number (optional)\">' +\n'<textarea name=\"payout\" rows=\"2\" required maxlength=\"300\" placeholder=\"How we pay you: bank name, account name and number, or a USDT wallet address\"></textarea>' +\n'<label class=\"chk\"><input type=\"checkbox\" name=\"terms\" value=\"v1\" required>I own the rights to this product. It is legal and not copied. I agree to the <a href=\"' + W + '/xscrowsure?p=terms\" target=\"_blank\">Terms</a>. Xs keeps 20% of each sale; I get 80%, paid weekly.</label>' +\n'<button>List my product</button><p class=\"muted\">Free to list. Goes live in about a minute.</p></form>' +\n'<h2>Why sell here?</h2><table><tr><th>What you get</th><th>Why it helps you</th></tr><tr><td>AI writes the full product</td><td>No writing skills needed. Done in minutes.</td></tr><tr><td>Cover designed for you</td><td>Good covers get more clicks.</td></tr><tr><td>Posted on Instagram and Facebook</td><td>Buyers find you without paying for ads.</td></tr><tr><td>Sold in 15 currencies</td><td>Buyers in the UK, US, Nigeria and more pay in their own money.</td></tr><tr><td>Instant delivery</td><td>Buyers get the file by email. You do nothing.</td></tr></table>' +\n'</div></body></html>';\nreturn [{ json: { html } }];\n"
+      },
+      "id": "98e085bd-cf9e-42e6-a45d-314e75bc000c",
+      "name": "Build Studio Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        2016
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "771efd23-2549-4124-ae84-0dcfc42ff0b9",
+      "name": "Send Studio Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        2016
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xs-studio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a146b19b-dec0-4d1b-bc77-4cb4b6f3a853",
+      "name": "Studio Request Sent",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        2016
+      ],
+      "webhookId": "d0aece24-9b10-4ef0-a2ec-6e31462d3825"
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst b = ($('Studio Request Sent').first().json || {}).body || {};\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst page = (h, p) => '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Xs AI Studio</title></head><body style=\"font-family:system-ui,sans-serif;background:#f4f5f7;text-align:center;padding:50px 18px\"><div style=\"max-width:540px;margin:auto;background:#fff;border-radius:14px;padding:26px;border-top:5px solid #f97316\"><h2>' + h + '</h2>' + p + '<p><a style=\"color:#f97316\" href=\"' + W + '/xscrowsure?p=brand-derbyshire\">See the creator store</a> &middot; <a style=\"color:#f97316\" href=\"' + W + '/xs-studio\">Make another</a></p></div></body></html>';\nconst clean = (v, n) => String(v == null ? '' : v).replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, n);\nconst email = clean(b.email, 120).toLowerCase();\nconst own = String(b.mode || '') === 'own';\nconst otitle = clean(b.title, 90);\nconst odesc = clean(b.description, 1500);\nconst ofile = clean(b.file_url, 500);\nconst ocontent = String(b.content == null ? '' : b.content).replace(/\\r/g, '').slice(0, 60000);\nconst idea = own ? clean(otitle + ' - ' + odesc, 800) : clean(b.idea, 800);\nconst name = clean(b.name, 80);\nconst payout = clean(b.payout, 300);\nconst TYPES = { ebook: 'E-book or guide', course: 'Mini course', planner: 'Planner or checklist', templates: 'Template pack', prompts: 'AI prompt pack', recipes: 'Recipe book', business: 'Business plan or toolkit', kids: 'Kids activity or learning book' };\nconst type = TYPES[b.type] ? b.type : 'ebook';\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email) || idea.length < 8 || !name || !payout) return [{ json: { ok: false, html: page('A few details are missing', '<p>Please go back and add your idea, name, email and how we should pay you.</p>') } }];\nif (String(b.terms || '') !== 'v1') return [{ json: { ok: false, html: page('Please accept the terms', '<p>Go back and tick the box, then press Build.</p>') } }];\nif (/\\b(casino|betting tips|fixed match|hack|crack|cheat|porn|nude|weapon|gun|drugs?|cocaine|fake (id|document|passport)|loan app|ponzi|guaranteed (profit|returns?))\\b/i.test(idea + ' ' + clean(b.audience, 160))) return [{ json: { ok: false, html: page('We cannot make this one', '<p>This idea looks like something we are not allowed to sell. Try a guide, planner, course or template instead.</p>') } }];\nif (own && (otitle.length < 3 || odesc.length < 20 || (!/^https?:\\/\\/\\S+$/i.test(ofile) && ocontent.replace(/\\s+/g, ' ').length < 300))) return [{ json: { ok: false, html: page('Add your product file', '<p>Please add a title, a short description, and either a download link (Google Drive, Dropbox or OneDrive, set to &ldquo;anyone with the link&rdquo;) or paste the full text of your product.</p>') } }];\nconst stamp = new Date().toISOString().slice(2, 10).replace(/-/g, '');\nconst rnd = n => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');\nconst code = 'DIG-' + stamp + '-' + rnd(4);\nconst owner_key = rnd(18);\nconst price = Math.round(Math.min(Math.max(Number(String(b.price || '').replace(/[^0-9.]/g, '')) || 0, 0), 200) * 100) / 100;\nconst lang = clean(b.lang, 30) || 'English';\nconst prompt = own ? JSON.stringify({ mode: 'own', product_type: TYPES[type], title: otitle, description: odesc, sample_text: ocontent.slice(0, 2500), audience: clean(b.audience, 160), creator: name, language: lang, creator_price_usd: price || null }) : JSON.stringify({ product_type: TYPES[type], idea, audience: clean(b.audience, 160), creator: name, language: lang, creator_price_usd: price || null });\nconst link = W + '/xs-studio-file?c=' + code + '&k=' + owner_key;\nconst html = own ? page('Your product is being listed', '<p>The AI is writing the sales page and designing a cover for <b>' + esc(otitle) + '</b>. It takes about 1 minute.</p><p>We will email <b>' + esc(email) + '</b> your store link when it is live.</p><p style=\"font-size:.9rem;color:#6b7280\">Your private link (save it):<br><a href=\"' + link + '\">' + link + '</a></p>') : page('Your product is being built', '<p>The AI is writing <b>your ' + esc(TYPES[type].toLowerCase()) + '</b> now. It takes about 3 minutes.</p><p>We will email <b>' + esc(email) + '</b> your private link and your store link when it is live.</p><p style=\"font-size:.9rem;color:#6b7280\">Your private link (save it):<br><a href=\"' + link + '\">' + link + '</a><br>It opens once the product is ready.</p>');\nreturn [{ json: { ok: true, html, code, owner_key, type, type_name: TYPES[type], idea, audience: clean(b.audience, 160), name, email, phone: clean(b.phone, 30), payout, lang, price, prompt, link, own, otitle, odesc, ofile, ocontent } }];\n"
+      },
+      "id": "31c3ef8a-8ad1-4f0b-b40e-2d08f793b453",
+      "name": "Check Studio Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1aed4acd-807e-41aa-997d-bd91058f25df",
+      "name": "Request OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "88c11c76-a158-459c-a1ba-e3f733b4e648",
+      "name": "Show Building Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Creator request (JSON):\n{{ $('Check Studio Request').item.json.prompt }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are the product builder in the Xs AI Digital Product Studio. A creator gives you an idea. You decide if it can sell, then write the COMPLETE digital product so a buyer gets real value. Write in the language the creator chose. Use simple, clear, practical language with real steps, examples, numbers, checklists and tables. Never promise income, cures or guaranteed results. Do not copy any brand, book or course. Reject anything illegal, adult, gambling, hacking, fake documents, weapons, hate, or medical/legal/financial advice presented as professional advice (general tips with a short safety note are fine).\nReturn ONLY one JSON object, no other text:\n{\"verdict\":\"ok or reject\",\"reason\":\"short reason if reject\",\"title\":\"catchy, clear title, max 70 chars\",\"subtitle\":\"one line promise, max 120 chars\",\"category_sub\":\"one of: Guides, Courses, Planners, Templates, AI Prompts, Recipes, Business Tools, Kids\",\"price_usd\":number between 2.99 and 29 that fits the market,\"why_it_sells\":\"one sentence for the creator\",\"description\":\"sales text for the store, 80 to 140 words, benefit-led\",\"bullets\":[\"5 short what-you-get points\"],\"sections\":[{\"heading\":\"chapter title\",\"html\":\"chapter body as simple HTML using only p, h3, ul, ol, li, b, i, table, tr, th, td\"}],\"cover_prompt\":\"short description of a striking cover image, colours and one visual idea, no text instructions\",\"caption\":\"Instagram/Facebook caption, 2 to 4 short lines with a hook and a call to buy\",\"hashtags\":[\"6 relevant hashtags without #\"]}\nRules for sections: 6 to 10 chapters. Each chapter must be at least 350 words, 2500 to 4000 words in total; short chapters are not acceptable. For a planner, checklist, template or prompt pack, the chapters must contain the actual usable tables, checklists, templates or numbered prompts, not a description of them. For a course, each chapter is a lesson with a task at the end. Start with a short welcome chapter and end with a quick-action plan.\nOWN PRODUCTS: if the request has \"mode\":\"own\", the creator already made the product. Do NOT write it. Keep their title (fix spelling only), only reject it if it is illegal or clearly copied from a famous brand or book, and return the same JSON with \"sections\": [] and every store field (subtitle, category_sub, price_usd, why_it_sells, description, bullets, cover_prompt, caption, hashtags) written from their title, description and sample text.\n"
+        }
+      },
+      "id": "ce4ba999-ef71-4cd9-a1b6-9252dd26808d",
+      "name": "AI Builds the Product",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        2144
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst r = $('Check Studio Request').first().json;\nconst j = $input.first().json || {};\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nlet txt = '';\ntry { txt = (j.output || []).filter(o => o.type === 'message').map(o => (o.content || []).map(c => typeof c.text === 'string' ? c.text : '').join('')).join('\\n'); } catch (e) { txt = ''; }\nif (!txt && typeof j.text === 'string') txt = j.text;\nlet a = {};\nconst m = txt.match(/\\{[\\s\\S]*\\}/);\ntry { a = m ? JSON.parse(m[0]) : {}; } catch (e) { try { a = JSON.parse(m[0].replace(/[\\u0000-\\u001f]+/g, ' ')); } catch (e2) { a = {}; } }\nconst safe = h => String(h || '').replace(/<\\s*(script|iframe|object|embed|style|form|input|link|meta)[\\s\\S]*?(<\\/\\s*\\1\\s*>|>)/gi, '').replace(/\\son\\w+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)/gi, '').replace(/javascript:/gi, '');\nconst sections = (Array.isArray(a.sections) ? a.sections : []).filter(s => s && s.heading && s.html).slice(0, 14).map(s => ({ heading: String(s.heading).slice(0, 120), html: safe(s.html) }));\nconst words = sections.map(s => s.html.replace(/<[^>]+>/g, ' ')).join(' ').split(/\\s+/).filter(Boolean).length;\nif (r.own && a.verdict === 'reject') return [{ json: { ok: false, reason: String(a.reason || 'This product is not something we can sell.'), email: r.email, name: r.name, idea: r.idea } }];\nif (!r.own && (a.verdict === 'reject' || !a.title || sections.length < 3 || words < 600)) {\n  return [{ json: { ok: false, reason: a.verdict === 'reject' ? String(a.reason || 'This idea is not something we can sell.') : 'The AI could not finish your product this time.', email: r.email, name: r.name, idea: r.idea } }];\n}\nconst title = String(r.own ? (r.otitle || a.title) : a.title).replace(/[<>]/g, '').slice(0, 90);\nconst subtitle = String(a.subtitle || '').replace(/[<>]/g, '').slice(0, 140);\nlet price = Number(r.price) > 0 ? Number(r.price) : Number(a.price_usd) || 7;\nprice = Math.min(Math.max(price, 1.99), 99);\nprice = Number(r.price) > 0 ? Math.round(price * 100) / 100 : (price >= 3 ? Math.floor(price) + 0.99 : Math.round(price * 100) / 100);\nconst creatorShare = Math.round(price * 0.80 * 100) / 100;\nconst bullets = (Array.isArray(a.bullets) ? a.bullets : []).slice(0, 6).map(x => String(x).replace(/[<>]/g, '').slice(0, 140));\nconst sub = String(a.category_sub || r.type_name).replace(/[<>\\/]/g, '').slice(0, 40);\nconst description = String(a.description || (r.own ? r.odesc : subtitle)).replace(/[<>]/g, '').slice(0, 1200) + (bullets.length ? '\\n\\nInside:\\n- ' + bullets.join('\\n- ') : '') + (r.own ? '\\n\\nInstant download, delivered by email straight after payment. Made by ' + r.name + '.' : '\\n\\nInstant download, delivered by email straight after payment. ' + sections.length + ' chapters, about ' + Math.round(words / 250) + ' pages. Made by ' + r.name + ' with the Xs AI Studio.');\nconst css = 'body{margin:0;font-family:Georgia,serif;background:#f3f4f6;color:#1f2937;line-height:1.65}.page{max-width:780px;margin:0 auto;background:#fff;padding:36px 30px}.cover{background:linear-gradient(135deg,#111827,#7c2d12);color:#fff;padding:60px 30px;text-align:center;border-radius:10px}.cover h1{font-size:2.1rem;margin:.2em 0}.cover p{color:#fde68a}h2{color:#9a3412;border-bottom:2px solid #fed7aa;padding-bottom:4px;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e5e7eb;padding:7px}.toc a{color:#9a3412}.foot{font-size:.8rem;color:#6b7280;border-top:1px solid #eee;margin-top:3em;padding-top:1em}@media print{body{background:#fff}.noprint{display:none}}';\nconst toc = '<div class=\"toc\"><h2>Contents</h2><ol>' + sections.map((s, i) => '<li><a href=\"#s' + i + '\">' + esc(s.heading) + '</a></li>').join('') + '</ol></div>';\nconst head = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + esc(title) + '</title><style>' + css + '</style></head><body><div class=\"page\">';\nconst coverBlock = '<div class=\"cover\"><h1>' + esc(title) + '</h1><p>' + esc(subtitle) + '</p><p style=\"color:#fff\">By ' + esc(r.name) + '</p></div>';\nconst body = sections.map((s, i) => '<h2 id=\"s' + i + '\">' + (i + 1) + '. ' + esc(s.heading) + '</h2>' + s.html).join('');\nconst foot = '<div class=\"foot\">&copy; ' + new Date().getFullYear() + ' ' + esc(r.name) + '. Sold through Xs by Xscrowsure (Derbyshire creator store). Licensed to the buyer for personal use; do not resell or share. This guide is general information, not professional advice.</div>';\nconst ownParas = String(r.ocontent || '').split(/\\n\\s*\\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p).replace(/\\n/g, '<br>') + '</p>');\nconst ownWords = String(r.ocontent || '').split(/\\s+/).filter(Boolean).length;\nconst dl = r.ofile ? '<p style=\"text-align:center;margin:30px 0\"><a href=\"' + esc(r.ofile) + '\" style=\"background:#f97316;color:#fff;padding:14px 26px;border-radius:10px;text-decoration:none;font-family:Arial;font-weight:700\">Download your file</a></p><p style=\"text-align:center;font-family:Arial;font-size:.85rem;color:#6b7280\">Save a copy to your phone or computer.</p>' : '';\nconst file_html = r.own ? head + coverBlock + dl + ownParas.join('') + foot + '</div></body></html>' : head + '<p class=\"noprint\" style=\"text-align:right;font-family:Arial;font-size:.85rem\"><a href=\"javascript:window.print()\">Save as PDF / print</a></p>' + coverBlock + toc + body + foot + '</div></body></html>';\nconst preview_html = r.own ? coverBlock + '<p>' + esc(r.odesc) + '</p>' + (ownParas.length ? '<h2>Free sample</h2>' + ownParas.slice(0, 3).join('') : '') : coverBlock + toc + '<h2>' + esc(sections[0].heading) + '</h2>' + sections[0].html;\nconst caption = String(a.caption || (title + ' - ' + subtitle)).replace(/[<>]/g, '').slice(0, 600);\nconst hashtags = (Array.isArray(a.hashtags) ? a.hashtags : String(a.hashtags || '').split(/[\\s,]+/)).map(h => '#' + String(h).replace(/[^A-Za-z0-9_]/g, '')).filter(h => h.length > 2).slice(0, 8).join(' ');\nconst cover_prompt = 'Professional digital product cover for a ' + r.type_name.toLowerCase() + ' titled \"' + title + '\". ' + String(a.cover_prompt || '').slice(0, 600) + ' Bold readable title text \"' + title + '\" at the top, clean modern design, rich colours, no extra words, no watermark.';\nreturn [{ json: { ok: true, code: r.code, owner_key: r.owner_key, title, subtitle, price, creatorShare, description, category: 'Digital Products / ' + sub, sub, type: r.type, type_name: r.type_name, name: r.name, email: r.email, phone: r.phone, payout: r.payout, file_html, preview_html, caption: caption + '\\n\\n' + hashtags + ' #ad', why: String(a.why_it_sells || '').slice(0, 400), words: r.own ? ownWords : words, chapters: r.own ? 0 : sections.length, own: !!r.own, cover_prompt: cover_prompt.slice(0, 3800), link: r.link, listing_url: W + '/xscrowsure?p=listing&code=' + r.code } }];\n"
+      },
+      "id": "6a9f7963-6e3e-4b9b-bda2-4a185c08d379",
+      "name": "Assemble Product",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b84ad1-8196-4fa8-9e19-1dab19060151",
+      "name": "Product Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        2320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-image-1-mini",
+          "cachedResultName": "GPT-IMAGE-1-MINI"
+        },
+        "prompt": "={{ $json.cover_prompt }}",
+        "options": {
+          "quality": "low",
+          "size": "1024x1536"
+        }
+      },
+      "id": "634e8df7-e632-47a2-80db-d2bedafc6578",
+      "name": "AI Designs the Cover",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1024,
+        2224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 700,
+        "height": 1050,
+        "options": {
+          "fileName": "cover.jpg",
+          "format": "jpeg",
+          "quality": 72
+        }
+      },
+      "id": "52c68409-cfaa-4b18-98b4-a3e3c47c64f0",
+      "name": "Shrink Cover",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        2224
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Assemble Product').first().json;\nconst it = $input.first();\nlet photo_data = '';\ntry {\n  const bin = it.binary || {};\n  const key = Object.keys(bin)[0];\n  if (key) {\n    const buf = await this.helpers.getBinaryDataBuffer(0, key);\n    const mime = bin[key].mimeType || 'image/jpeg';\n    if (buf && buf.length > 2000 && buf.length < 700000) photo_data = 'data:' + mime + ';base64,' + buf.toString('base64');\n  }\n} catch (e) { photo_data = ''; }\nreturn [{ json: Object.assign({}, p, { photo_data, image_url: 'https://astersystem.app.n8n.cloud/webhook/xscrowsure-img?code=' + p.code, has_cover: !!photo_data }) }];\n"
+      },
+      "id": "8c0075fc-67ef-47f5-ba83-c46e00fb3b7a",
+      "name": "Make Cover Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lqzKpGGiOPIZrZsa",
+          "cachedResultName": "dh_studio_files"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "product_code": "={{ $('Make Cover Data').item.json.code }}",
+            "owner_key": "={{ $('Make Cover Data').item.json.owner_key }}",
+            "title": "={{ $('Make Cover Data').item.json.title }}",
+            "creator_email": "={{ $('Make Cover Data').item.json.email }}",
+            "product_type": "={{ $('Make Cover Data').item.json.type_name }}",
+            "preview_html": "={{ $('Make Cover Data').item.json.preview_html }}",
+            "file_html": "={{ $('Make Cover Data').item.json.file_html }}",
+            "payout": "={{ $('Make Cover Data').item.json.payout }}",
+            "status": "live"
+          },
+          "schema": [
+            {
+              "id": "product_code",
+              "displayName": "product_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "owner_key",
+              "displayName": "owner_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creator_email",
+              "displayName": "creator_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_type",
+              "displayName": "product_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "preview_html",
+              "displayName": "preview_html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_html",
+              "displayName": "file_html",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payout",
+              "displayName": "payout",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9778a403-136e-49ad-af28-15ce2ee7c8c2",
+      "name": "Save Product File",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "g56fm4qmYMAzdVXw",
+          "cachedResultName": "dh_products"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "product_code": "={{ $('Make Cover Data').item.json.code }}",
+            "title": "={{ $('Make Cover Data').item.json.title }}",
+            "description": "={{ $('Make Cover Data').item.json.description }}",
+            "category": "={{ $('Make Cover Data').item.json.sub }}",
+            "price_ngn": "={{ $('Make Cover Data').item.json.price }}",
+            "license_type": "studio-usd",
+            "seller_name": "={{ $('Make Cover Data').item.json.name }}",
+            "seller_email": "={{ $('Make Cover Data').item.json.email }}",
+            "status": "studio",
+            "cover_url": "={{ $('Make Cover Data').item.json.image_url }}",
+            "download_url": "={{ $('Make Cover Data').item.json.link }}",
+            "sales_count": 0,
+            "tags": "={{ $('Make Cover Data').item.json.caption }}"
+          },
+          "schema": [
+            {
+              "id": "product_code",
+              "displayName": "product_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_ngn",
+              "displayName": "price_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "license_type",
+              "displayName": "license_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cover_url",
+              "displayName": "cover_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "download_url",
+              "displayName": "download_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sales_count",
+              "displayName": "sales_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags",
+              "displayName": "tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b4062239-9f11-4cdf-bb9b-f34d4ec25ff7",
+      "name": "Save Studio Product",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DO3gLvRw29Dk7asY",
+          "cachedResultName": "xs_listings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "listing_code": "={{ $('Make Cover Data').item.json.code }}",
+            "title": "={{ $('Make Cover Data').item.json.title }}",
+            "description": "={{ $('Make Cover Data').item.json.description }}",
+            "category": "={{ $('Make Cover Data').item.json.category }}",
+            "price": "={{ $('Make Cover Data').item.json.price }}",
+            "currency": "USD",
+            "price_usd": "={{ $('Make Cover Data').item.json.price }}",
+            "cost_usd": "={{ $('Make Cover Data').item.json.creatorShare }}",
+            "price_unit": "per download",
+            "listing_type": "digital",
+            "brand": "derbyshire",
+            "sold_by": "inhouse",
+            "source": "studio",
+            "status": "live",
+            "verify_status": "studio",
+            "item_condition": "New",
+            "country": "WW",
+            "location": "Online - instant download worldwide",
+            "seller_name": "={{ $('Make Cover Data').item.json.name }}",
+            "seller_email": "={{ $('Make Cover Data').item.json.email }}",
+            "seller_phone": "={{ $('Make Cover Data').item.json.phone }}",
+            "image_url": "={{ $('Make Cover Data').item.json.image_url }}",
+            "photo_data": "={{ $('Make Cover Data').item.json.photo_data }}",
+            "supplier_link": "={{ $('Make Cover Data').item.json.link }}",
+            "enquiry_count": 0,
+            "attrs": "={{ JSON.stringify({ chapters: $('Make Cover Data').item.json.chapters, words: $('Make Cover Data').item.json.words, creator_share_pct: 80 }) }}"
+          },
+          "schema": [
+            {
+              "id": "listing_code",
+              "displayName": "listing_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_usd",
+              "displayName": "price_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost_usd",
+              "displayName": "cost_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price_unit",
+              "displayName": "price_unit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "listing_type",
+              "displayName": "listing_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sold_by",
+              "displayName": "sold_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verify_status",
+              "displayName": "verify_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item_condition",
+              "displayName": "item_condition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_name",
+              "displayName": "seller_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_email",
+              "displayName": "seller_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seller_phone",
+              "displayName": "seller_phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image_url",
+              "displayName": "image_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "photo_data",
+              "displayName": "photo_data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "supplier_link",
+              "displayName": "supplier_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enquiry_count",
+              "displayName": "enquiry_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attrs",
+              "displayName": "attrs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c0df09ed-ab6c-4223-b19f-491eb2c593e9",
+      "name": "List in Creator Store",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2144,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "owner_email",
+              "keyValue": "={{ $('Make Cover Data').item.json.email }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "live"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "89934ca5-2552-40da-a1fe-4da2aa558b88",
+      "name": "Find Creator Shop",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2368,
+        2224
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.store_code || \"\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e49cda89-4148-4801-92eb-9fb1afd7177f",
+      "name": "Has an Xs Shop?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        2224
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "r43Wxx1NuN8AiYpm",
+          "cachedResultName": "xs_stores"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "store_code",
+              "keyValue": "={{ $json.store_code }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "item_codes": "={{ [$('Make Cover Data').item.json.code].concat(String($json.item_codes || '').split(',').filter(Boolean)).slice(0, 200).join(',') }}"
+          },
+          "schema": [
+            {
+              "id": "item_codes",
+              "displayName": "item_codes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87f426f3-ceb4-4489-8298-0ce23845ee49",
+      "name": "Add to Creator Shop",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2816,
+        2144
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Make Cover Data').item.json.email }}",
+        "subject": "=You're in business: {{ $('Make Cover Data').item.json.title }} is live",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><h2 style=\"color:#f97316\">Your product is live, {{ $('Make Cover Data').item.json.name }}</h2><p><b>{{ $('Make Cover Data').item.json.title }}</b><br>{{ $('Make Cover Data').item.json.subtitle }}</p><p>{{ $('Make Cover Data').item.json.chapters ? $('Make Cover Data').item.json.chapters + ' chapters, about ' + Math.round($('Make Cover Data').item.json.words / 250) + ' pages.' : 'Your own product, listed as you sent it, with a new cover and sales text.' }} Price: <b>${{ Number($('Make Cover Data').item.json.price).toFixed(2) }}</b>. You get <b>${{ Number($('Make Cover Data').item.json.creatorShare).toFixed(2) }}</b> per sale (80%).</p><p>Why it should sell: {{ $('Make Cover Data').item.json.why }}</p><p><a href=\"{{ $('Make Cover Data').item.json.listing_url }}\" style=\"background:#f97316;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none\">Your store page (share this)</a></p><p>Read your full product (private, do not share): <a href=\"{{ $('Make Cover Data').item.json.link }}\">{{ $('Make Cover Data').item.json.link }}</a></p><p><b>Post this today to sell faster:</b><br>{{ $('Make Cover Data').item.json.caption.replace(/\\n/g, '<br>') }}<br>{{ $('Make Cover Data').item.json.listing_url }}</p><p>Xs also posts it on our Instagram and Facebook. Earnings are paid weekly to: {{ $('Make Cover Data').item.json.payout }}</p><p>Make another product any time: https://astersystem.app.n8n.cloud/webhook/xs-studio</p><p>Xs by Xscrowsure - You're in Business Now</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs AI Studio"
+        }
+      },
+      "id": "d237be48-5d48-435f-af7c-e49a8eb3cdc8",
+      "name": "Email Creator Product Live",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3040,
+        2224
+      ],
+      "webhookId": "76fc3460-a369-4fc9-9d36-b032f2e69994",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Your Xs AI Studio product needs one more try",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><p>Hi {{ $json.name }},</p><p>We could not finish your product this time.</p><p>Reason: {{ $json.reason }}</p><p>Your idea: <i>{{ $json.idea }}</i></p><p>Try again with a clearer idea, or pick one of the best-selling ideas on the Studio page: https://astersystem.app.n8n.cloud/webhook/xs-studio</p><p>Xs AI Studio</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs AI Studio"
+        }
+      },
+      "id": "8ea902c9-e0be-4b71-a64e-fcb9cbec37d6",
+      "name": "Email Creator Try Again",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        2416
+      ],
+      "webhookId": "3cf316e5-4b82-4d96-b6ab-5bb5578cf082",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "00b624cb-2680-4be3-b2ac-72258c5dd14e",
+      "name": "Show Request Problem",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        2336
+      ]
+    },
+    {
+      "parameters": {
+        "path": "xs-studio-file",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e0302a0d-4fbd-4b6a-bf5b-3d7c84ce5685",
+      "name": "Studio File Opened",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        2240
+      ],
+      "webhookId": "7d14b455-ae17-4cf3-904b-6f157a020cec"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lqzKpGGiOPIZrZsa",
+          "cachedResultName": "dh_studio_files"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.query.c || \"none\" }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d8ca6a67-ab2b-4109-9bc0-b00e106ba7cd",
+      "name": "Find Studio File",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        2368
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $('Studio File Opened').first().json.query.k || 'none' }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "30879256-7d08-492b-b089-86b33f35e979",
+      "name": "Find Buyer Order",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        2368
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const W = 'https://astersystem.app.n8n.cloud/webhook';\nconst q = ($('Studio File Opened').first().json || {}).query || {};\nconst f = $('Find Studio File').first().json || {};\nconst o = $('Find Buyer Order').first().json || {};\nconst k = String(q.k || '');\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nif (!f.product_code) {\n  return [{ json: { html: '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"refresh\" content=\"30\"></head><body style=\"font-family:system-ui;text-align:center;padding:60px 18px\"><h2>Your product is still being built</h2><p>This page refreshes by itself. If it is still not ready after 10 minutes, check your email.</p><p><a href=\"' + W + '/xs-studio\">Back to the AI Studio</a></p></body></html>' } }];\n}\nconst isOwner = k && k === f.owner_key;\nconst isBuyer = k && o.reference === k && o.status === 'paid' && o.listing_code === f.product_code;\nif (isOwner || isBuyer) {\n  const bar = isOwner ? '<div style=\"font-family:Arial;background:#111827;color:#fff;padding:12px;text-align:center;font-size:.9rem\">Creator view. Your store page: <a style=\"color:#fdba74\" href=\"' + W + '/xscrowsure?p=listing&code=' + esc(f.product_code) + '\">' + W + '/xscrowsure?p=listing&code=' + esc(f.product_code) + '</a> &middot; share it anywhere to sell more.</div>' : '';\n  return [{ json: { html: String(f.file_html || '').replace('<body>', '<body>' + bar) } }];\n}\nconst buy = W + '/xscrowsure?p=listing&code=' + encodeURIComponent(f.product_code);\nreturn [{ json: { html: '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Preview: ' + esc(f.title) + '</title><style>body{margin:0;font-family:Georgia,serif;background:#f3f4f6;color:#1f2937;line-height:1.65}.page{max-width:780px;margin:0 auto;background:#fff;padding:30px}.cover{background:linear-gradient(135deg,#111827,#7c2d12);color:#fff;padding:50px 26px;text-align:center;border-radius:10px}.cover p{color:#fde68a}h2{color:#9a3412}.buy{position:sticky;bottom:0;background:#fff;border-top:3px solid #f97316;padding:14px;text-align:center;font-family:Arial}.buy a{background:#f97316;color:#fff;padding:12px 26px;border-radius:10px;text-decoration:none;font-weight:700}</style></head><body><div class=\"page\"><p style=\"font-family:Arial;color:#9a3412;font-weight:700\">Free preview</p>' + String(f.preview_html || '') + '<p style=\"font-family:Arial;color:#6b7280\">The rest of this ' + esc(String(f.product_type || 'product').toLowerCase()) + ' unlocks after purchase.</p></div><div class=\"buy\"><a href=\"' + buy + '\">Get the full version</a></div></body></html>' } }];\n"
+      },
+      "id": "8d74531c-002d-4c26-9e11-5b19cde2c6ae",
+      "name": "Build File Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        2368
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      },
+      "id": "de421b73-b956-45e5-92ff-aba32b806ea8",
+      "name": "Send File Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        944,
+        2368
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/5 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "2d9f0c5a-2022-4b7f-9d54-f57e457be6bd",
+      "name": "Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2464
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "paid"
+            },
+            {
+              "keyName": "section",
+              "keyValue": "digital"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "d82b7802-be99-4fc1-a3a2-bb39b8c021c5",
+      "name": "Get Paid Studio Orders",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        2592
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Paid studio orders that have not had their download link yet.\nconst W = 'https://astersystem.app.n8n.cloud/webhook';\nconst out = [];\nfor (const it of $input.all()) {\n  const o = it.json || {};\n  if (!o.reference || o.status !== 'paid' || String(o.listing_code || '').indexOf('DIG-') !== 0) continue;\n  if (/delivered/i.test(String(o.followup || ''))) continue;\n  out.push({ json: { row_id: o.id, reference: o.reference, listing_code: o.listing_code, title: o.title, buyer_name: o.buyer_name || 'there', buyer_email: o.buyer_email, amount_usd: Number(o.amount_usd) || 0, amount_ngn: Number(o.amount_ngn) || 0, followup: String(o.followup || ''), link: W + '/xs-studio-file?c=' + encodeURIComponent(o.listing_code) + '&k=' + encodeURIComponent(o.reference) } });\n  if (out.length >= 20) break;\n}\nreturn out;\n"
+      },
+      "id": "73725512-aa67-4755-88af-0c0673d348ee",
+      "name": "Pick Undelivered",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        2592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lqzKpGGiOPIZrZsa",
+          "cachedResultName": "dh_studio_files"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "product_code",
+              "keyValue": "={{ $json.listing_code }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "4cc794fe-2d4c-408c-8830-ae740a870ceb",
+      "name": "Find Product File",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        2592
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Pick Undelivered').item.json.buyer_email }}",
+        "subject": "=Your download: {{ $('Pick Undelivered').item.json.title }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><h2 style=\"color:#f97316\">Thank you, {{ $('Pick Undelivered').item.json.buyer_name }}</h2><p>Your copy of <b>{{ $('Pick Undelivered').item.json.title }}</b> is ready.</p><p><a href=\"{{ $('Pick Undelivered').item.json.link }}\" style=\"background:#f97316;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none\">Open my download</a></p><p>Tip: open it and choose \"Save as PDF / print\" to keep a copy on your phone or computer. This link is yours; please do not share it.</p><p>Reference: {{ $('Pick Undelivered').item.json.reference }}</p><p>Xs by Xscrowsure - Derbyshire creator store</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs by Xscrowsure"
+        }
+      },
+      "id": "f06c9b88-8a11-4e38-8df3-5df943b46d29",
+      "name": "Email Buyer Download",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        2592
+      ],
+      "webhookId": "562ff0c9-12cb-41cf-a378-a365515e309a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fBkn4H7J72Z1xKmJ",
+          "cachedResultName": "xs_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "reference",
+              "keyValue": "={{ $('Pick Undelivered').item.json.reference }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "followup": "={{ ($('Pick Undelivered').item.json.followup ? $('Pick Undelivered').item.json.followup + ' | ' : '') + 'delivered ' + $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "followup",
+              "displayName": "followup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "347ecb3f-52a0-4143-8e74-86cc87997608",
+      "name": "Mark Delivered",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        2592
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reference": "={{ $('Pick Undelivered').item.json.reference }}",
+            "product_code": "={{ $('Pick Undelivered').item.json.listing_code }}",
+            "amount_ngn": "={{ $('Pick Undelivered').item.json.amount_ngn }}",
+            "buyer_email": "={{ $('Pick Undelivered').item.json.buyer_email }}",
+            "creator_email": "={{ $('Find Product File').item.json.creator_email || '' }}",
+            "creator_usd": "={{ Math.round($('Pick Undelivered').item.json.amount_usd * 0.80 * 100) / 100 }}",
+            "xs_fee_usd": "={{ Math.round($('Pick Undelivered').item.json.amount_usd * 0.20 * 100) / 100 }}",
+            "platform_fee_ngn": "={{ Math.round($('Pick Undelivered').item.json.amount_ngn * 0.20) }}",
+            "paid_at": "={{ $now.toISO() }}",
+            "status": "owed"
+          },
+          "schema": [
+            {
+              "id": "reference",
+              "displayName": "reference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_code",
+              "displayName": "product_code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_ngn",
+              "displayName": "amount_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "buyer_email",
+              "displayName": "buyer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creator_email",
+              "displayName": "creator_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creator_usd",
+              "displayName": "creator_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "xs_fee_usd",
+              "displayName": "xs_fee_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "platform_fee_ngn",
+              "displayName": "platform_fee_ngn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paid_at",
+              "displayName": "paid_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0da254e0-fe75-4d9c-9065-132529f6625c",
+      "name": "Log Creator Earning",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        2592
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Find Product File').item.json.creator_email }}",
+        "subject": "=You made a sale: {{ $('Pick Undelivered').item.json.title }}",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:600px\"><h2 style=\"color:#16a34a\">Cha-ching! You made a sale</h2><p><b>{{ $('Pick Undelivered').item.json.title }}</b> just sold for ${{ Number($('Pick Undelivered').item.json.amount_usd).toFixed(2) }}.</p><p>Your 80%: <b>${{ (Math.round($('Pick Undelivered').item.json.amount_usd * 80) / 100).toFixed(2) }}</b>, paid in this week's payout.</p><p>Want more sales? Share your store link again today, or make your next product: https://astersystem.app.n8n.cloud/webhook/xs-studio</p><p>Xs AI Studio</p></div>",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs AI Studio"
+        }
+      },
+      "id": "b7cff772-0841-429c-be68-50cd655ab695",
+      "name": "Email Creator Sale",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        2592
+      ],
+      "webhookId": "d6637838-036c-4442-981b-f0951efee4d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "5cf40df4-4c64-4d9f-aafe-31d04138895c",
+      "name": "Monday Creator Payouts",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2688
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "bl6j2UynEE7JjmF5",
+          "cachedResultName": "dh_orders"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "owed"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "id": "9057789a-5773-4a7d-90f0-fa9fbfe22de6",
+      "name": "Get Owed Earnings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        2816
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Weekly list of what each studio creator is owed (their 80%).\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst rows = $input.all().map(i => i.json || {}).filter(r => r.status === 'owed' && r.product_code);\nconst by = {};\nfor (const r of rows) {\n  const k = String(r.creator_email || 'unknown');\n  by[k] = by[k] || { email: k, sales: 0, usd: 0, fee: 0 };\n  by[k].sales += 1; by[k].usd += Number(r.creator_usd) || 0; by[k].fee += Number(r.xs_fee_usd) || 0;\n}\nconst list = Object.values(by).sort((a, b) => b.usd - a.usd);\nconst total = list.reduce((s, x) => s + x.usd, 0);\nconst fees = list.reduce((s, x) => s + x.fee, 0);\nconst html = '<div style=\"font-family:Arial,sans-serif;max-width:640px\"><h2 style=\"color:#f97316\">AI Studio: creator payouts due</h2>' + (list.length ? '<p>' + list.length + ' creator(s) are owed <b>$' + total.toFixed(2) + '</b> (their 80%). Xs earned <b>$' + fees.toFixed(2) + '</b>.</p><table style=\"border-collapse:collapse;width:100%\"><tr><th align=\"left\">Creator email</th><th>Sales</th><th align=\"right\">Owed (USD)</th></tr>' + list.map(x => '<tr><td style=\"border-top:1px solid #eee;padding:6px\">' + esc(x.email) + '</td><td align=\"center\" style=\"border-top:1px solid #eee\">' + x.sales + '</td><td align=\"right\" style=\"border-top:1px solid #eee\">$' + x.usd.toFixed(2) + '</td></tr>').join('') + '</table><p>Each creator&rsquo;s bank or wallet is in the payout column of dh_studio_files. After paying, set their rows in dh_orders to status <b>paid</b>.</p>' : '<p>No creator payouts are due this week.</p>') + '</div>';\nreturn [{ json: { html, count: list.length, total } }];\n"
+      },
+      "id": "9ed4eabd-1910-4bd0-9f91-695e19e2a862",
+      "name": "Total Payouts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        2816
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "astermarketingmedia@gmail.com",
+        "subject": "=AI Studio payouts: {{ $json.count }} creator(s), ${{ Number($json.total).toFixed(2) }} due",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "Xs AI Studio"
+        }
+      },
+      "id": "e9b4b0e3-8eb4-4c61-9819-e93a13704a74",
+      "name": "Email Payout List",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        2816
+      ],
+      "webhookId": "690384db-d90a-4248-9303-85c08c44a367",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "15 10,22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "9b822c3a-21c3-4634-b5fe-a50fe52c8059",
+      "name": "Twice a Day Library",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        2912
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Picks the next best-selling idea so the Studio adds 2 new Xs-owned products every day.\nconst IDEAS = [\n  ['ebook', 'How to start a hair braiding business from home: prices, styles, booking and getting clients on Instagram', 'women starting a beauty side hustle', 5.99],\n  ['planner', '90-day savings challenge planner with weekly tracker tables for salary earners and traders', 'people who want to save money', 2.99],\n  ['templates', 'Invoice, receipt, quotation and price list templates for small businesses, ready to fill in', 'small business owners', 3.99],\n  ['prompts', '150 AI prompts for real estate agents to write listings, follow-up messages and social posts', 'property agents', 4.99],\n  ['ebook', 'Canada work and study permit guide: step-by-step from choosing a school to your first job', 'Africans and Asians planning to move to Canada', 7.99],\n  ['course', '5-day course: start a dropshipping store with no stock, one lesson and task per day', 'beginners', 9.99],\n  ['recipes', '25 healthy Nigerian soups and stews with calorie counts and weekly meal plan', 'health-conscious families', 3.99],\n  ['kids', 'Alphabet and numbers learning book with tracing pages and African names and pictures for ages 3 to 6', 'parents of toddlers', 2.99],\n  ['business', 'Business plan template for a mini importation business with costing sheet and supplier checklist', 'new importers', 6.99],\n  ['ebook', 'Skincare routine guide for dark skin: products by budget, routine by skin type, what to avoid', 'women with melanin-rich skin', 4.99],\n  ['planner', 'Pregnancy week-by-week planner and baby shopping checklist with budget tables', 'expectant mothers', 4.99],\n  ['templates', '30 Instagram and WhatsApp status post templates for fashion sellers with caption ideas', 'online fashion sellers', 3.99],\n  ['ebook', 'Car buying guide for Nigeria: checks before you buy a used car, fair prices, papers and avoiding scams', 'first-time car buyers', 4.99],\n  ['prompts', '100 ChatGPT prompts for students: essays, exam revision, CV and job applications', 'students and graduates', 2.99],\n  ['course', '7-day course: become a virtual assistant and get your first foreign client', 'young people seeking remote work', 9.99],\n  ['ebook', 'Poultry farming starter guide for 100 birds: costs, feeding plan, vaccines and selling', 'new farmers', 5.99],\n  ['planner', 'Small business bookkeeping planner: daily sales, expenses, stock and monthly profit tables', 'shop owners and traders', 3.99],\n  ['ebook', 'UK care worker job guide: certificates, interview questions, visa sponsorship and first month tips', 'people seeking UK care jobs', 6.99],\n  ['recipes', 'Small chops and party food recipe book with batch quantities for 50 and 100 guests', 'caterers and party hosts', 4.99],\n  ['templates', 'Tenancy, sales and service agreement templates in plain English for small landlords and freelancers', 'landlords and freelancers', 5.99],\n  ['ebook', 'Make money with your phone: 20 real online jobs and side hustles with how to start each', 'young people', 3.99],\n  ['kids', 'Bible stories activity book with colouring pages, quizzes and memory verses for children 5 to 9', 'Christian parents and Sunday schools', 2.99],\n  ['business', 'Event planning business toolkit: client forms, vendor list, budget sheet and day-of timeline', 'event planners', 6.99],\n  ['ebook', 'Fashion design for beginners: taking measurements, basic patterns and starting a tailoring business', 'aspiring tailors and designers', 5.99],\n  ['planner', 'Fitness and weight loss 30-day planner with home workouts and simple meal tables', 'busy adults', 3.99],\n  ['prompts', '120 AI prompts for church media teams: sermon notes, announcements, flyers and social posts', 'church media volunteers', 3.99],\n  ['ebook', 'USA green card lottery and work visa guide: options, documents, timelines and costs explained', 'people who want to move to the USA', 6.99],\n  ['course', '5-day course: make money selling digital products online, from idea to first sale', 'creators and beginners', 7.99],\n  ['recipes', 'Ghanaian and Nigerian jollof, fried rice and party rice recipes with step-by-step tips', 'home cooks', 2.99],\n  ['templates', 'Job application email, follow-up and salary negotiation templates for remote and abroad jobs', 'job seekers', 3.99]\n];\nconst now = new Date();\nconst day = Math.floor((now - new Date(now.getUTCFullYear(), 0, 0)) / 86400000);\nconst slot = now.getUTCHours() < 16 ? 0 : 1;\nconst idx = (day * 2 + slot) % IDEAS.length;\nconst i = IDEAS[idx];\nreturn [{ json: { type: i[0], idea: i[1], audience: i[2], price: String(i[3]), lang: 'English', name: 'Xs Studio', email: 'astermarketingmedia@gmail.com', payout: 'Xs in-house product (no payout)', terms: 'v1', idx } }];\n"
+      },
+      "id": "dd55afe2-a120-4c8f-83f0-42f27ea43824",
+      "name": "Pick Next Best-Seller Idea",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        3040
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://astersystem.app.n8n.cloud/webhook/xs-studio",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "type",
+              "value": "={{ $json.type }}"
+            },
+            {
+              "name": "idea",
+              "value": "={{ $json.idea }}"
+            },
+            {
+              "name": "audience",
+              "value": "={{ $json.audience }}"
+            },
+            {
+              "name": "price",
+              "value": "={{ $json.price }}"
+            },
+            {
+              "name": "lang",
+              "value": "English"
+            },
+            {
+              "name": "name",
+              "value": "Xs Studio"
+            },
+            {
+              "name": "email",
+              "value": "astermarketingmedia@gmail.com"
+            },
+            {
+              "name": "payout",
+              "value": "Xs in-house product (no payout)"
+            },
+            {
+              "name": "terms",
+              "value": "v1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "b844d5de-8b29-4f3f-93c5-e92f046e944a",
+      "name": "Send Idea to Studio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        3040
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Storefront Visit": {
+      "main": [
+        [
+          {
+            "node": "Get Live Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Live Products": {
+      "main": [
+        [
+          {
+            "node": "Build Storefront Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Storefront Page": {
+      "main": [
+        [
+          {
+            "node": "Send Storefront",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buy Button Clicked": {
+      "main": [
+        [
+          {
+            "node": "Find Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Product": {
+      "main": [
+        [
+          {
+            "node": "Product Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Found?": {
+      "main": [
+        [
+          {
+            "node": "Create Paystack Checkout",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Not Available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Paystack Checkout": {
+      "main": [
+        [
+          {
+            "node": "Save Pending Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Pending Order": {
+      "main": [
+        [
+          {
+            "node": "Send Buyer to Paystack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buyer Returns from Paystack": {
+      "main": [
+        [
+          {
+            "node": "Send Thank-You Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paystack Payment Event": {
+      "main": [
+        [
+          {
+            "node": "Marketplace Order?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketplace Order?": {
+      "main": [
+        [
+          {
+            "node": "Pass to Marketplace",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is Successful Charge?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Successful Charge?": {
+      "main": [
+        [
+          {
+            "node": "Verify Payment with Paystack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Payment with Paystack": {
+      "main": [
+        [
+          {
+            "node": "Find Pending Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Pending Order": {
+      "main": [
+        [
+          {
+            "node": "Paid in Full?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paid in Full?": {
+      "main": [
+        [
+          {
+            "node": "Mark Order Paid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Order Paid": {
+      "main": [
+        [
+          {
+            "node": "Get Paid Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Paid Product": {
+      "main": [
+        [
+          {
+            "node": "Email Download Link",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Seller About Sale",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Count Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seller Signs Up": {
+      "main": [
+        [
+          {
+            "node": "Read Cover Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Cover Image": {
+      "main": [
+        [
+          {
+            "node": "Prepare Listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Listing": {
+      "main": [
+        [
+          {
+            "node": "Create Seller Payout Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Seller Payout Account": {
+      "main": [
+        [
+          {
+            "node": "Save Listing for Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Seller Bank Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Listing for Review": {
+      "main": [
+        [
+          {
+            "node": "Email Owner to Approve",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner Clicks Approve": {
+      "main": [
+        [
+          {
+            "node": "Publish Listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish Listing": {
+      "main": [
+        [
+          {
+            "node": "Listing Published?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listing Published?": {
+      "main": [
+        [
+          {
+            "node": "Email Seller Listing Live",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Bad Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Seller Listing Live": {
+      "main": [
+        [
+          {
+            "node": "Confirm Published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Requested": {
+      "main": [
+        [
+          {
+            "node": "Find Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Image": {
+      "main": [
+        [
+          {
+            "node": "Make Image File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Image File": {
+      "main": [
+        [
+          {
+            "node": "Send Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paystack Link Opened in Browser": {
+      "main": [
+        [
+          {
+            "node": "Show Paystack Link Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Studio Page Opened": {
+      "main": [
+        [
+          {
+            "node": "Build Studio Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Studio Page": {
+      "main": [
+        [
+          {
+            "node": "Send Studio Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Studio Request Sent": {
+      "main": [
+        [
+          {
+            "node": "Check Studio Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Studio Request": {
+      "main": [
+        [
+          {
+            "node": "Request OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request OK?": {
+      "main": [
+        [
+          {
+            "node": "Show Building Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show Request Problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show Building Page": {
+      "main": [
+        [
+          {
+            "node": "AI Builds the Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Builds the Product": {
+      "main": [
+        [
+          {
+            "node": "Assemble Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Product": {
+      "main": [
+        [
+          {
+            "node": "Product Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product Ready?": {
+      "main": [
+        [
+          {
+            "node": "AI Designs the Cover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Creator Try Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Designs the Cover": {
+      "main": [
+        [
+          {
+            "node": "Shrink Cover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shrink Cover": {
+      "main": [
+        [
+          {
+            "node": "Make Cover Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Cover Data": {
+      "main": [
+        [
+          {
+            "node": "Save Product File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Product File": {
+      "main": [
+        [
+          {
+            "node": "Save Studio Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Studio Product": {
+      "main": [
+        [
+          {
+            "node": "List in Creator Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List in Creator Store": {
+      "main": [
+        [
+          {
+            "node": "Find Creator Shop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Creator Shop": {
+      "main": [
+        [
+          {
+            "node": "Has an Xs Shop?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has an Xs Shop?": {
+      "main": [
+        [
+          {
+            "node": "Add to Creator Shop",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Creator Product Live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Creator Shop": {
+      "main": [
+        [
+          {
+            "node": "Email Creator Product Live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Studio File Opened": {
+      "main": [
+        [
+          {
+            "node": "Find Studio File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Studio File": {
+      "main": [
+        [
+          {
+            "node": "Find Buyer Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Buyer Order": {
+      "main": [
+        [
+          {
+            "node": "Build File Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build File Page": {
+      "main": [
+        [
+          {
+            "node": "Send File Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Get Paid Studio Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Paid Studio Orders": {
+      "main": [
+        [
+          {
+            "node": "Pick Undelivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Undelivered": {
+      "main": [
+        [
+          {
+            "node": "Find Product File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Product File": {
+      "main": [
+        [
+          {
+            "node": "Email Buyer Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Buyer Download": {
+      "main": [
+        [
+          {
+            "node": "Mark Delivered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Delivered": {
+      "main": [
+        [
+          {
+            "node": "Log Creator Earning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Creator Earning": {
+      "main": [
+        [
+          {
+            "node": "Email Creator Sale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monday Creator Payouts": {
+      "main": [
+        [
+          {
+            "node": "Get Owed Earnings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Owed Earnings": {
+      "main": [
+        [
+          {
+            "node": "Total Payouts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Total Payouts": {
+      "main": [
+        [
+          {
+            "node": "Email Payout List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twice a Day Library": {
+      "main": [
+        [
+          {
+            "node": "Pick Next Best-Seller Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Next Best-Seller Idea": {
+      "main": [
+        [
+          {
+            "node": "Send Idea to Studio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "c80f3f53-cc62-44b0-9ecf-eb60e1a6807b",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "5aab6dca-a063-415f-93ef-14ecfa03f420",
+      "name": "Show storefront",
+      "nodeIds": [
+        "c891e580-7737-4644-a805-8ddc0216e34c",
+        "60750b50-6c49-4613-bf87-824a661c2c0f",
+        "9b9686fe-21e8-4d0d-a3fd-aa2d8c656290"
+      ],
+      "description": "Public shop page listing only approved, real products with a buy box on each"
+    },
+    {
+      "id": "314cf9cb-8be0-4037-ba55-58f0850bb0c5",
+      "name": "Start checkout",
+      "nodeIds": [
+        "0b62e653-00cc-48e5-8b6d-80b6de409634",
+        "b1dc1c26-c241-435b-8a7e-6a5c9fd2f695",
+        "fdc0c374-40d1-4a21-9dbd-ad12cbd8cc3a",
+        "65e42291-5ccc-4c9f-a183-e6339fbe9d64",
+        "4db2cba3-6b03-4abb-bd10-d8e35198d5e5",
+        "0d91b896-261b-4f67-841e-0a74f60bdd6b"
+      ],
+      "description": "Checks the product is live, opens a Paystack payment that splits 90% to the seller, logs the order"
+    },
+    {
+      "id": "5fa5ae80-c00e-44a6-be3c-ee62db7ddc08",
+      "name": "Show thank-you page",
+      "nodeIds": [
+        "968e1388-9028-41dd-8469-deb3c6b74624"
+      ],
+      "description": "Where buyers land after paying; tells them the download link is on its way"
+    },
+    {
+      "id": "75dd7a3c-8581-40fc-82f6-de3e667a03c2",
+      "name": "Confirm and deliver",
+      "nodeIds": [
+        "26d39ddd-415c-457a-ba25-682b7c0b4222",
+        "19ad2f8b-40d4-4014-901a-04c0d84941a7",
+        "cc339d65-20df-44cd-9ea6-e6a52c66811e",
+        "2fbe11bb-ac45-416f-904f-f80b5819a550",
+        "b45d585b-0b60-430c-ac7c-18e9fc8d55fe",
+        "0eb67fa6-0715-4959-8876-494763d0d0ee",
+        "212567e4-8aeb-46e4-971f-b42060cf5154",
+        "438ff88f-a2fd-45b2-8b9c-b85f6eee8bbc",
+        "3c86fffe-e384-488a-802d-7cf9b2b33578"
+      ],
+      "description": "Rechecks every payment directly with Paystack, then emails the download link and tells the seller"
+    },
+    {
+      "id": "5d6ca759-f3e6-4646-9883-bb028247d92f",
+      "name": "Onboard new sellers",
+      "nodeIds": [
+        "4bac1871-83bc-41e4-bd87-b7eca89c1a5a",
+        "a94287f8-6bc1-4339-a76a-b834b01e9c8d",
+        "03563f62-7628-4cb1-90cf-c624528c6233",
+        "3b9fc8be-f584-4821-8b90-10ee69d80459",
+        "b3f1c144-dcd3-4273-bb4f-891e8fc3145a",
+        "06cc51f8-3430-4892-8bb7-9dbd1c2d6f8d"
+      ],
+      "description": "Verifies the seller bank via Paystack, saves the listing as pending and emails you an approve link"
+    },
+    {
+      "id": "cbc8a9c6-27b0-4b0f-b45f-6c24da676e10",
+      "name": "Publish approved listings",
+      "nodeIds": [
+        "ce67266e-ab53-4d14-af6a-7daa17bd1609",
+        "deacf84c-9c87-4c4b-8c47-e76a1e1ab393",
+        "a34df02c-9836-48b1-8957-90299b51d9ee",
+        "7b98213c-5853-47bd-8298-a9badb1fbe86",
+        "3473bf02-7589-4560-bad3-c466b3d40176"
+      ],
+      "description": "One-click approve from your email puts the listing live and notifies the seller"
+    },
+    {
+      "id": "f47b0405-7108-479b-9f6e-660a0e9be4b4",
+      "name": "Serve product images",
+      "nodeIds": [
+        "9f41dd06-84b1-4a2e-b71f-bd0e24b27301",
+        "247a7f31-540f-4ceb-903f-fc62df32ecaa",
+        "6af9e16f-c07f-4fce-867a-6c42e84ce569"
+      ],
+      "description": "Shows each uploaded cover picture on the shop, with a branded fallback when none exists"
+    },
+    {
+      "id": "ba549e6d-48cf-4e51-99d5-de86425bfb31",
+      "name": "Studio page",
+      "nodeIds": [
+        "98e085bd-cf9e-42e6-a45d-314e75bc000c",
+        "771efd23-2549-4124-ae84-0dcfc42ff0b9"
+      ],
+      "description": "Creators see best-selling ideas, how the 80/20 split works, and the make-my-product form"
+    },
+    {
+      "id": "9e232d10-b3a3-459f-af99-aef6360ae716",
+      "name": "Build the product",
+      "nodeIds": [
+        "31c3ef8a-8ad1-4f0b-b40e-2d08f793b453",
+        "1aed4acd-807e-41aa-997d-bd91058f25df",
+        "88c11c76-a158-459c-a1ba-e3f733b4e648",
+        "00b624cb-2680-4be3-b2ac-72258c5dd14e",
+        "ce4ba999-ef71-4cd9-a1b6-9252dd26808d",
+        "6a9f7963-6e3e-4b9b-bda2-4a185c08d379"
+      ],
+      "description": "Checks the idea is legal and safe to sell, then the AI writes the full product in the chosen language"
+    },
+    {
+      "id": "45e1cee0-c190-4d34-8871-ebf3f99b287c",
+      "name": "Publish and sell",
+      "nodeIds": [
+        "a1b84ad1-8196-4fa8-9e19-1dab19060151",
+        "8ea902c9-e0be-4b71-a64e-fcb9cbec37d6",
+        "634e8df7-e632-47a2-80db-d2bedafc6578",
+        "52c68409-cfaa-4b18-98b4-a3e3c47c64f0",
+        "8c0075fc-67ef-47f5-ba83-c46e00fb3b7a",
+        "9778a403-136e-49ad-af28-15ce2ee7c8c2",
+        "b4062239-9f11-4cdf-bb9b-f34d4ec25ff7",
+        "c0df09ed-ab6c-4223-b19f-491eb2c593e9",
+        "89934ca5-2552-40da-a1fe-4da2aa558b88",
+        "e49cda89-4148-4801-92eb-9fb1afd7177f",
+        "87f426f3-ceb4-4489-8298-0ce23845ee49",
+        "d237be48-5d48-435f-af7c-e49a8eb3cdc8"
+      ],
+      "description": "Adds a cover, lists it worldwide in the Derbyshire store and creator shop, emails links; failed builds get a retry email"
+    },
+    {
+      "id": "3a6468d6-123c-4565-a086-f5842a9c79d7",
+      "name": "Open product file",
+      "nodeIds": [
+        "d8ca6a67-ab2b-4109-9bc0-b00e106ba7cd",
+        "30879256-7d08-492b-b089-86b33f35e979",
+        "8d74531c-002d-4c26-9e11-5b19cde2c6ae",
+        "de421b73-b956-45e5-92ff-aba32b806ea8"
+      ],
+      "description": "Full file for the creator or a paid buyer; everyone else sees a free preview with a buy button"
+    },
+    {
+      "id": "5baee403-ce12-43f9-a372-08a71f74dca7",
+      "name": "Deliver and pay creators",
+      "nodeIds": [
+        "d82b7802-be99-4fc1-a3a2-bb39b8c021c5",
+        "73725512-aa67-4755-88af-0c0673d348ee",
+        "4cc794fe-2d4c-408c-8830-ae740a870ceb",
+        "f06c9b88-8a11-4e38-8df3-5df943b46d29",
+        "347ecb3f-52a0-4143-8e74-86cc87997608",
+        "0da254e0-fe75-4d9c-9065-132529f6625c",
+        "b7cff772-0841-429c-be68-50cd655ab695"
+      ],
+      "description": "Every 5 minutes, paid orders get their download link and the creator earns 80%"
+    },
+    {
+      "id": "e5a9042a-7875-4038-8c3f-c813ed3af33c",
+      "name": "Weekly creator payouts",
+      "nodeIds": [
+        "9057789a-5773-4a7d-90f0-fa9fbfe22de6",
+        "9ed4eabd-1910-4bd0-9f91-695e19e2a862",
+        "e9b4b0e3-8eb4-4c61-9819-e93a13704a74"
+      ],
+      "description": "Monday 9:30 list of what each creator is owed, sent to the owner to pay"
+    },
+    {
+      "id": "fe745b36-8330-468e-8715-885b22e5554e",
+      "name": "Grow the library",
+      "nodeIds": [
+        "dd55afe2-a120-4c8f-83f0-42f27ea43824",
+        "b844d5de-8b29-4f3f-93c5-e92f046e944a"
+      ],
+      "description": "Twice a day, a proven best-seller idea goes to the Studio so the creator store keeps filling itself"
+    }
+  ],
+  "id": "C87JXtEu2z4tzmyV",
+  "tags": []
+}

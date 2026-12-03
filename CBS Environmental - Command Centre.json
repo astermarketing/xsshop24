@@ -1,0 +1,2965 @@
+{
+  "name": "CBS Environmental - Command Centre",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "cbs-grants-dashboard",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true,
+          "onlyRunIf": "={{ $json.query.k === 'cbs7Hq4Lm9Tz2Rw8' }}"
+        }
+      },
+      "id": "28e20613-4f85-4106-a543-f19964e8569f",
+      "name": "Open Dashboard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7281340d-ffaf-4771-af14-b4b1dda80c42"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "returnAll": true
+      },
+      "id": "a14d1227-93ab-48c6-b48a-5ef0a3e32608",
+      "name": "Read Pipeline",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "X4prllg2zuOSPJdh",
+          "cachedResultName": "donations"
+        },
+        "returnAll": true
+      },
+      "id": "04f57d6d-cfa2-4e34-b8f7-6f61561fcc35",
+      "name": "Read Donations",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        64
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "returnAll": true
+      },
+      "id": "ee119ea7-7742-480e-ba2f-4e32211e73cc",
+      "name": "Read Marketing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        64
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "returnAll": true
+      },
+      "id": "80a0d626-8c7f-4446-8e37-40a5ea7179d8",
+      "name": "Read Campaign Targets",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        256
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NB2SZWye9t6LsvXn",
+          "cachedResultName": "engine_settings"
+        },
+        "returnAll": true
+      },
+      "id": "8f885c35-5447-41ad-9321-021ce5e9ec0f",
+      "name": "Read Settings",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        256
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "returnAll": true
+      },
+      "id": "0a922e47-dce2-498f-933f-c5dc59c066de",
+      "name": "Read Activity",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        64
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const real = n => { try { return $(n).all().map(i => i.json).filter(j => j && Object.keys(j).length > 0); } catch (e) { return []; } };\nconst pipe = real('Read Pipeline').filter(r => r.opportunity_key);\nconst dons = real('Read Donations');\nconst mkt = real('Read Marketing');\nconst tgts = real('Read Campaign Targets').filter(t => t.target_key);\nconst AUTO = Number((real('Read Settings').find(r => r.setting === 'autopilot_hours') || {}).value || 0);\nconst B2 = 'https://astersystem.app.n8n.cloud/webhook/';\nconst feed = real('Read Activity').sort((a, b) => String(b.event_at || b.createdAt || '').localeCompare(String(a.event_at || a.createdAt || '')));\nconst q = $('Open Dashboard').first().json.query || {};\nconst page = String(q.page || 'overview');\nconst BASE = 'https://astersystem.app.n8n.cloud/webhook/';\nconst TOKEN = 'cbs7Hq4Lm9Tz2Rw8';\nconst esc = v => String(v == null ? '' : v).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('\"').join('&quot;');\nconst usd = n => 'USD ' + Math.round(Number(n) || 0).toLocaleString('en-US');\nconst ngn = n => 'NGN ' + Math.round(Number(n) || 0).toLocaleString('en-US');\nconst short = n => { n = Number(n) || 0; if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B'; if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M'; if (n >= 1e3) return '$' + (n / 1e3).toFixed(0) + 'K'; return '$' + Math.round(n); };\nconst link = (p, extra) => BASE + 'cbs-grants-dashboard?k=' + TOKEN + '&page=' + p + (extra || '');\nconst actUrl = (d, key, extra) => BASE + 'cbs-grants-action?k=' + TOKEN + '&do=' + d + '&key=' + encodeURIComponent(key == null ? '' : key) + '&back=' + encodeURIComponent(page) + (extra || '');\nconst btn = (d, key, label, cls) => '<a class=\"btn ' + (cls || '') + '\" href=\"' + actUrl(d, key) + '\">' + label + '</a>';\nconst lagos = s => { if (!s) return ''; const x = DateTime.fromISO(String(s)); return x.isValid ? x.setZone('Africa/Lagos').toFormat('d LLL, HH:mm') : esc(s); };\nconst PROG = { ocean: 'NCWPII &middot; Waterway plastic interception', icdi: 'ICDI &middot; Community arm', both: 'NCWPII + ICDI' };\nconst progLabel = p => PROG[p] || esc(p || '');\nconst sum = (list, f) => list.reduce((a, r) => a + (Number(r[f]) || 0), 0);\nconst TARGET = 100000000;\n\n// ---- numbers ----\nconst awarded = sum(pipe.filter(r => r.status === 'awarded'), 'amount_usd');\nconst raisedUsd = sum(dons, 'amount_usd');\nconst secured = awarded + raisedUsd;\nconst openStatuses = ['portal_submission_needed', 'pending_approval', 'sent', 'replied', 'applied', 'human_needed', 'in_progress_human'];\nconst openPipe = pipe.filter(r => openStatuses.includes(r.status));\nconst pipeValue = sum(openPipe, 'amount_usd');\nconst securedPct = Math.min(100, secured / TARGET * 100);\nconst pipePct = Math.min(100, (secured + pipeValue) / TARGET * 100);\nconst cnt = s => pipe.filter(r => r.status === s).length;\nconst drafts = mkt.filter(m => m.status === 'draft');\nconst mFailed = mkt.filter(m => m.status === 'failed' && m.channel !== 'strategy');\nconst published = mkt.filter(m => m.status === 'published');\nconst openFlags = feed.filter(a => a.needs_human === true && a.resolved !== true);\nconst humanGrants = pipe.filter(r => ['human_needed', 'portal_submission_needed'].includes(r.status));\nconst SETUP = [\n  ['Paystack secret key', 'Donations cannot be taken until it is added', 'donations'],\n  ['LinkedIn company page connection + organization ID', 'LinkedIn posts cannot publish', 'marketing'],\n  ['X (Twitter) connection', 'X posts cannot publish', 'marketing'],\n  ['Facebook Page token + Page ID', 'Facebook posts cannot publish', 'marketing'],\n  ['Instagram Business account ID + public image URL', 'Instagram posts cannot publish', 'marketing'],\n  ['NCWPII full programme name', 'Used in all marketing and grant letters', 'marketing'],\n];\nconst needsCount = tgts.filter(t => t.status === 'pending_approval').length + openFlags.length + humanGrants.length + cnt('pending_approval') + drafts.length + mFailed.length + SETUP.length;\nconst since24 = $now.minus({ hours: 24 }).toISO();\nconst recent = feed.filter(a => String(a.event_at || a.createdAt || '') >= since24);\n\n// ---- navigation ----\nconst PAGES = [['overview', 'Overview'], ['needs', 'Needs you (' + needsCount + ')'], ['grants', 'Grant pipeline'], ['lifecycle', 'Grant lifecycle'], ['campaign', 'Funding campaign (' + tgts.filter(t => t.status === 'pending_approval').length + ')'], ['marketing', 'Marketing engine'], ['donations', 'Donations'], ['partners', 'European partners'], ['activity', 'Activity feed'], ['engine', 'How the engine works']];\nconst pageTitle = page === 'funder' ? 'Funder file' : (PAGES.find(p => p[0] === page) || PAGES[0])[1];\nconst nav = '<select class=\"nav\" onchange=\"location.href=this.value\">' + PAGES.map(p => '<option value=\"' + link(p[0]) + '\"' + (p[0] === page ? ' selected' : '') + '>' + esc(p[1]) + '</option>').join('') + '<option value=\"' + BASE + 'cbs?page=pack&t=CBST-c3f76088a78e98aca3a0cea5\">Funder pack &#8599;</option><option value=\"' + BASE + 'cbs\">Public website &#8599;</option><option value=\"' + BASE + 'cbs-donate?p=ocean\">Donate page &#8599;</option></select>';\nconst msgMap = { edit: 'Corrections saved.', nda_send: 'NDA emailed to the funder.', lc_applied: 'Marked as proposal submitted.', lc_awarded: 'Marked as funded.', lc_lost: 'Marked as not funded.', lc_human: 'Marked as handled by you.', lc_close: 'Closed.', lc_note: 'Note saved.', lc_award_amount: 'Amount saved.', autopilot: 'Auto-pilot setting saved.', t_send: 'Approved - the first email was sent and the follow-up cadence started.', t_decline: 'Target closed.', t_email: 'Contact saved - the draft now awaits your approval.', approve: 'Approved - the one-pager was sent.', decline: 'Declined.', applied: 'Marked as applied.', awarded: 'Marked as awarded - added to your total.', lost: 'Marked as lost.', replied: 'Marked as replied.', progress: 'Marked as being handled by you.', set_email: 'Contact saved - the draft now awaits your approval.', scan: 'Grant scan started. New opportunities appear in 5-10 minutes.', send_failed: 'Not sent - the contact email is missing or has not been verified on a live page. Add a checked email first.', c_approve: 'Post approved - it will publish at its scheduled time.', c_retry: 'Post re-queued for publishing.', c_decline: 'Post declined.', c_publish: 'Queued to publish now - it goes out within 30 minutes.', resolve: 'Marked as resolved.' };\nconst banner = q.msg && msgMap[q.msg] ? '<div class=\"banner' + (q.msg === 'send_failed' ? ' bad' : '') + '\">' + esc(msgMap[q.msg]) + '</div>' : '';\nconst pill = (s, txt) => '<span class=\"pill s-' + esc(s) + '\">' + esc(txt || s) + '</span>';\nconst tile = (p, n, l, sub) => '<a class=\"tile\" href=\"' + link(p) + '\"><div class=\"n\">' + n + '</div><div class=\"l\">' + l + '</div>' + (sub ? '<div class=\"m\">' + sub + '</div>' : '') + '</a>';\nconst tabsFor = (items, key, labels) => { const keys = Array.from(new Set(items.map(i => i[key]).filter(Boolean))); return '<div class=\"tabs\"><button class=\"tab on\" data-f=\"all\">All (' + items.length + ')</button>' + keys.map(k => '<button class=\"tab\" data-f=\"' + esc(k) + '\">' + (labels && labels[k] ? labels[k] : esc(k)) + ' (' + items.filter(i => i[key] === k).length + ')</button>').join('') + '</div>'; };\nconst feedRow = a => '<tr><td class=\"m\">' + lagos(a.event_at || a.createdAt) + '</td><td>' + esc(a.workflow) + '</td><td>' + esc(a.action) + '</td><td>' + (a.programme ? progLabel(a.programme) : '') + '</td><td>' + esc(a.detail) + '</td><td>' + (a.needs_human === true && a.resolved !== true ? pill('human_needed', 'needs you') : '') + '</td></tr>';\nconst feedTable = list => list.length ? '<table><thead><tr><th>When (Lagos)</th><th>Engine</th><th>Action</th><th>Programme</th><th>Detail</th><th></th></tr></thead><tbody>' + list.map(feedRow).join('') + '</tbody></table>' : '<div class=\"empty\">No activity recorded yet. Every action the engines take will appear here.</div>';\nconst today = $now.startOf('day');\nconst daysLeft = d => { const x = DateTime.fromISO(String(d)); return x.isValid ? Math.round(x.diff(today, 'days').days) : null; };\nconst soon = openPipe.map(r => ({ r, d: daysLeft(r.deadline) })).filter(x => x.d !== null && x.d >= 0 && x.d <= 60).sort((a, b) => a.d - b.d);\nconst POSITION = '<div class=\"hero\"><div class=\"tag\">Lead initiative</div><h2 class=\"h\">NCWPII &mdash; stopping plastic before it reaches the Atlantic</h2><p>Solar-powered river interceptors at the Commodore Channel and Lagos Lagoon, built to capture up to 50,000 kg of plastic a day. Delivered by CBS Environmental Services with <b>ScanMarin Nigeria</b> (MCPII owner) and <b>ScanMarine AB Stockholm</b> and backed by <b>NIMASA</b>, <b>MAN</b>, the <b>Royal House of Adekunle</b>, <b>Adeniyi Jones Community</b> and the <b>National Waste Pickers Association of Nigeria</b>, endorsed by LASEPA.</p><p class=\"m\"><b>ICDI</b> is our community arm: it proves our footprint on the ground and keeps us in daily contact with the people of the clean-up communities.</p></div>';\n\nlet body = '';\nif (page === 'overview') {\n  const topNeeds = openFlags.slice(0, 4).map(a => '<li>' + esc(a.detail || a.action) + ' <span class=\"m\">' + esc(a.workflow) + '</span></li>').concat(humanGrants.slice(0, 3).map(r => '<li>' + esc(r.funder) + ': ' + esc(r.human_needed_reason || 'Submit via portal / add contact') + '</li>')).join('') || '<li class=\"m\">Nothing urgent from the engines.</li>';\n  const radar = soon.slice(0, 6).map(x => '<li><span class=\"dd\">' + x.d + 'd</span> ' + esc(x.r.funder) + ' &middot; ' + esc(x.r.program) + '</li>').join('') || '<li class=\"m\">No deadlines in the next 60 days</li>';\n  body = POSITION\n    + '<div class=\"pan\"><h3>Progress to USD 100M</h3><div class=\"big\">' + short(secured) + ' <span class=\"m\" style=\"font-size:16px\">secured of $100M</span></div><div class=\"bar\"><i class=\"p\" style=\"width:' + pipePct + '%\"></i><i class=\"a\" style=\"width:' + securedPct + '%\"></i></div><div class=\"kp\"><span>Grants awarded <b>' + usd(awarded) + '</b></span><span>Donations <b>' + usd(raisedUsd) + '</b></span><span>Open grant pipeline <b>' + usd(pipeValue) + '</b></span></div></div>'\n    + '<div class=\"tiles\">' + tile('needs', needsCount, 'Need you', 'approvals, replies, setup gaps') + tile('grants', openPipe.length, 'Open grant opportunities', short(pipeValue) + ' in play') + tile('grants', cnt('pending_approval'), 'One-pagers awaiting approval', '') + tile('marketing', drafts.length, 'Marketing posts awaiting approval', published.length + ' published so far') + tile('donations', dons.length, 'Donations', ngn(sum(dons, 'amount_ngn'))) + tile('activity', recent.length, 'Engine actions in 24h', feed.length + ' total') + '</div>'\n    + '<div class=\"grid\"><div class=\"pan\"><h3>Needs you now</h3><ul class=\"r\">' + topNeeds + '</ul><a class=\"btn\" href=\"' + link('needs') + '\">Open full feedback board</a></div><div class=\"pan\"><h3>Deadline radar &middot; 60 days</h3><ul class=\"r\">' + radar + '</ul></div></div>'\n    + '<div class=\"pan\"><h3>Latest engine activity</h3>' + feedTable(feed.slice(0, 10)) + '<a class=\"btn\" href=\"' + link('activity') + '\">See everything</a></div>';\n} else if (page === 'needs') {\n  const flagCards = openFlags.map(a => '<div class=\"item\"><div>' + pill(a.severity || 'info', a.severity || 'info') + ' <b>' + esc(a.action) + '</b> <span class=\"m\">' + esc(a.workflow) + ' &middot; ' + lagos(a.event_at || a.createdAt) + '</span><div>' + esc(a.detail) + '</div></div>' + btn('resolve', a.id, 'Mark resolved', 'ghost') + '</div>').join('');\n  const grantCards = humanGrants.map(r => '<div class=\"item\"><div><b>' + esc(r.funder) + '</b> &middot; ' + esc(r.program) + ' <span class=\"m\">' + progLabel(r.programme) + '</span><div>' + esc(r.human_needed_reason || (r.status === 'portal_submission_needed' ? 'Submit through the funder portal or add a contact email on the Grant pipeline page' : '')) + '</div></div>' + (r.url ? '<a class=\"btn ghost\" target=\"_blank\" rel=\"noopener\" href=\"' + esc(r.url) + '\">Open &#8599;</a>' : '') + btn('progress', r.opportunity_key, 'I am handling it', '') + '</div>').join('');\n  body = '<div class=\"pan\"><h3>Engine flags (' + openFlags.length + ')</h3>' + (flagCards || '<div class=\"empty\">No open flags.</div>') + '</div>'\n    + '<div class=\"pan\"><h3>Funders that need a human (' + humanGrants.length + ')</h3>' + (grantCards || '<div class=\"empty\">None right now.</div>') + '</div>'\n    + '<div class=\"pan\"><h3>Waiting for your approval</h3><ul class=\"r\"><li><b>' + cnt('pending_approval') + '</b> grant one-pagers &middot; <a href=\"' + link('grants') + '\">review</a></li><li><b>' + drafts.length + '</b> marketing posts &middot; <a href=\"' + link('marketing') + '\">review</a></li><li><b>' + mFailed.length + '</b> marketing posts failed to publish &middot; <a href=\"' + link('marketing') + '\">see why</a></li></ul></div>'\n    + '<div class=\"pan\"><h3>What is still missing (setup)</h3><ul class=\"r\">' + SETUP.map(s => '<li>' + pill('missing', 'missing') + ' <b>' + esc(s[0]) + '</b> <span class=\"m\">' + esc(s[1]) + '</span></li>').join('') + '</ul></div>';\n} else if (page === 'grants') {\n  const label = { portal_submission_needed: 'Needs contact / portal', pending_approval: 'Awaiting approval', sent: 'Sent', replied: 'Replied', applied: 'Applied', awarded: 'Awarded', declined: 'Declined', lost: 'Lost', thread_missing: 'Thread missing', human_needed: 'Needs you', in_progress_human: 'You are handling' };\n  const actions = r => {\n    const k = r.opportunity_key; const s = r.status; let h = '';\n    if (s === 'pending_approval') { if (r.contact_email) h += btn('approve', k, 'Approve &amp; send', 'go'); h += btn('decline', k, 'Decline', 'ghost'); }\n    else if (s === 'portal_submission_needed' || s === 'human_needed') {\n      h += '<form class=\"f\" method=\"get\" action=\"' + BASE + 'cbs-grants-action\"><input type=\"hidden\" name=\"k\" value=\"' + TOKEN + '\"><input type=\"hidden\" name=\"do\" value=\"set_email\"><input type=\"hidden\" name=\"back\" value=\"grants\"><input type=\"hidden\" name=\"key\" value=\"' + esc(k) + '\"><input name=\"email\" type=\"email\" required placeholder=\"Add a contact email\"><button class=\"btn\">Save</button></form>';\n      h += btn('progress', k, 'I am handling it', '') + btn('applied', k, 'Mark applied', '') + btn('decline', k, 'Decline', 'ghost');\n    }\n    else if (s === 'sent' || s === 'replied' || s === 'in_progress_human') h += btn('replied', k, 'Mark replied', '') + btn('applied', k, 'Mark applied', '') + btn('awarded', k, 'Awarded', 'go') + btn('lost', k, 'Lost', 'ghost');\n    else if (s === 'applied') h += btn('awarded', k, 'Awarded', 'go') + btn('lost', k, 'Lost', 'ghost');\n    return h;\n  };\n  const order = { pending_approval: 0, human_needed: 1, portal_submission_needed: 2, replied: 3, in_progress_human: 4, sent: 5, applied: 6, awarded: 7, thread_missing: 8, declined: 9, lost: 10 };\n  const sorted = pipe.slice().sort((a, b) => ((order[a.status] ?? 11) - (order[b.status] ?? 11)) || ((Number(b.fit_score) || 0) - (Number(a.fit_score) || 0)));\n  const card = r => { const d = daysLeft(r.deadline); return '<div class=\"opp\" data-g=\"' + esc(r.status) + '\"><div class=\"top\"><div><div class=\"fn\">' + esc(r.funder) + '</div><div class=\"pg\">' + esc(r.program) + ' &middot; ' + progLabel(r.programme) + '</div></div>' + pill(r.status, label[r.status] || r.status) + '</div>'\n    + '<div class=\"meta\"><span>' + (Number(r.amount_usd) ? usd(r.amount_usd) : 'Amount TBC') + '</span><span>Deadline ' + esc(r.deadline) + (d !== null && d >= 0 ? ' &middot; ' + d + ' days' : '') + '</span><span>Fit ' + esc(r.fit_score) + '</span><span>' + esc(r.contact_email || 'no email yet') + '</span>' + (Number(r.followup_count) ? '<span>Follow-ups ' + esc(r.followup_count) + '</span>' : '') + '</div>'\n    + '<div class=\"why\">' + esc(r.fit_reason) + '</div>' + (r.human_needed_reason ? '<div class=\"warn\">' + esc(r.human_needed_reason) + '</div>' : '')\n    + (r.funder_intel ? '<details><summary>What this funder wants (research)</summary><div class=\"pre\">' + esc(r.funder_intel) + '</div></details>' : '')\n    + (r.notes ? '<div class=\"' + (String(r.notes).startsWith('UNVERIFIED') ? 'warn' : 'm') + '\">' + esc(r.notes) + '</div>' : '')\n    + (r.application_questions ? '<details><summary>Official application questions (from ' + esc(r.application_source_url || 'funder site') + ')</summary><div class=\"pre\">' + esc(r.application_questions) + '</div></details>' : '')\n    + (r.application_draft ? '<details><summary>Full application draft - review before submitting</summary><iframe sandbox=\"\" srcdoc=\"' + esc(r.application_draft) + '\"></iframe></details>' : '')\n    + (r.application_gaps ? '<div class=\"warn\"><b>Needs your input:</b> ' + esc(r.application_gaps) + '</div>' : '')\n    + (r.application_source_url ? '<a class=\"btn ghost\" target=\"_blank\" rel=\"noopener\" href=\"' + esc(r.application_source_url) + '\">Original application &#8599;</a>' : '')\n    + (r.email_body ? '<details><summary>Preview one-pager: ' + esc(r.email_subject) + '</summary><iframe sandbox=\"\" srcdoc=\"' + esc(r.email_body) + '\"></iframe></details>' : '')\n    + '<div class=\"acts\">' + (r.url ? '<a class=\"btn ghost\" target=\"_blank\" rel=\"noopener\" href=\"' + esc(r.url) + '\">Source &#8599;</a>' : '') + actions(r) + '</div></div>'; };\n  const funnel = ['portal_submission_needed', 'pending_approval', 'sent', 'replied', 'applied', 'awarded'].map(s => '<div class=\"st\"><div class=\"n\">' + cnt(s) + '</div><div class=\"l\">' + label[s] + '</div></div>').join('');\n  body = '<div class=\"pan\"><h3>Funnel</h3><div class=\"funnel\">' + funnel + '</div><div style=\"margin-top:12px\">' + btn('scan', '', 'Run grant scan now', 'go') + '</div></div>'\n    + tabsFor(pipe, 'status', label)\n    + (sorted.length ? '<div class=\"cards\">' + sorted.map(card).join('') + '</div>' : '<div class=\"pan empty\">No opportunities yet. Press <b>Run grant scan now</b>, or wait for Monday 07:00 PT.</div>');\n} else if (page === 'marketing') {\n  const CH = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', instagram: 'Instagram', newsletter: 'Newsletter', press: 'Press' };\n  const strategies = mkt.filter(m => m.channel === 'strategy').sort((a, b) => String(b.content_id).localeCompare(String(a.content_id)));\n  let strat = '<div class=\"empty\">No campaign plan yet. The marketing engine plans a campaign every Monday 06:00 PT.</div>';\n  if (strategies.length) {\n    let s = null; try { s = JSON.parse(strategies[0].body); } catch (e) { s = null; }\n    const li = arr => (Array.isArray(arr) ? arr : []).map(x => '<li>' + esc(typeof x === 'string' ? x : (x.channel ? x.channel + ': ' + (x.why || '') + ' &rarr; ' + (x.next_step || '') : JSON.stringify(x))) + '</li>').join('');\n    strat = s ? '<div class=\"big\" style=\"font-size:22px\">' + esc(s.campaign) + '</div><p>' + esc(s.theme) + '</p><div class=\"grid\"><div><b>Audiences</b><ul>' + li(s.audiences) + '</ul><b>Key messages</b><ul>' + li(s.key_messages) + '</ul></div><div><b>News hooks</b><ul>' + li(s.hooks) + '</ul><b>New channels to open</b><ul>' + li(s.additional_channels) + '</ul><b>KPIs</b><ul>' + li(s.kpis) + '</ul></div></div>' : '<div class=\"pre\">' + esc(strategies[0].body) + '</div>';\n  }\n  const content = mkt.filter(m => m.channel !== 'strategy').sort((a, b) => { const o = { draft: 0, failed: 1, approved: 2, published: 3, declined: 4 }; return ((o[a.status] ?? 5) - (o[b.status] ?? 5)) || String(a.scheduled_for).localeCompare(String(b.scheduled_for)); });\n  const mActs = m => { const k = m.content_id; if (m.status === 'draft') return btn('c_approve', k, 'Approve (scheduled)', 'go') + btn('c_publish', k, 'Publish now', '') + btn('c_decline', k, 'Decline', 'ghost'); if (m.status === 'approved') return btn('c_publish', k, 'Publish now', 'go') + btn('c_decline', k, 'Cancel', 'ghost'); if (m.status === 'failed') return btn('c_retry', k, 'Retry', 'go') + btn('c_decline', k, 'Drop', 'ghost'); return ''; };\n  const mCard = m => '<div class=\"opp\" data-g=\"' + esc(m.channel) + '\"><div class=\"top\"><div><div class=\"fn\">' + esc(CH[m.channel] || m.channel) + ' &middot; ' + esc(m.title) + '</div><div class=\"pg\">' + progLabel(m.programme) + ' &middot; ' + esc(m.campaign) + '</div></div>' + pill(m.status) + '</div>'\n    + '<div class=\"meta\"><span>Scheduled ' + lagos(m.scheduled_for) + ' Lagos</span>' + (m.published_at ? '<span>Published ' + lagos(m.published_at) + '</span>' : '') + (m.target_list ? '<span>To: ' + esc(m.target_list) + '</span>' : '') + '</div>'\n    + (m.channel === 'newsletter' ? '<details open><summary>Newsletter preview</summary><iframe sandbox=\"\" srcdoc=\"' + esc(m.body) + '\"></iframe></details>' : '<div class=\"pre\">' + esc(m.body) + '</div>')\n    + (m.call_to_action ? '<div class=\"m\">CTA: ' + esc(m.call_to_action) + '</div>' : '') + (m.last_error ? '<div class=\"warn\">' + esc(m.last_error) + '</div>' : '') + (m.post_ref ? '<div class=\"m\">Post ref: ' + esc(m.post_ref) + '</div>' : '')\n    + '<div class=\"acts\">' + mActs(m) + '</div></div>';\n  const chans = [['LinkedIn company page', 'Not connected yet'], ['X (Twitter)', 'Not connected yet'], ['Facebook page', 'Not connected yet'], ['Instagram', 'Not connected yet'], ['Email newsletter to donors and sponsors', 'Ready (Gmail)'], ['Press outreach to environmental media', 'Ready (Gmail)']];\n  const statusCounts = ['draft', 'approved', 'published', 'failed', 'declined'].map(s => '<div class=\"st\"><div class=\"n\">' + content.filter(m => m.status === s).length + '</div><div class=\"l\">' + s + '</div></div>').join('');\n  body = '<div class=\"pan\"><h3>Positioning</h3><p><b>Lead with NCWPII</b> for grant organisations, Swedish and European partners, corporates and media: river interceptors, measurable tonnes removed, Scandinavian technology partner, export-credit backing.</p><p><b>Use ICDI as proof</b>: community footprint, local jobs, schools and waste pickers, the real people of the clean-up communities.</p><p class=\"m\">Every post links to the donate page and the website. Nothing publishes until you approve it here.</p></div>'\n    + '<div class=\"pan\"><h3>This week&rsquo;s campaign plan</h3>' + strat + '</div>'\n    + '<div class=\"grid\"><div class=\"pan\"><h3>Content pipeline</h3><div class=\"funnel\">' + statusCounts + '</div></div><div class=\"pan\"><h3>Channels</h3><ul class=\"r\">' + chans.map(c => '<li>' + esc(c[0]) + ' <span class=\"' + (c[1].indexOf('Ready') === 0 ? 'ok' : 'm') + '\">' + esc(c[1]) + '</span></li>').join('') + '</ul></div></div>'\n    + tabsFor(content, 'channel', CH)\n    + (content.length ? '<div class=\"cards\">' + content.map(mCard).join('') + '</div>' : '<div class=\"pan empty\">No posts drafted yet. The first batch arrives after the Monday campaign planning run.</div>');\n} else if (page === 'donations') {\n  const byP = p => dons.filter(d => d.programme === p);\n  const TIERS = { ocean: [['Ocean Guardian', 25000000], ['Ocean Steward', 10000000], ['Reef Champion', 2500000], ['Wave Maker', 500000], ['Friend of the Ocean', 50000]], icdi: [['Pinnacle', 250000000], ['Platinum', 200000000], ['Gold', 100000000], ['Silver', 50000000]] };\n  const progPan = p => '<div class=\"pan\"><h3>' + progLabel(p) + '</h3><div class=\"big\" style=\"font-size:24px\">' + ngn(sum(byP(p), 'amount_ngn')) + '</div><div class=\"m\">' + byP(p).length + ' gifts &middot; ' + usd(sum(byP(p), 'amount_usd')) + '</div><ul class=\"r\">' + TIERS[p].map(t => '<li>' + esc(t[0]) + ' &middot; ' + ngn(t[1]) + ' <span class=\"m\">' + byP(p).filter(d => d.tier === t[0]).length + ' donors</span></li>').join('') + '</ul><a class=\"btn\" target=\"_blank\" href=\"' + BASE + 'cbs-donate?p=' + p + '\">Open donate page &#8599;</a></div>';\n  const rows = dons.slice().sort((a, b) => String(b.paid_at || '').localeCompare(String(a.paid_at || ''))).slice(0, 100);\n  body = '<div class=\"warn\">Paystack is not connected yet, so the donate pages show but cannot take payments.</div><div class=\"grid\">' + progPan('ocean') + progPan('icdi') + '</div>'\n    + '<div class=\"pan\"><h3>Recent donations</h3>' + (rows.length ? '<table><thead><tr><th>Paid (Lagos)</th><th>Donor</th><th>Programme</th><th>Tier</th><th>Amount</th><th>Source</th><th>Thank-you</th></tr></thead><tbody>' + rows.map(d => '<tr><td class=\"m\">' + lagos(d.paid_at) + '</td><td>' + esc(d.donor_name) + '<div class=\"m\">' + esc(d.donor_email) + '</div></td><td>' + progLabel(d.programme) + '</td><td>' + esc(d.tier) + '</td><td>' + ngn(d.amount_ngn) + '</td><td>' + esc(d.source) + '</td><td>' + (d.thank_you_sent ? 'sent' : 'pending') + '</td></tr>').join('') + '</tbody></table>' : '<div class=\"empty\">No donations yet.</div>') + '</div>';\n} else if (page === 'partners') {\n  const re = /swed|nordic|norw|norad|denmark|danish|danida|finland|finnish|europe|european|\\beu\\b|germany|german|giz|kfw|\\biki\\b|bmuv|dutch|netherlands|france|french|afd|sida|swedfund|eib|ebrd|ekn|business sweden/i;\n  const euOpps = pipe.filter(r => re.test([r.funder, r.program, r.focus, r.fit_reason].join(' ')));\n  const partners = [['ScanMarine AB Stockholm', 'Sweden', 'Technology partner (interception, algae) for the NCWPII river interceptors (contact: Mr. Nils).'], ['LASEPA', 'Lagos State, Nigeria', 'Endorsement - state environmental protection agency.'], ['NIMASA', 'Nigeria', 'Backing - Nigerian Maritime Administration and Safety Agency.'], ['Manufacturers Association of Nigeria (MAN)', 'Nigeria', 'Backing - industry and EPR partners.'], ['Royal House of Adekunle', 'Lagos, Nigeria', 'Backing - traditional institution.'], ['Adeniyi Jones Community', 'Lagos, Nigeria', 'Backing - community.'], ['National Waste Pickers Association of Nigeria', 'Nigeria', 'Backing - grassroots waste pickers.']];\n  const targets = ['Sida (Swedish International Development Cooperation Agency)', 'Swedfund', 'Business Sweden', 'Nordic Development Fund', 'Norad (Norway)', 'Danida (Denmark)', 'IKI / German federal environment ministry', 'GIZ', 'EU Global Gateway / EU delegations to Nigeria', 'AFD / Expertise France', 'European Investment Bank'];\n  body = '<div class=\"pan\"><h3>Partners in place</h3><div class=\"cards\">' + partners.map(p => '<div class=\"opp\"><div class=\"fn\">' + esc(p[0]) + '</div><div class=\"pg\">' + esc(p[1]) + '</div><div class=\"why\">' + esc(p[2]) + '</div></div>').join('') + '</div></div>'\n    + '<div class=\"pan\"><h3>European and Swedish opportunities in the pipeline (' + euOpps.length + ')</h3>' + (euOpps.length ? '<ul class=\"r\">' + euOpps.map(r => '<li><b>' + esc(r.funder) + '</b> &middot; ' + esc(r.program) + ' ' + pill(r.status) + ' <span class=\"m\">' + (Number(r.amount_usd) ? usd(r.amount_usd) : '') + '</span></li>').join('') + '</ul>' : '<div class=\"empty\">None found yet.</div>') + '<a class=\"btn\" href=\"' + link('grants') + '\">Open grant pipeline</a></div>'\n    + '<div class=\"pan\"><h3>European targets to research next</h3><p class=\"m\">Suggested names only. The engine has not confirmed fit or open calls for these yet.</p><ul class=\"r\">' + targets.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';\n} else if (page === 'campaign') {\n  const ST = { pending_approval: 'Awaiting approval', needs_contact: 'Needs a contact', contacted: 'In cadence', replied: 'Replied', no_response: 'No response', declined: 'Declined' };\n  const ord = { pending_approval: 0, replied: 1, needs_contact: 2, contacted: 3, no_response: 4, declined: 5 };\n  const list = tgts.slice().sort((a, b) => (ord[a.status] ?? 9) - (ord[b.status] ?? 9));\n  const PACK = BASE + 'cbs?page=pack&t=CBST-c3f76088a78e98aca3a0cea5';\n  const tAct = t => { const k = t.target_key; if (t.status === 'pending_approval') return btn('t_send', k, 'Approve &amp; send', 'go') + btn('t_decline', k, 'Decline', 'ghost'); if (t.status === 'needs_contact') return '<form class=\"f\" method=\"get\" action=\"' + BASE + 'cbs-grants-action\"><input type=\"hidden\" name=\"k\" value=\"' + TOKEN + '\"><input type=\"hidden\" name=\"do\" value=\"t_email\"><input type=\"hidden\" name=\"back\" value=\"campaign\"><input type=\"hidden\" name=\"key\" value=\"' + esc(k) + '\"><input name=\"email\" type=\"email\" required placeholder=\"Add a contact email\"><button class=\"btn\">Save</button></form>' + btn('t_decline', k, 'Drop', 'ghost'); if (t.status === 'replied' || t.status === 'no_response' || t.status === 'contacted') return btn('t_decline', k, 'Close', 'ghost'); return ''; };\n  const tCard = t => '<div class=\"opp\" data-g=\"' + esc(t.status) + '\"><div class=\"top\"><div><div class=\"fn\">' + esc(t.organisation) + '</div><div class=\"pg\">' + esc(t.contact_name) + (t.contact_role ? ' &middot; ' + esc(t.contact_role) : '') + '</div></div>' + pill(t.status, ST[t.status] || t.status) + '</div>'\n    + '<div class=\"meta\"><span>' + progLabel(t.programme) + '</span><span>' + esc(t.segment) + '</span><span>Ask: ' + esc(t.ask_amount) + '</span><span>' + esc(t.contact_email || 'no email yet') + '</span>' + (Number(t.touch) ? '<span>Touch ' + esc(t.touch) + '/3</span>' : '') + '</div>'\n    + '<div class=\"why\">' + esc(t.why_fit) + '</div>' + (t.notes ? '<div class=\"warn\">' + esc(t.notes) + '</div>' : '') + (t.email_source ? '<div class=\"m\">Email source: <a target=\"_blank\" rel=\"noopener\" href=\"' + esc(t.email_source) + '\">' + esc(String(t.email_source).slice(0, 70)) + '</a></div>' : '')\n    + (t.email_body ? '<details><summary>Preview email: ' + esc(t.email_subject) + '</summary><iframe sandbox=\"\" srcdoc=\"' + esc(t.email_body) + '\"></iframe></details>' : '') + '<div class=\"acts\">' + tAct(t) + '</div></div>';\n  const cnt2 = s => tgts.filter(t => t.status === s).length;\n  body = '<div class=\"grid\"><div class=\"pan\"><h3>Campaign targets</h3><div class=\"big\" style=\"font-size:22px\">NCWPII USD 100M &middot; ICDI NGN 18.7B</div><p class=\"m\">Weekdays 08:00 PT the engine researches 2 funder segments, finds named decision-makers with published emails and drafts a first email. You approve; it then follows up twice, 7 days apart, in the same thread, and hands replies to you.</p><a class=\"btn\" target=\"_blank\" href=\"' + PACK + '\">Open funder pack</a></div><div class=\"pan\"><h3>Funnel</h3><div class=\"funnel\">' + ['pending_approval', 'contacted', 'replied', 'no_response', 'needs_contact'].map(s => '<div class=\"st\"><div class=\"n\">' + cnt2(s) + '</div><div class=\"l\">' + ST[s] + '</div></div>').join('') + '</div></div></div>'\n    + tabsFor(list, 'status', ST) + (list.length ? '<div class=\"cards\">' + list.map(tCard).join('') + '</div>' : '<div class=\"pan empty\">No targets yet. The first prospecting run is the next weekday at 08:00 PT.</div>');\n} else if (page === 'lifecycle' || page === 'funder') {\n  const STAGES = [['found', 'Found'], ['drafted', 'Drafted'], ['approved', 'Approved &amp; sent'], ['follow', 'Follow-up'], ['replied', 'Replied'], ['nda', 'NDA signed'], ['proposal', 'Proposal'], ['decision', 'Decision'], ['funded', 'Funded']];\n  const stageOf = r => { const s = r.status; if (s === 'awarded') return 8; if (s === 'lost' || s === 'declined') return -1; if (s === 'applied') return 6; if (s === 'nda_signed' || s === 'nda_sent' || s === 'in_progress_human') return s === 'nda_signed' ? 5 : 4; if (s === 'replied') return 4; if (s === 'contacted' || s === 'sent') return Number(r.touch || r.followup_count || 1) > 1 ? 3 : 2; if (s === 'no_response') return 3; if (s === 'pending_approval') return 1; return 0; };\n  const nextStep = r => ({ needs_contact: 'Add a contact email so the engine can send.', portal_submission_needed: 'Submit via the funder portal, or add an email.', pending_approval: AUTO > 0 ? 'Auto-sends ' + AUTO + 'h after drafting unless you edit or decline.' : 'Review the email and press Approve & send.', contacted: 'Engine follows up 7 days apart (3 touches max).', sent: 'Engine follows up automatically.', replied: 'Read the reply. Send the NDA if they want technical detail.', nda_sent: 'Waiting for them to sign the NDA.', nda_signed: 'Funder pack sent. Book the technical briefing, then submit the proposal.', in_progress_human: 'You are handling this one.', applied: 'Proposal submitted. Record the decision when it arrives.', awarded: 'Funded. Send thanks and start reporting.', no_response: 'Try a phone call, LinkedIn or a warm intro from a backer.' })[r.status] || '';\n  const all = tgts.map(t => ({ kind: 'campaign', key: t.target_key, org: t.organisation, who: t.contact_name, role: t.contact_role, email: t.contact_email, prog: t.programme, ask: t.ask_amount, status: t.status, touch: t.touch, subject: t.email_subject, body: t.email_body, why: t.why_fit, notes: t.notes, nda: t.nda_signer, src: t.email_source, created: t.createdAt, amount: Number(t.awarded_usd) || 0 }))\n    .concat(pipe.map(r => ({ kind: 'grant', key: r.opportunity_key, org: r.funder, who: r.program, role: '', email: r.contact_email, prog: r.programme, ask: Number(r.amount_usd) ? usd(r.amount_usd) : 'Amount TBC', status: r.status, touch: r.followup_count, subject: r.email_subject, body: r.email_body, why: r.fit_reason, notes: r.human_needed_reason || r.notes, nda: r.nda_signer, src: r.url, created: r.createdAt, amount: Number(r.amount_usd) || 0 })));\n  const ndaLink = x => B2 + 'cbs?page=nda&ref=' + encodeURIComponent(x.key) + '&o=' + encodeURIComponent(x.org || '');\n  if (page === 'funder') {\n    const x = all.find(a => a.key === q.key);\n    if (!x) { body = '<div class=\"pan empty\">Funder not found. <a href=\"' + link('lifecycle') + '\">Back to lifecycle</a></div>'; }\n    else {\n      const st = stageOf(x);\n      const track = '<div class=\"track\">' + STAGES.map((s, i) => '<div class=\"tk ' + (st === -1 ? 'off' : i < st ? 'done' : i === st ? 'now' : '') + '\"><span>' + (i + 1) + '</span>' + s[1] + '</div>').join('') + '</div>';\n      const kindQ = '&kind=' + x.kind;\n      const act = (d, label, cls) => { const legacy = d === 'approve' || d === 't_send'; const href = legacy ? actUrl(d, x.key, kindQ).replace('back=lifecycle', 'back=funder') + '&fkey=' + encodeURIComponent(x.key) : B2 + 'cbs-lifecycle?k=' + TOKEN + '&do=' + d + '&kind=' + x.kind + '&key=' + encodeURIComponent(x.key); return '<a class=\"btn ' + (cls || '') + '\" href=\"' + href + '\">' + label + '</a>'; };\n      const hidden = (d) => '<input type=\"hidden\" name=\"k\" value=\"' + TOKEN + '\"><input type=\"hidden\" name=\"do\" value=\"' + d + '\"><input type=\"hidden\" name=\"back\" value=\"funder\"><input type=\"hidden\" name=\"kind\" value=\"' + x.kind + '\"><input type=\"hidden\" name=\"key\" value=\"' + esc(x.key) + '\">';\n      body = '<div class=\"pan\"><a class=\"m\" href=\"' + link('lifecycle') + '\">&larr; All funders</a><h2 style=\"margin:6px 0\">' + esc(x.org) + '</h2><div class=\"m\">' + esc(x.who) + (x.role ? ' &middot; ' + esc(x.role) : '') + ' &middot; ' + progLabel(x.prog) + ' &middot; ' + (x.kind === 'grant' ? 'Grant engine' : 'Campaign engine') + '</div>' + track + '<div class=\"warn\">' + esc(nextStep(x)) + '</div></div>'\n        + '<div class=\"grid\"><div class=\"pan\"><h3>Correct the email before it goes</h3>' + (['pending_approval', 'needs_contact', 'portal_submission_needed'].includes(x.status) ? '<form method=\"post\" action=\"' + B2 + 'cbs-lifecycle\" class=\"ed\">' + hidden('edit') + '<label>To<input name=\"email\" type=\"email\" value=\"' + esc(x.email) + '\"></label><label>Subject<input name=\"subject\" value=\"' + esc(x.subject) + '\"></label><label>Email (HTML)<textarea name=\"body\" rows=\"16\">' + esc(x.body) + '</textarea></label><button class=\"btn go\">Save corrections</button></form>' : '<p class=\"m\">This email has already been sent. Use notes below to record changes.</p>' + (x.body ? '<iframe sandbox=\"\" srcdoc=\"' + esc(x.body) + '\"></iframe>' : ''))\n        + '</div><div class=\"pan\"><h3>Move this funder forward</h3><div class=\"acts\">'\n        + (x.status === 'pending_approval' ? act(x.kind === 'grant' ? 'approve' : 't_send', 'Approve &amp; send now', 'go') : '')\n        + (['replied', 'contacted', 'sent', 'in_progress_human'].includes(x.status) ? act('nda_send', 'Email NDA to sign', 'go') : '')\n        + (['nda_signed', 'replied', 'in_progress_human'].includes(x.status) ? act('lc_applied', 'Proposal submitted', '') : '')\n        + (['applied', 'nda_signed', 'replied'].includes(x.status) ? act('lc_awarded', 'Funded / awarded', 'go') + act('lc_lost', 'Not funded', 'ghost') : '')\n        + act('lc_human', 'I will handle it', '') + act('lc_close', 'Close / decline', 'ghost')\n        + '</div><p class=\"m\">NDA link for this funder (sends signed status straight back here):<br><input readonly style=\"width:100%\" value=\"' + esc(ndaLink(x)) + '\"></p>'\n        + '<form method=\"post\" action=\"' + B2 + 'cbs-lifecycle\" class=\"ed\">' + hidden('lc_award_amount') + '<label>Amount awarded (USD)<input name=\"amount\" type=\"number\" min=\"0\" value=\"' + (x.status === 'awarded' ? x.amount : '') + '\"></label><button class=\"btn\">Save amount</button></form>'\n        + '<form method=\"post\" action=\"' + B2 + 'cbs-lifecycle\" class=\"ed\">' + hidden('lc_note') + '<label>Notes / corrections<textarea name=\"note\" rows=\"4\">' + esc(x.notes) + '</textarea></label><button class=\"btn\">Save note</button></form>'\n        + '<h3 style=\"margin-top:16px\">Details</h3><p class=\"m\">Ask: ' + esc(x.ask) + '<br>Why they fit: ' + esc(x.why) + '<br>Status: ' + esc(x.status) + (x.nda ? '<br>NDA signed by: ' + esc(x.nda) : '') + (x.src ? '<br>Source: <a target=\"_blank\" rel=\"noopener\" href=\"' + esc(x.src) + '\">' + esc(String(x.src).slice(0, 60)) + '</a>' : '') + '</p></div></div>';\n    }\n  } else {\n    const cols = STAGES.map((s, i) => { const items = all.filter(a => stageOf(a) === i); return '<div class=\"col\"><div class=\"ch\">' + s[1] + ' <b>' + items.length + '</b></div>' + items.map(a => '<a class=\"mini\" href=\"' + link('funder', '&key=' + encodeURIComponent(a.key)) + '\"><b>' + esc(a.org) + '</b><span>' + esc(String(a.ask || '').slice(0, 40)) + '</span><em>' + (a.prog === 'icdi' ? 'ICDI' : 'NCWPII') + '</em></a>').join('') + '</div>'; }).join('');\n    const closed = all.filter(a => stageOf(a) === -1).length;\n    body = '<div class=\"pan\"><h3>Grant lifecycle</h3><p class=\"m\">Every funder from both engines, from discovery to money in the bank. Click any card to follow it, correct the email, send the NDA or record the outcome. ' + closed + ' closed or declined are hidden.</p>'\n      + '<form method=\"post\" action=\"' + B2 + 'cbs-lifecycle\" class=\"ap\"><input type=\"hidden\" name=\"k\" value=\"' + TOKEN + '\"><input type=\"hidden\" name=\"do\" value=\"autopilot\"><input type=\"hidden\" name=\"back\" value=\"lifecycle\"><input type=\"hidden\" name=\"key\" value=\"autopilot_hours\"><b>Auto-pilot:</b> send approved-quality drafts automatically after <select name=\"hours\">' + [['0', 'never (I approve each one)'], ['24', '24 hours'], ['48', '48 hours'], ['72', '72 hours']].map(o => '<option value=\"' + o[0] + '\"' + (String(AUTO) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select> unless I edit or decline <button class=\"btn\">Save</button></form></div>'\n      + '<div class=\"board\">' + cols + '</div>';\n  }\n} else if (page === 'activity') {\n  const wf = String(q.wf || '');\n  const wfs = Array.from(new Set(feed.map(a => a.workflow).filter(Boolean)));\n  const list = (wf ? feed.filter(a => a.workflow === wf) : feed).slice(0, 300);\n  body = '<div class=\"tabs\"><a class=\"tab' + (wf ? '' : ' on') + '\" href=\"' + link('activity') + '\">All (' + feed.length + ')</a>' + wfs.map(w => '<a class=\"tab' + (w === wf ? ' on' : '') + '\" href=\"' + link('activity', '&wf=' + encodeURIComponent(w)) + '\">' + esc(w) + '</a>').join('') + '</div><div class=\"pan\">' + feedTable(list) + '</div>';\n} else {\n  const mods = [\n    ['Grant discovery &amp; outreach', 'Live (older version) - upgrade in draft', 'Mondays 07:00 PT + on demand', 'Parallel research agents find open grants and RFPs, a contact finder looks for published emails, a writer drafts a tailored one-pager. Sends only after you approve.', 'grants'],\n    ['Follow-up agent', 'Live', 'Daily 09:00 PT', 'Detects funder replies and alerts you; sends polite follow-ups in the same thread; hands over to you when a human is needed.', 'needs'],\n    ['Marketing engine', 'Draft - not live yet', 'Mondays 06:00 PT planning, publishing every 30 min', 'Researches trends, writes a weekly campaign, posts for LinkedIn, X, Facebook, Instagram, a newsletter and press pitches. Publishes only what you approve.', 'marketing'],\n    ['Donations &amp; thank-yous', 'Draft - not live yet', 'On every payment + daily reconciliation', 'Donate pages for NCWPII and ICDI, Paystack checkout, logs every gift, sends thank-you emails, alerts you to gifts of NGN 1M+.', 'donations'],\n    ['Funding campaign engine', 'Draft - not live yet', 'Weekdays 08:00 PT prospecting, daily 10:00 PT follow-ups', 'Finds named decision-makers across 8 funder segments, drafts a tailored first email for your approval, then follows up twice in the same thread until a reply.', 'campaign'],\n    ['Public website', 'Live', 'Always on', 'Funder-standard website with programmes, impact and M&amp;E, use of funds, governance, a funder enquiry form and one Paystack donation flow.', 'overview'],\n    ['Command centre', 'Live', 'Always on', 'This dashboard: approvals, feedback board, activity feed, progress to USD 100M.', 'overview'],\n    ['Guardian', 'Live', 'On any failure', 'Emails sponsorships@ when an engine fails, with a link to the failed run.', 'activity'],\n  ];\n  body = '<div class=\"cards\">' + mods.map(m => '<a class=\"opp lnk\" href=\"' + link(m[4]) + '\"><div class=\"top\"><div class=\"fn\">' + m[0] + '</div>' + pill(m[1].indexOf('Live') === 0 ? 'live' : 'draft', m[1]) + '</div><div class=\"pg\">' + esc(m[2]) + '</div><div class=\"why\">' + m[3] + '</div></a>').join('') + '</div>';\n}\n\nconst css = '.board{display:grid;grid-template-columns:repeat(9,minmax(150px,1fr));gap:8px;overflow-x:auto}.col{background:var(--pan);border:1px solid var(--bd);border-radius:12px;padding:8px;min-height:120px}.ch{font-size:12px;color:var(--mu);margin-bottom:6px}.ch b{color:var(--tx)}.mini{display:block;text-decoration:none;color:var(--tx);background:rgba(0,0,0,.25);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:6px;font-size:12px}.mini:hover{border-color:var(--ac)}.mini b{display:block}.mini span{display:block;color:var(--mu)}.mini em{font-style:normal;color:var(--ac2);font-size:11px}.track{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.tk{flex:1;min-width:90px;font-size:11px;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--bd);color:var(--mu)}.tk span{display:block;font-size:16px;font-weight:800}.tk.done{background:rgba(52,211,153,.15);color:var(--tx)}.tk.now{background:var(--ac);color:#03140c;font-weight:700}.tk.off{opacity:.4}.ed label{display:block;font-size:12px;color:var(--mu);margin:8px 0}.ed input,.ed textarea,.ap select{display:block;width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:rgba(0,0,0,.3);color:var(--tx);font:inherit;margin-top:4px}.ap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ap select{width:auto;display:inline-block}.warn{background:rgba(251,191,36,.12);border:1px solid #b45309;color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}' + ':root{--bg:#06110c;--pan:rgba(255,255,255,.05);--bd:rgba(120,255,190,.15);--tx:#e6fff2;--mu:#8fb3a2;--ac:#34d399;--ac2:#22d3ee}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#0f3d2a 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#073a44 0,transparent 55%),var(--bg);color:var(--tx);min-height:100vh}a{color:var(--ac2)}'\n  + 'header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 28px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:rgba(6,17,12,.85);backdrop-filter:blur(8px);z-index:5}h1{margin:0;font-size:20px}h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;color:transparent}.sub{color:var(--mu);font-size:12px;margin-top:3px}'\n  + '.nav{background:#0b2219;color:var(--tx);border:1px solid var(--ac);border-radius:10px;padding:9px 12px;font-size:14px;min-width:220px}main{max-width:1280px;margin:auto;padding:22px 28px}.pan{background:var(--pan);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:18px}h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mu);margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}'\n  + '.hero{border:1px solid var(--bd);border-radius:18px;padding:22px;margin-bottom:18px;background:linear-gradient(120deg,rgba(52,211,153,.12),rgba(34,211,238,.08))}.hero .h{margin:6px 0 8px;font-size:24px}.tag{display:inline-block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac)}'\n  + '.big{font-size:34px;font-weight:800}.bar{position:relative;height:14px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;margin:10px 0}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:10px}.bar .p{background:rgba(34,211,238,.35)}.bar .a{background:linear-gradient(90deg,var(--ac),var(--ac2))}.kp{display:flex;gap:18px;flex-wrap:wrap;color:var(--mu);font-size:13px}.kp b{color:var(--tx)}'\n  + '.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:18px}.tile{display:block;text-decoration:none;color:var(--tx);background:var(--pan);border:1px solid var(--bd);border-radius:14px;padding:14px}.tile:hover,.lnk:hover{border-color:var(--ac)}.tile .n{font-size:28px;font-weight:800}.tile .l{font-size:13px}.lnk{text-decoration:none;color:var(--tx);display:block}'\n  + '.funnel{display:flex;flex-wrap:wrap;gap:8px}.st{flex:1;min-width:92px;text-align:center;background:rgba(52,211,153,.07);border:1px solid var(--bd);border-radius:12px;padding:10px 6px}.st .n{font-size:22px;font-weight:800}.st .l{font-size:11px;color:var(--mu)}.m{color:var(--mu);font-size:12px}.ok{color:var(--ac);font-size:12px}'\n  + 'ul.r{list-style:none;padding:0;margin:0 0 10px}ul.r li{padding:7px 0;font-size:13px;border-bottom:1px dashed var(--bd)}.dd{display:inline-block;min-width:38px;color:#fbbf24;font-weight:700}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--bd);font-size:13px}'\n  + '.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--tx);text-decoration:none;font-size:13px;cursor:pointer;margin:4px 6px 0 0;white-space:nowrap}.btn:hover{border-color:var(--ac)}.btn.go{background:linear-gradient(90deg,#059669,#0891b2);border:0;font-weight:700}.btn.ghost{background:transparent;color:var(--mu)}'\n  + '.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}.tab{background:transparent;border:1px solid var(--bd);color:var(--mu);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:12px;text-decoration:none}.tab.on{background:var(--ac);color:#03140c;border-color:var(--ac);font-weight:700}'\n  + '.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}.opp{background:var(--pan);border:1px solid var(--bd);border-radius:16px;padding:16px}.top{display:flex;justify-content:space-between;gap:10px}.fn{font-weight:800}.pg{color:var(--mu);font-size:13px}.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin:10px 0}.why{font-size:13px;margin-top:6px}.warn{background:rgba(251,191,36,.12);border:1px solid #b45309;color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}.pre{white-space:pre-wrap;font-size:13px;background:rgba(0,0,0,.25);border-radius:10px;padding:10px;margin-top:8px;max-height:260px;overflow:auto}'\n  + '.pill{font-size:11px;padding:4px 10px;border-radius:999px;white-space:nowrap;height:fit-content;background:rgba(255,255,255,.08)}.s-pending_approval,.s-draft{background:#78350f;color:#fde68a}.s-portal_submission_needed,.s-human_needed,.s-missing,.s-high,.s-error,.s-failed{background:#7f1d1d;color:#fecaca}.s-sent,.s-approved{background:#0c4a6e;color:#bae6fd}.s-replied,.s-live,.s-published{background:#065f46;color:#a7f3d0}.s-applied,.s-in_progress_human{background:#1e3a8a;color:#c7d2fe}.s-awarded{background:#14532d;color:#bbf7d0}'\n  + 'details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--ac2)}iframe{width:100%;height:340px;border:0;border-radius:10px;background:#fff;margin-top:8px}.f{display:flex;gap:6px;margin-top:8px}.f input{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.3);color:var(--tx)}'\n  + 'table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mu);font-weight:600}.banner{background:rgba(52,211,153,.15);border:1px solid var(--ac);padding:12px 16px;border-radius:12px;margin-bottom:16px}.banner.bad{background:rgba(239,68,68,.15);border-color:#ef4444}.empty{padding:30px;text-align:center;color:var(--mu)}';\nconst js = 'document.querySelectorAll(\"button.tab\").forEach(function(t){t.onclick=function(){var s=t.getAttribute(\"data-f\");document.querySelectorAll(\"[data-g]\").forEach(function(e){e.style.display=(s===\"all\"||e.getAttribute(\"data-g\")===s)?\"\":\"none\"});document.querySelectorAll(\"button.tab\").forEach(function(b){b.classList.toggle(\"on\",b===t)})}});';\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>CBS Command Centre - ' + esc(pageTitle) + '</title><style>' + css + '</style></head><body>'\n  + '<header><div><h1><span>CBS Environmental</span> &middot; ' + esc(pageTitle) + '</h1><div class=\"sub\">NCWPII + ICDI funding command centre &middot; ' + esc($now.setZone('Africa/Lagos').toFormat('d LLL yyyy, HH:mm')) + ' Lagos</div></div><div>' + nav + ' <a class=\"btn\" href=\"' + link(page) + '\">Refresh</a></div></header><main>' + banner + body + '</main><script>' + js + '</script></body></html>';\nreturn [{ json: { html } }];"
+      },
+      "id": "f12ecc14-8cc1-47b5-be9b-28127ac7dab4",
+      "name": "Build Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        64
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "489cafce-b595-4b10-ba3c-9b309daf9746",
+      "name": "Show Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1376,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "path": "cbs-grants-action",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true,
+          "onlyRunIf": "={{ $json.query.k === 'cbs7Hq4Lm9Tz2Rw8' && ['scan','approve','decline','applied','awarded','lost','replied','progress','set_email','c_approve','c_retry','c_decline','c_publish','resolve','t_send','t_decline','t_email'].includes($json.query.do) }}"
+        }
+      },
+      "id": "b67c7ff7-6fd2-4b2d-8576-4869f0759177",
+      "name": "Dashboard Action",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        160
+      ],
+      "webhookId": "0c722305-2a5a-422a-9da0-d6c7233a2198"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['scan'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "scan"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['approve'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['set_email'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "set_email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['c_approve','c_retry'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve post"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['c_decline'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "decline post"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['c_publish'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "publish post"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['resolve'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "resolve flag"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['t_send'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "send target"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['t_decline'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "close target"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ ['t_email'].includes($json.query.do) }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "target email"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "grant status change"
+        }
+      },
+      "id": "9c6789c0-1411-4c97-ac0f-809ea7edd401",
+      "name": "Route Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        256,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "pKpjJMec8PHBKbVb"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "7f4f9193-1845-4665-82a5-d73f6a32b10d",
+      "name": "Run Scan Now",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        288
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "id": "51b3ee4c-6867-4854-b26d-adfc77827b61",
+      "name": "Action Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        1184
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_at": "={{ $now.toISO() }}",
+            "workflow": "Dashboard",
+            "action": "={{ ({ scan: 'grant_scan_requested', approve: 'grant_approved_sent', decline: 'grant_declined', applied: 'grant_marked_applied', awarded: 'grant_marked_awarded', lost: 'grant_marked_lost', replied: 'grant_marked_replied', progress: 'grant_taken_by_human', set_email: 'grant_contact_added', c_approve: 'post_approved', c_retry: 'post_requeued', c_decline: 'post_declined', c_publish: 'post_publish_requested', resolve: 'flag_resolved', t_send: 'campaign_email_sent', t_decline: 'campaign_target_closed', t_email: 'campaign_contact_added' })[$('Dashboard Action').first().json.query.do] }}",
+            "programme": "",
+            "ref": "={{ $('Dashboard Action').first().json.query.key || '' }}",
+            "detail": "={{ 'You clicked ' + $('Dashboard Action').first().json.query.do + ($('Dashboard Action').first().json.query.key ? ' on ' + $('Dashboard Action').first().json.query.key : '') }}",
+            "needs_human": false,
+            "severity": "info",
+            "resolved": true
+          },
+          "schema": [
+            {
+              "id": "event_at",
+              "displayName": "event_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "needs_human",
+              "displayName": "needs_human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "44329a7d-5acc-4850-8e89-c414d0c87716",
+      "name": "Log Dashboard Action",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        288
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "=https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8&page={{ encodeURIComponent($('Dashboard Action').first().json.query.back || 'overview') }}&msg={{ $('Dashboard Action').first().json.query.do }}{{ $('Dashboard Action').first().json.query.fkey ? '&key=' + encodeURIComponent($('Dashboard Action').first().json.query.fkey) : '' }}",
+        "options": {}
+      },
+      "id": "22097a49-600d-476f-b23f-72e5a66a7046",
+      "name": "Back To Dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1008,
+        288
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending_approval"
+            },
+            {
+              "keyName": "notes",
+              "condition": "ilike",
+              "keyValue": "%Email verified%"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "ee980996-c660-4640-8910-277cf5cd752c",
+      "name": "Get Draft To Send",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        608
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ !!$json.contact_email && !!$json.email_body }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "17e503d4-61a6-4ff9-b88e-b3e13e1cfc1d",
+      "name": "Ready To Send?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.contact_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "fa3fba1b-d10e-4f43-b042-ede94a251036",
+      "name": "Send One-Pager",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        528
+      ],
+      "webhookId": "f36e1abf-ec5d-47a7-a1ec-c25a0edff290",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "sent",
+            "gmail_thread_id": "={{ $json.threadId }}",
+            "gmail_message_id": "={{ $json.id }}",
+            "sent_at": "={{ $now.toISO() }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gmail_thread_id",
+              "displayName": "gmail_thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gmail_message_id",
+              "displayName": "gmail_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sent_at",
+              "displayName": "sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3434f44c-dd35-4997-b350-46c6f5c51132",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        480
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "redirect",
+        "redirectURL": "https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8&page=grants&msg=send_failed",
+        "options": {}
+      },
+      "id": "115d0ad9-5637-42ca-9245-cdf5b194321c",
+      "name": "Send Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1152,
+        704
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_email": "={{ String($('Dashboard Action').first().json.query.email || '').trim() }}",
+            "submission_method": "email",
+            "status": "pending_approval",
+            "notes": "={{ 'Email verified manually by you on ' + $now.toISODate() }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "submission_method",
+              "displayName": "submission_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a9c93b0-58ef-4f03-93f3-13736f82c3c1",
+      "name": "Save Contact",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        896
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "approved",
+            "last_error": ""
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aac94ead-9ba7-4bdf-bee1-d7e6e82d7b56",
+      "name": "Approve Post",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        1088
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "declined"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1a9c9f3-75e8-4f43-9b52-2db3db5b9301",
+      "name": "Decline Post",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        1280
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RU3XzknsBdz6wPI8",
+          "cachedResultName": "marketing_content"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "content_id",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "approved",
+            "last_error": "",
+            "scheduled_for": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_error",
+              "displayName": "last_error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "scheduled_for",
+              "displayName": "scheduled_for",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0156d854-e6e3-4788-b73a-9a25cc1e11a9",
+      "name": "Approve For Publishing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        1472
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ Number($('Dashboard Action').first().json.query.key) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "resolved": true
+          },
+          "schema": [
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b56ef8ab-8ffc-47c2-a401-db6461ed306d",
+      "name": "Resolve Flag",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        1664
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            },
+            {
+              "keyName": "status",
+              "keyValue": "pending_approval"
+            },
+            {
+              "keyName": "notes",
+              "condition": "ilike",
+              "keyValue": "%Email verified%"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "dd6c9a62-6447-45bf-ae00-2960a96b330f",
+      "name": "Get Target To Send",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        2048
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.contact_email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_body }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "ae329e1d-0d51-4725-bed3-73e6dad217bc",
+      "name": "Send First Touch",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        928,
+        2048
+      ],
+      "webhookId": "54d915bd-df90-4ee5-b02c-a4c4fea9936e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "contacted",
+            "touch": 1,
+            "gmail_thread_id": "={{ $json.threadId }}",
+            "next_touch_at": "={{ $now.plus({ days: 7 }).toISO() }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "touch",
+              "displayName": "touch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gmail_thread_id",
+              "displayName": "gmail_thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "next_touch_at",
+              "displayName": "next_touch_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49737728-e17d-470f-b0ec-37bf3d5f00fb",
+      "name": "Mark Contacted",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        2048
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "declined",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70d0dbab-3bb7-49d9-96cc-b52fa49166e1",
+      "name": "Close Target",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        2240
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_email": "={{ String($('Dashboard Action').first().json.query.email || '').trim() }}",
+            "status": "pending_approval",
+            "notes": "={{ 'Email verified manually by you on ' + $now.toISODate() }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ac688e95-82e8-4e50-8cbc-a50cc81db1ab",
+      "name": "Save Target Contact",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        2432
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $('Dashboard Action').first().json.query.key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ ({ decline: 'declined', applied: 'applied', awarded: 'awarded', lost: 'lost', replied: 'replied', progress: 'in_progress_human' })[$('Dashboard Action').first().json.query.do] }}",
+            "last_action_at": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "326ef05f-31e6-4fdb-bd4c-b8347b9a85af",
+      "name": "Update Grant Status",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1152,
+        1856
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "path": "cbs-lifecycle",
+        "responseMode": "responseNode",
+        "options": {
+          "ignoreBots": true,
+          "onlyRunIf": "={{ $json.query.k === 'cbs7Hq4Lm9Tz2Rw8' }}"
+        }
+      },
+      "id": "afdf0aba-f82b-4d8e-9e52-3a096ea63905",
+      "name": "Lifecycle Button",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        384
+      ],
+      "webhookId": "b44036bc-c76b-4d10-a5bc-bfe43575fd0e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst p = Object.assign({}, r.query || {}, r.body || {});\nconst d = String(p.do || '');\nconst kind = p.kind === 'grant' ? 'grant' : 'campaign';\nconst now = $now.toISO();\nconst STATUS = { lc_applied: 'applied', lc_awarded: 'awarded', lc_lost: 'lost', lc_human: 'in_progress_human', lc_close: 'declined', nda_send: 'nda_sent' };\nconst set = {};\nif (d === 'edit') { if (p.email !== undefined) set.contact_email = String(p.email || '').trim(); if (p.subject !== undefined) set.email_subject = String(p.subject || ''); if (p.body !== undefined) set.email_body = String(p.body || ''); if (set.contact_email && kind === 'campaign') set.status = 'pending_approval'; if (set.contact_email && kind === 'grant') set.status = 'pending_approval'; }\nif (STATUS[d]) set.status = STATUS[d];\nif (d === 'lc_note') set[kind === 'grant' ? 'notes' : 'notes'] = String(p.note || '');\nif (d === 'lc_award_amount') set[kind === 'grant' ? 'amount_usd' : 'awarded_usd'] = Number(String(p.amount || 0).replace(/[^0-9.]/g, '')) || 0;\nset.last_action_at = now;\nconst ndaLink = 'https://astersystem.app.n8n.cloud/webhook/cbs?page=nda&ref=' + encodeURIComponent(p.key || '');\nreturn [{ json: { op: d, kind, key: String(p.key || ''), set, hours: String(p.hours || '0'), nda_link: ndaLink, is_setting: d === 'autopilot', is_nda: d === 'nda_send' } }];"
+      },
+      "id": "295a1fc6-514f-4737-a072-cb66a8bdf683",
+      "name": "Prepare Lifecycle Change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.is_setting }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "setting"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.kind === 'grant' }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "rightValue": ""
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "grant"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "campaign"
+        }
+      },
+      "id": "20043027-affb-4b12-8608-ad0a7fb1b909",
+      "name": "Which Change",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "NB2SZWye9t6LsvXn",
+          "cachedResultName": "engine_settings"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "setting",
+              "keyValue": "autopilot_hours"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value": "={{ $json.hours }}"
+          },
+          "schema": [
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e12c0a2-0ad1-4838-8c2a-3f4fa15dd554",
+      "name": "Save Auto-pilot Setting",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        608
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {},
+      "id": "9785c8b7-8c46-45a7-934c-2d58e28d238e",
+      "name": "Change Saved",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        800
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "n1",
+              "leftValue": "={{ $('Prepare Lifecycle Change').first().json.is_nda }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "174e2bf1-ee01-4e05-a9ae-5a1b698112b2",
+      "name": "Email NDA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Prepare Lifecycle Change').first().json;\nlet row = {};\ntry { row = c.kind === 'grant' ? $('Fields For Grant').first().json : $('Fields For Campaign').first().json; } catch (e) {}\nconst org = row.organisation || '';\nreturn [{ json: { to: row.contact_email || '', org, name: row.contact_name || '', link: c.nda_link + '&o=' + encodeURIComponent(org) } }];"
+      },
+      "id": "966ea142-6953-4f35-a164-2b5ac7473016",
+      "name": "Find NDA Recipient",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "h1",
+              "leftValue": "={{ !!$json.to }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9a2d879a-2d4a-4395-9953-d359855564a3",
+      "name": "Has Recipient?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ 'Mutual NDA before our technical briefing - CBS Environmental' }}",
+        "message": "={{ '<p>Dear ' + ($json.name || 'colleague') + ',</p><p>Thank you for your interest. Before we share our technical design and engineering details, please review and sign our short mutual confidentiality agreement online (2 minutes):</p><p><strong><a href=\"' + $json.link + '\">Review and sign the NDA</a></strong></p><p>Once signed, you will immediately receive our full funder pack, and we will arrange the technical briefing.</p><p>Office of the Managing Director<br>CBS Environmental Services<br>sponsorships@cbsenvironmental.ng</p>' }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "CBS Environmental Services",
+          "replyTo": "sponsorships@cbsenvironmental.ng"
+        }
+      },
+      "id": "59c1bdd9-64d8-4671-ae91-f1f5c11e0b07",
+      "name": "Email NDA Link",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1456,
+        608
+      ],
+      "webhookId": "44334a0f-d7f2-429a-845f-28ba789a0266",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "N6cJv8qVHQZspgrH",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "id": "d2e9719d-127e-4ed4-8a04-05b1240c116e",
+      "name": "NDA Step Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        752
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "DgOrXkcCbJQrwjO3",
+          "cachedResultName": "system_activity"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_at": "={{ $now.toISO() }}",
+            "workflow": "Dashboard",
+            "action": "={{ 'lifecycle_' + $('Prepare Lifecycle Change').first().json.op }}",
+            "programme": "",
+            "ref": "={{ $('Prepare Lifecycle Change').first().json.key }}",
+            "detail": "={{ 'You updated ' + $('Prepare Lifecycle Change').first().json.key + ': ' + $('Prepare Lifecycle Change').first().json.op }}",
+            "needs_human": false,
+            "severity": "info",
+            "resolved": true
+          },
+          "schema": [
+            {
+              "id": "event_at",
+              "displayName": "event_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "programme",
+              "displayName": "programme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ref",
+              "displayName": "ref",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "needs_human",
+              "displayName": "needs_human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resolved",
+              "displayName": "resolved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70678ce7-15f5-46bd-b74d-cc95f206f8e3",
+      "name": "Log Lifecycle Change",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1904,
+        752
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ (() => { const u = 'https://astersystem.app.n8n.cloud/webhook/cbs-grants-dashboard?k=cbs7Hq4Lm9Tz2Rw8&msg=' + $('Prepare Lifecycle Change').first().json.op + ($('Prepare Lifecycle Change').first().json.is_setting ? '&page=lifecycle' : '&page=funder&key=' + encodeURIComponent($('Prepare Lifecycle Change').first().json.key)); return '<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=' + u + '\"></head><body style=\"font-family:sans-serif;padding:40px\">Saved. <a href=\"' + u + '\">Continue</a></body></html>'; })() }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "8e88b7b5-0fca-4fd6-a74a-f2870ac3f3da",
+      "name": "Back To Funder File",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2128,
+        752
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "1852971a-acdf-4ac1-9134-6a37f57b40c2",
+      "name": "Get Grant Funder",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        1184
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Prepare Lifecycle Change').first().json;\nconst row = $input.all().map(i => i.json).find(r => r && r.opportunity_key) || {};\nconst m = Object.assign({}, row, c.set);\nreturn [{ json: { opportunity_key: c.key, contact_email: m.contact_email || '', email_subject: m.email_subject || '', email_body: m.email_body || '', status: m.status || '', notes: m.notes || '', amount_usd: Number(m.amount_usd) || 0, last_action_at: m.last_action_at, organisation: m.organisation || m.funder || '', contact_name: m.contact_name || '' } }];"
+      },
+      "id": "315034ac-4a27-4c1b-8c2d-756bcc2e19e5",
+      "name": "Fields For Grant",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "vtHJxHZ7y2YkC16p",
+          "cachedResultName": "grant_pipeline"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "opportunity_key",
+              "keyValue": "={{ $json.opportunity_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_email": "={{ $json.contact_email }}",
+            "email_subject": "={{ $json.email_subject }}",
+            "email_body": "={{ $json.email_body }}",
+            "status": "={{ $json.status }}",
+            "notes": "={{ $json.notes }}",
+            "amount_usd": "={{ $json.amount_usd }}",
+            "last_action_at": "={{ $json.last_action_at }}"
+          },
+          "schema": [
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_usd",
+              "displayName": "amount_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4223aa03-cf16-4864-bf3f-76888b97dd3f",
+      "name": "Update Grant Funder",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        800
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $json.key }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "2cb8d387-408d-4959-ad0f-359bf37c1fd9",
+      "name": "Get Campaign Funder",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        1376
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Prepare Lifecycle Change').first().json;\nconst row = $input.all().map(i => i.json).find(r => r && r.target_key) || {};\nconst m = Object.assign({}, row, c.set);\nreturn [{ json: { target_key: c.key, contact_email: m.contact_email || '', email_subject: m.email_subject || '', email_body: m.email_body || '', status: m.status || '', notes: m.notes || '', awarded_usd: Number(m.awarded_usd) || 0, last_action_at: m.last_action_at, organisation: m.organisation || m.funder || '', contact_name: m.contact_name || '' } }];"
+      },
+      "id": "677d8f56-5636-4b98-8693-6ec7c832f8ae",
+      "name": "Fields For Campaign",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "yWSepdS7GLzghaJB",
+          "cachedResultName": "campaign_targets"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "target_key",
+              "keyValue": "={{ $json.target_key }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "contact_email": "={{ $json.contact_email }}",
+            "email_subject": "={{ $json.email_subject }}",
+            "email_body": "={{ $json.email_body }}",
+            "status": "={{ $json.status }}",
+            "notes": "={{ $json.notes }}",
+            "awarded_usd": "={{ $json.awarded_usd }}",
+            "last_action_at": "={{ $json.last_action_at }}"
+          },
+          "schema": [
+            {
+              "id": "contact_email",
+              "displayName": "contact_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "awarded_usd",
+              "displayName": "awarded_usd",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_action_at",
+              "displayName": "last_action_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a88670ae-aac7-4e53-94b9-6fe970eb41f9",
+      "name": "Update Campaign Funder",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        992
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cbs-lifecycle",
+        "responseMode": "responseNode",
+        "options": {
+          "onlyRunIf": "={{ $json.body.k === 'cbs7Hq4Lm9Tz2Rw8' }}"
+        }
+      },
+      "id": "71fa93cd-28f3-47ff-be59-11a04da22ba9",
+      "name": "Lifecycle Form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -16,
+        576
+      ],
+      "webhookId": "1cc00e93-22f3-437c-a54c-d059cafc1bee"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Read Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Read Donations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Donations": {
+      "main": [
+        [
+          {
+            "node": "Read Marketing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Marketing": {
+      "main": [
+        [
+          {
+            "node": "Read Campaign Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Campaign Targets": {
+      "main": [
+        [
+          {
+            "node": "Read Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Activity": {
+      "main": [
+        [
+          {
+            "node": "Build Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Page": {
+      "main": [
+        [
+          {
+            "node": "Show Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Action": {
+      "main": [
+        [
+          {
+            "node": "Route Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Action": {
+      "main": [
+        [
+          {
+            "node": "Run Scan Now",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Draft To Send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Approve Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Decline Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Approve For Publishing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resolve Flag",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Target To Send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Close Target",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Target Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Grant Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Scan Now": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action Done": {
+      "main": [
+        [
+          {
+            "node": "Log Dashboard Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Dashboard Action": {
+      "main": [
+        [
+          {
+            "node": "Back To Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Draft To Send": {
+      "main": [
+        [
+          {
+            "node": "Ready To Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready To Send?": {
+      "main": [
+        [
+          {
+            "node": "Send One-Pager",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send One-Pager": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Contact": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve Post": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decline Post": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve For Publishing": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Flag": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Target To Send": {
+      "main": [
+        [
+          {
+            "node": "Send First Touch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send First Touch": {
+      "main": [
+        [
+          {
+            "node": "Mark Contacted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Contacted": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Close Target": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Target Contact": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Grant Status": {
+      "main": [
+        [
+          {
+            "node": "Action Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lifecycle Button": {
+      "main": [
+        [
+          {
+            "node": "Prepare Lifecycle Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Lifecycle Change": {
+      "main": [
+        [
+          {
+            "node": "Which Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which Change": {
+      "main": [
+        [
+          {
+            "node": "Save Auto-pilot Setting",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Grant Funder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Campaign Funder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Auto-pilot Setting": {
+      "main": [
+        [
+          {
+            "node": "Change Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change Saved": {
+      "main": [
+        [
+          {
+            "node": "Email NDA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email NDA?": {
+      "main": [
+        [
+          {
+            "node": "Find NDA Recipient",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NDA Step Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find NDA Recipient": {
+      "main": [
+        [
+          {
+            "node": "Has Recipient?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Recipient?": {
+      "main": [
+        [
+          {
+            "node": "Email NDA Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NDA Step Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email NDA Link": {
+      "main": [
+        [
+          {
+            "node": "NDA Step Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NDA Step Done": {
+      "main": [
+        [
+          {
+            "node": "Log Lifecycle Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Lifecycle Change": {
+      "main": [
+        [
+          {
+            "node": "Back To Funder File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Grant Funder": {
+      "main": [
+        [
+          {
+            "node": "Fields For Grant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields For Grant": {
+      "main": [
+        [
+          {
+            "node": "Update Grant Funder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Grant Funder": {
+      "main": [
+        [
+          {
+            "node": "Change Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Campaign Funder": {
+      "main": [
+        [
+          {
+            "node": "Fields For Campaign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields For Campaign": {
+      "main": [
+        [
+          {
+            "node": "Update Campaign Funder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Campaign Funder": {
+      "main": [
+        [
+          {
+            "node": "Change Saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lifecycle Form": {
+      "main": [
+        [
+          {
+            "node": "Prepare Lifecycle Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "errorWorkflow": "30DXkM0QembylaJO",
+    "timezone": "America/Los_Angeles",
+    "availableInMCP": true
+  },
+  "versionId": "ab1ec61b-2921-4b7e-95f3-f9489baea1f6",
+  "meta": {
+    "instanceId": "b7794f5428e8e6c09aab8e140a186456f3022a0b33776d343bef379e2ed7b0c0"
+  },
+  "nodeGroups": [
+    {
+      "id": "c38276c8-407d-44d3-a1c6-581093eee963",
+      "name": "Render command centre",
+      "nodeIds": [
+        "a14d1227-93ab-48c6-b48a-5ef0a3e32608",
+        "04f57d6d-cfa2-4e34-b8f7-6f61561fcc35",
+        "ee119ea7-7742-480e-ba2f-4e32211e73cc",
+        "80a0d626-8c7f-4446-8e37-40a5ea7179d8",
+        "8f885c35-5447-41ad-9321-021ce5e9ec0f",
+        "0a922e47-dce2-498f-933f-c5dc59c066de",
+        "f12ecc14-8cc1-47b5-be9b-28127ac7dab4",
+        "489cafce-b595-4b10-ba3c-9b309daf9746"
+      ],
+      "description": "Reads grants, donations, marketing and activity, then draws the page picked in the menu"
+    },
+    {
+      "id": "ead600b2-6ab7-4a16-b11f-456522c509d5",
+      "name": "Apply your decisions",
+      "nodeIds": [
+        "9c6789c0-1411-4c97-ac0f-809ea7edd401",
+        "7f4f9193-1845-4665-82a5-d73f6a32b10d",
+        "ee980996-c660-4640-8910-277cf5cd752c",
+        "17e503d4-61a6-4ff9-b88e-b3e13e1cfc1d",
+        "fa3fba1b-d10e-4f43-b042-ede94a251036",
+        "3434f44c-dd35-4997-b350-46c6f5c51132",
+        "0a9c93b0-58ef-4f03-93f3-13736f82c3c1",
+        "326ef05f-31e6-4fdb-bd4c-b8347b9a85af",
+        "aac94ead-9ba7-4bdf-bee1-d7e6e82d7b56",
+        "a1a9c9f3-75e8-4f43-9b52-2db3db5b9301",
+        "0156d854-e6e3-4788-b73a-9a25cc1e11a9",
+        "b56ef8ab-8ffc-47c2-a401-db6461ed306d",
+        "dd6c9a62-6447-45bf-ae00-2960a96b330f",
+        "ae329e1d-0d51-4725-bed3-73e6dad217bc",
+        "49737728-e17d-470f-b0ec-37bf3d5f00fb",
+        "70d0dbab-3bb7-49d9-96cc-b52fa49166e1",
+        "ac688e95-82e8-4e50-8cbc-a50cc81db1ab",
+        "115d0ad9-5637-42ca-9245-cdf5b194321c",
+        "51b3ee4c-6867-4854-b26d-adfc77827b61"
+      ],
+      "description": "Button clicks: send one-pagers, approve or publish posts, resolve flags, start scans"
+    },
+    {
+      "id": "a5efa4ff-b381-4d62-b3a3-0ffe9ea3aa68",
+      "name": "Record and return",
+      "nodeIds": [
+        "44329a7d-5acc-4850-8e89-c414d0c87716",
+        "22097a49-600d-476f-b23f-72e5a66a7046"
+      ],
+      "description": "Every click lands in the activity feed, then you return to the page you were on"
+    },
+    {
+      "id": "a8112a02-33cb-493b-ac46-90f6b02df520",
+      "name": "Apply lifecycle edits",
+      "nodeIds": [
+        "295a1fc6-514f-4737-a072-cb66a8bdf683",
+        "20043027-affb-4b12-8608-ad0a7fb1b909",
+        "6e12c0a2-0ad1-4838-8c2a-3f4fa15dd554",
+        "1852971a-acdf-4ac1-9134-6a37f57b40c2",
+        "315034ac-4a27-4c1b-8c2d-756bcc2e19e5",
+        "4223aa03-cf16-4864-bf3f-76888b97dd3f",
+        "2cb8d387-408d-4959-ad0f-359bf37c1fd9",
+        "677d8f56-5636-4b98-8693-6ec7c832f8ae",
+        "a88670ae-aac7-4e53-94b9-6fe970eb41f9",
+        "9785c8b7-8c46-45a7-934c-2d58e28d238e"
+      ],
+      "description": "Your corrections, notes, stage moves and auto-pilot choice saved from the funder file"
+    },
+    {
+      "id": "36585dc0-1eb2-472a-98e1-704460999031",
+      "name": "Send NDA and record",
+      "nodeIds": [
+        "174e2bf1-ee01-4e05-a9ae-5a1b698112b2",
+        "966ea142-6953-4f35-a164-2b5ac7473016",
+        "9a2d879a-2d4a-4395-9953-d359855564a3",
+        "59c1bdd9-64d8-4671-ae91-f1f5c11e0b07",
+        "d2e9719d-127e-4ed4-8a04-05b1240c116e",
+        "70678ce7-15f5-46bd-b74d-cc95f206f8e3",
+        "8e88b7b5-0fca-4fd6-a74a-f2870ac3f3da"
+      ],
+      "description": "Emails the NDA signing link when asked, logs every change and returns you to the funder"
+    }
+  ],
+  "id": "eHhoZPKbA2b4fzOC",
+  "tags": []
+}
